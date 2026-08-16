@@ -28,7 +28,8 @@ footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--border);color
 </style>
 <div class="wrap">
 <h1>Odin Project — Cheatsheets</h1>
-<p class="intro">Grounded, Node-verified cheatsheets for experienced devs — JS &amp; web nuances across The Odin Project.</p>
+<p class="intro">Grounded, verified cheatsheets for experienced devs — JS &amp; web nuances across The Odin Project, plus TypeScript, modern tooling &amp; a professional React setup. Every JS behaviour is run in Node; every TypeScript example type-checks under <code>tsc --strict</code>.</p>
+<p class="intro" style="margin-top:-6px"><b>📘 <a href="handbook.html">Read the full handbook</a></b> — all chapters in one page &middot; ✅ runnable, verified code in <code>/examples</code> (<code>npm&nbsp;run&nbsp;verify</code>)</p>
 <section class="course" style="--accent:#0a7c4a">
 <div class="course-head"><h2>Foundations</h2><span class="count">8 sheets</span></div>
 <div class="grid">
@@ -68,5 +69,18 @@ footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--border);color
 <a class="card" href="cheatsheets/react-conclusion.html"><h3>Conclusion</h3><p>React "Conclusion" capstone: next steps (metaframeworks + React Server Components, the Databases/Node courses, React RFCs/blog, patterns.dev) and why a real app…</p></a>
 </div>
 </section>
-<footer>24 cheatsheets across 3 courses · every technical claim verified in Node · printable (A4)</footer>
+<section class="course" style="--accent:#4f46e5">
+<div class="course-head"><h2>Dev Tooling, TypeScript &amp; Modern Web</h2><span class="count">8 sheets</span></div>
+<div class="grid">
+<a class="card" href="cheatsheets/tooling-toolchain.html"><h3>The JS Toolchain</h3><p>npm vs npx vs yarn vs pnpm vs nvm — the one-stop clarifier: equivalence table, which to use, lockfiles, semver ranges.</p></a>
+<a class="card" href="cheatsheets/tooling-typescript.html"><h3>TypeScript — Up &amp; Running</h3><p>tsc/tsx, a minimal strict tsconfig, everyday types, interface vs type, narrowing, generics, utility types.</p></a>
+<a class="card" href="cheatsheets/tooling-vite.html"><h3>Vite</h3><p>Scaffold, native-ESM dev server &amp; HMR (why it's fast), config, env vars, build — Vite vs webpack.</p></a>
+<a class="card" href="cheatsheets/tooling-react-typescript.html"><h3>React + TypeScript</h3><p>Typing props/children, state, events, refs; the react-ts scaffold; function vs React.FC.</p></a>
+<a class="card" href="cheatsheets/react-typescript-pro.html"><h3>React + TS — Pro Patterns</h3><p>The industry stack (Zod, TanStack Query, RHF), discriminated-union state, pro-vs-noob tells, file-extension decoder.</p></a>
+<a class="card" href="cheatsheets/react-typescript-bootcamp.html"><h3>React + TS Bootcamp</h3><p>A focused ~6-hour path to confidence — every block an exercise with acceptance criteria; when to use Next.js.</p></a>
+<a class="card" href="cheatsheets/tooling-aws-deployment.html"><h3>AWS Deployment for Devs</h3><p>Amplify (easiest) → S3 + CloudFront (invalidation, SPA 404 gotcha) → Vercel/Netlify contrast.</p></a>
+<a class="card" href="cheatsheets/modern-html.html"><h3>Modern HTML</h3><p>Semantic structure, native form validation, &lt;dialog&gt; &amp; Popover, responsive images, web components, accessibility.</p></a>
+</div>
+</section>
+<footer>32 cheatsheets + a compiled <a href="handbook.html">handbook</a> · JS behaviours run in Node, TypeScript type-checked under <code>tsc --strict</code> · reproducible code in <code>/examples</code> · printable (A4)</footer>
 </div>

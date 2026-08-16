@@ -1,0 +1,2570 @@
+<meta charset="utf-8">
+<title>The Modern Web Dev Handbook</title>
+<style>
+
+:root{--accent:#8250df}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+
+/* handbook additions */
+.cover{min-height:60vh;display:flex;flex-direction:column;justify-content:center;padding:20px 0 30px;border-bottom:3px solid var(--accent)}
+.cover h1{font-size:34px;letter-spacing:-.02em}
+.cover .lead{font-size:13px;color:#444;max-width:70ch;margin-top:8px}
+.badges{margin-top:12px;font-size:10px;color:#087443}
+.toc{margin:18px 0 6px}
+.toc-part{font-weight:700;color:var(--accent);margin:10px 0 3px;font-size:12px}
+.toc ol{margin:0 0 4px 0}
+.toc a{color:#1a1a1a;text-decoration:none}
+.part-divider{font-size:16px;margin:18px 0 8px;color:var(--accent);border-bottom:2px solid var(--accent);break-before:page}
+.chapter{break-inside:auto}
+.chapter h1{font-size:16px;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:9px;margin:3px 0}
+td,th{border:1px solid #e4e4e7;padding:2px 4px;text-align:left;vertical-align:top}
+th{background:#f2f2fa;color:var(--accent)}
+@media print{.chapter{break-before:page}}
+</style>
+<div class="cover">
+<h1>The Modern Web Dev Handbook</h1>
+<p class="lead">Grounded, verified notes for an experienced programmer — from HTML/CSS/JS foundations through React, and into the professional TypeScript + tooling stack. Every JS behaviour was run in Node; every TypeScript example type-checks under <code>tsc --strict</code>.</p>
+<div class="badges">✔ 32 chapters · ✔ code reproducible in <code>/examples</code> (<code>npm run verify</code>) · ✔ printable</div>
+</div>
+<div class="toc"><h2 class="part-divider" style="break-before:auto">Contents</h2><div class="toc-part">Part I · Foundations</div><ol><li><a href="#foundations-introduction">Introduction</a></li><li><a href="#foundations-prerequisites">Prerequisites</a></li><li><a href="#foundations-git-basics">Git Basics</a></li><li><a href="#foundations-html-foundations">HTML Foundations</a></li><li><a href="#foundations-css-foundations">CSS Foundations</a></li><li><a href="#foundations-flexbox">Flexbox</a></li><li><a href="#foundations-javascript-basics">JavaScript Basics</a></li><li><a href="#foundations-conclusion">Conclusion</a></li></ol><div class="toc-part">Part II · JavaScript</div><ol><li><a href="#javascript-introduction">Introduction</a></li><li><a href="#javascript-organizing-your-javascript-code">Organizing Your JavaScript Code</a></li><li><a href="#javascript-javascript-in-the-real-world">JavaScript in the Real World</a></li><li><a href="#javascript-asynchronous-javascript-and-apis">Asynchronous JavaScript and APIs</a></li><li><a href="#javascript-testing-javascript">Testing JavaScript</a></li><li><a href="#javascript-a-bit-of-computer-science">A Bit of Computer Science</a></li><li><a href="#javascript-intermediate-git">Intermediate Git</a></li><li><a href="#javascript-finishing-up-with-javascript">Finishing Up with JavaScript</a></li></ol><div class="toc-part">Part III · React</div><ol><li><a href="#react-introduction">Introduction</a></li><li><a href="#react-getting-started-with-react">Getting Started With React</a></li><li><a href="#react-states-and-effects">States And Effects</a></li><li><a href="#react-class-components">Class Components</a></li><li><a href="#react-react-testing">React Testing</a></li><li><a href="#react-the-react-ecosystem">The React Ecosystem</a></li><li><a href="#react-more-react-concepts">More React Concepts</a></li><li><a href="#react-conclusion">Conclusion</a></li></ol><div class="toc-part">Part IV · Dev Tooling & TypeScript</div><ol><li><a href="#tooling-toolchain">The JS Toolchain: npm / npx / yarn / pnpm / nvm</a></li><li><a href="#tooling-typescript">TypeScript — Up &amp; Running Fast</a></li><li><a href="#tooling-vite">Vite &mdash; Modern Build Tool</a></li><li><a href="#tooling-react-typescript">React + TypeScript</a></li><li><a href="#react-typescript-pro">React + TypeScript — Pro Patterns</a></li><li><a href="#react-typescript-bootcamp">React + TypeScript Bootcamp — Confident in a Day</a></li><li><a href="#tooling-aws-deployment">AWS Deployment for Devs</a></li></ol><div class="toc-part">Part V · Modern Web</div><ol><li><a href="#modern-html">Modern HTML</a></li></ol></div>
+<h2 class="part-divider">Part I · Foundations</h2><section class="chapter" id="foundations-introduction" style="--accent:#0a7c4a">
+
+<h1>Introduction</h1>
+
+</section><section class="chapter" id="foundations-prerequisites" style="--accent:#0a7c4a">
+
+<h1>Prerequisites</h1>
+
+</section><section class="chapter" id="foundations-git-basics" style="--accent:#0a7c4a">
+
+<h1>Git Basics</h1>
+<div class="sub">Foundations - grounded, verified</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation &mdash; what's different</h2>
+<ul>
+<li><b>Git &ne; GitHub.</b> Git is a <b>local, distributed</b> version control system on your machine; GitHub is just <b>one host</b> for Git repos. Nearly every Git operation works offline.</li>
+<li><b>Snapshots, not diffs.</b> Unlike SVN/CVS/Perforce (per-file deltas), each commit is a <b>full snapshot</b> of the tree, deduplicated by content hash. This is why branch/merge are cheap.</li>
+<li><b>Almost nothing is destructive.</b> Git mostly <b>adds</b> data; committed snapshots are hard to lose. Experiment freely.</li>
+<li><b>Two-step commit.</b> The <b>staging area (index)</b> sits between working tree and history: <code>add</code> then <code>commit</code>. Staging captures a <b>snapshot of content at add-time</b>, not a live file pointer.</li>
+<li><b>Default branch surprise:</b> a fresh <code>git init</code> still names the branch <code>master</code> unless you set <code>init.defaultBranch main</code> &mdash; the lesson has you configure this once.</li>
+<li>Odin uses <b>SSH</b> remotes (not HTTPS) and <b>only supports GitHub</b> for troubleshooting.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Git vs GitHub</h2>
+<ul>
+<li><b>Git</b> = the tool. An "epic save button" that records file diffs and keeps a full historical record locally.</li>
+<li><b>GitHub</b> = a remote web host for Git repos: sharing, collaboration, portfolio/proof-of-work.</li>
+<li>Git works with no network; GitHub (or any remote) is where you <code>push</code> to share.</li>
+<li>They are <b>complementary but separate</b> &mdash; you can use Git with zero remote at all.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Data model (why Git feels odd)</h2>
+<ul>
+<li><b>Stream of snapshots:</b> a commit stores a picture of every file; unchanged files are stored as a <b>link</b> to the already-stored identical file (no re-copy).</li>
+<li><b>Content-addressed:</b> everything is checksummed (SHA-1, 40 hex chars) and referred to by that hash &mdash; contents can't change without Git noticing.</li>
+<li><b>Local-first:</b> history browsing, diffs, and commits need no network; they read the local object database.</li>
+<li><b>Additive:</b> operations overwhelmingly add objects; regular <code>push</code>es make loss even less likely.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Three states &amp; three areas</h2>
+<pre>working tree --add--&gt; staging area --commit--&gt; repo (.git)
+ (modified)          (staged)              (committed)</pre>
+<ul>
+<li><b>Modified:</b> changed on disk but not yet marked for the next commit.</li>
+<li><b>Staged:</b> a modified file marked (its <b>current version</b>) to go into the next snapshot.</li>
+<li><b>Committed:</b> safely stored in the local database.</li>
+<li><b>Working tree</b> = one checked-out version on disk. <b>Staging area</b> = a file in <code>.git</code> (technical name: the <b>index</b>) listing the next commit. <b>Git directory</b> = <code>.git</code>, the object DB &mdash; this is what <code>clone</code> copies.</li>
+</ul>
+</div>
+
+<div class="card"><h2>One-time setup (config)</h2>
+<pre>git --version                 # need 2.28+ for default-branch flag
+git config --global user.name  "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+# optional: multi-line commit messages in VS Code
+git config --global core.editor "code --wait"</pre>
+<ul>
+<li><code>--global</code> writes to <code>~/.gitconfig</code> (per-user). Omit it to set per-repo.</li>
+<li>Without <code>init.defaultBranch main</code>, new repos start on <b>master</b> (verified).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Cloning (SSH, not HTTPS)</h2>
+<pre>git clone git@github.com:USER/REPO.git   # SSH  &lt;-- required
+# NOT:   https://github.com/USER/REPO.git  (HTTPS)
+git remote -v            # show remote URL + connection name</pre>
+<ul>
+<li>Pick the <b>SSH</b> URL on GitHub's "Code" button. An <code>https://&hellip;.git</code> URL means you grabbed the wrong one.</li>
+<li>Symptom of HTTPS: a <b class="warn">"password authentication was removed"</b> error on push &mdash; switch the remote URL to SSH.</li>
+<li><code>origin</code> is the default name for the remote you cloned from (both default and convention).</li>
+</ul>
+</div>
+
+<div class="card"><h2>The core workflow</h2>
+<pre>git status                 # what's untracked / modified / staged
+git add hello_world.txt    # stage one file
+git add .                  # stage everything in cwd &amp; below
+git commit -m "Add hello_world"   # snapshot the staged files
+git push                   # upload; or: git push origin main
+git log                    # view commit history</pre>
+<ul>
+<li>Syntax pattern: <b>program | action | destination</b>, e.g. <code>git add .</code>.</li>
+<li>The everyday five (<code>clone / status / add / commit / push</code>) cover ~70&ndash;80% of real use.</li>
+<li><b>Avoid editing files directly on GitHub's web UI</b> &mdash; it creates divergence that needs more advanced Git to reconcile.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Staging area nuances</h2>
+<ul>
+<li><b>Staging snapshots content, not the file.</b> If you <code>add</code>, then edit again, only the <b>added version</b> is committed &mdash; re-run <code>add</code> to include the later edit (verified).</li>
+<li><code>git status</code> can show a file as <b>both</b> staged and unstaged at once (<code>AM</code>): part is snapshotted, part isn't.</li>
+<li><code>git add .</code> stages new (<code>A</code>), modified (<code>M</code>), <b>and deletions</b> (<code>D</code>) at/under the cwd (verified).</li>
+<li>The two-stage design lets you <b>commit selectively</b> &mdash; stage only the files for one logical change.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Commits &amp; messages</h2>
+<pre>git commit -m "Short imperative summary"
+git commit          # opens editor for a longer message</pre>
+<ul>
+<li><b>Atomic commits:</b> one feature/fix per commit &rarr; easy targeted revert + honest messages.</li>
+<li>An <b>empty</b> commit message <b class="warn">aborts</b> the commit (verified).</li>
+<li>Write for future-you: you rely on your own history when revisiting old code.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Inspecting state</h2>
+<pre>git status            # working tree vs index summary
+git status --short    # compact: XY filename
+git log               # full history
+git log --oneline     # one line per commit (hash + subject)
+git remote -v         # remotes and their URLs</pre>
+<p>In <code>--short</code>: left column = <b>staged</b>, right = <b>working tree</b>; <code>??</code> = untracked.</p>
+</div>
+
+<div class="card"><h2>Gotchas (verified in git 2.34)</h2>
+<ul>
+<li><b>Stale stage:</b> stage <code>v1</code>, edit file to <code>v1+v2</code>, commit &rarr; commit holds <b>only v1</b>; working tree still shows the file modified. Must re-<code>add</code>.</li>
+<li><b><code>git commit -a</code> skips untracked files.</b> The <code>-a</code>/<code>-am</code> shortcut auto-stages tracked, modified/deleted files only &mdash; brand-new files stay untracked (verified).</li>
+<li><b>Fresh repo is <code>master</code></b> without <code>init.defaultBranch main</code> configured (verified).</li>
+<li><b>Empty commit message aborts</b> (exit 1) &mdash; no snapshot created (verified).</li>
+<li><b>No upstream / remote</b> &rarr; <code>git push</code> fails with <code>fatal: No configured push destination</code> (verified).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p>Lesson project: create + push a GitHub repo named <b>git_test</b>.</p>
+<pre># 1. On GitHub: New repo "git_test", tick "Add a README file".
+# 2. Copy its SSH URL (git@github.com:...).
+mkdir ~/repos &amp;&amp; cd ~/repos
+git clone git@github.com:USER/git_test.git
+cd git_test
+# 3. Make a change, then run the core workflow:
+echo "hello" &gt; hello_world.txt
+git add hello_world.txt
+git commit -m "Add hello_world.txt"
+git push            # or: git push origin main
+# 4. Edit README.md + hello_world.txt, then:
+git add .
+git commit -m "Update README and hello_world"
+git push</pre>
+</div>
+
+<div class="card"><h2>References (assigned)</h2>
+<ul>
+<li><b>Introduction to Git</b> &rarr; Git = local "epic save button"; GitHub = remote host; they're separate.<br><code>theodinproject.com/lessons/foundations-introduction-to-git</code></li>
+<li><b>Git Basics</b> &rarr; the everyday commands + clone with SSH, not HTTPS.<br><code>theodinproject.com/lessons/foundations-git-basics</code></li>
+<li><b>Pro Git 1.1&ndash;1.4 (Getting Started)</b> &rarr; local vs centralized vs distributed VCS; snapshots not deltas; three states/areas.<br><code>git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F</code></li>
+<li><b>GitHub Docs &mdash; About Git</b> &rarr; how GitHub layers collaboration/hosting on top of plain Git.<br><code>docs.github.com/en/get-started/using-git/about-git</code></li>
+</ul>
+</div>
+
+<div class="card"><h2>Knowledge check</h2>
+<ul>
+<li><b>Git vs GitHub?</b> Tool vs host; local distributed VCS vs remote collaboration site.</li>
+<li><b>Why two steps?</b> The index lets you choose exactly what a commit contains.</li>
+<li><b>What does <code>add</code> capture?</b> The file's content at that moment &mdash; not a live link.</li>
+<li><b>SSH or HTTPS to clone?</b> SSH (Odin requirement); HTTPS breaks password-based push.</li>
+<li><b>What is <code>origin</code>?</b> The default/conventional name of the remote you cloned from.</li>
+</ul>
+</div>
+
+</div>
+
+<p style="text-align:center;color:#666;font-size:9px;margin:10px 0 2px">&larr;  &middot; The Odin Project &middot; Foundations</p>
+</section><section class="chapter" id="foundations-html-foundations" style="--accent:#0a7c4a">
+
+<h1>HTML Foundations</h1>
+<div class="sub">Foundations - grounded, verified &middot; structure &amp; semantics, not styling &middot; parser gotchas confirmed in Node</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li>HTML &amp; CSS are <b>not programming languages</b> — markup + styling, no logic/control flow. JS is the actual programming language.</li>
+<li><b>Declarative, not executed.</b> You describe structure; the browser renders. It's <b class="warn">extremely forgiving</b> — malformed markup is silently auto-corrected, never a thrown error.</li>
+<li><b class="warn">The parser reshapes your tree.</b> A <code>&lt;ul&gt;</code> inside a <code>&lt;p&gt;</code> silently closes the <code>&lt;p&gt;</code> first (verified). What you type ≠ the DOM you get.</li>
+<li><b>Whitespace collapses.</b> Runs of spaces/newlines render as a single space. Source formatting is for humans, not output.</li>
+<li><b>Tag choice carries meaning</b> (a11y + SEO), not just looks: <code>strong</code>≠<code>b</code>, <code>em</code>≠<code>i</code>, heading levels form a hierarchy. Picking a tag for its default appearance is an anti-pattern — that's CSS's job.</li>
+<li><b>Void elements</b> (<code>&lt;br&gt;</code>, <code>&lt;img&gt;</code>) have no closing tag. The XML-style self-closing <code>/</code> is meaningless in HTML.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Elements &amp; tags</h2>
+<pre>&lt;p&gt;content&lt;/p&gt;   &lt;!-- open ... close --&gt;
+&lt;br&gt;             &lt;!-- void: no closing tag --&gt;
+&lt;img src="x.png" alt="..."&gt;   &lt;!-- void --&gt;</pre>
+<ul>
+<li>Closing tag = same name with a leading <code>/</code>. Missing it usually "works" but reparents unpredictably.</li>
+<li><b>Void elements</b> are empty by definition — <code>br, img, hr, input, meta, link</code>. Nothing goes inside them.</li>
+<li><b class="warn">Self-closing syntax</b> <code>&lt;br /&gt;</code> is legacy XHTML; the current HTML spec <b>discourages it as invalid</b>. Browsers tolerate it; on a normal element the <code>/</code> is simply ignored.</li>
+<li>Correct tags drive <b>search ranking</b> and <b>screen-reader accessibility</b> — that's the whole point of semantics.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Attributes</h2>
+<pre>&lt;a href="page.html" target="_blank"&gt;Link&lt;/a&gt;
+&lt;input type="text" disabled&gt;   &lt;!-- boolean attr --&gt;</pre>
+<ul>
+<li>Go in the <b>opening tag</b> as <code>name="value"</code> pairs; extra info the element needs.</li>
+<li>Some are <b>boolean/valueless</b> — presence alone is truthy (verified: <code>disabled</code> parses to an empty-string value, i.e. "present").</li>
+</ul>
+</div>
+
+<div class="card"><h2>HTML boilerplate</h2>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;My First Webpage&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Hello World!&lt;/h1&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</pre>
+<ul>
+<li><code>&lt;!DOCTYPE html&gt;</code> = use HTML5 (standards mode). Without it, browsers fall into legacy "quirks mode".</li>
+<li><code>lang="en"</code> aids screen-reader pronunciation &amp; translation.</li>
+<li><code>&lt;head&gt;</code> = metadata only, <b>never visible content</b>; <code>&lt;body&gt;</code> = everything shown.</li>
+<li><code>meta charset="UTF-8"</code> makes special/non-English characters render correctly.</li>
+<li><code>&lt;title&gt;</code> names the browser tab; omit it and the filename shows instead.</li>
+<li>VS Code: type <code>!</code> then Enter (Emmet) to scaffold it — includes an extra <code>viewport</code> meta; leave it.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Working with text</h2>
+<pre>&lt;p&gt;A paragraph. Newlines here
+   collapse to one space.&lt;/p&gt;
+&lt;h1&gt;Page title&lt;/h1&gt; ... &lt;h6&gt;smallest&lt;/h6&gt;
+&lt;strong&gt;important&lt;/strong&gt;  &lt;em&gt;emphasis&lt;/em&gt;
+&lt;!-- comment: Ctrl+/ in VS Code --&gt;</pre>
+<ul>
+<li><b>Headings h1–h6</b> express a <b>hierarchy</b>, not sizes. One <code>h1</code> per page = the overall title; nest lower levels for subsections. Don't skip levels to get a look.</li>
+<li><b class="ok">Semantic</b> vs <b>presentational</b>: <code>strong</code> = importance, <code>em</code> = emphasis — screen readers may change tone. <code>b</code>/<code>i</code> are visual-only. Want bold without meaning? Use CSS.</li>
+<li>Paragraphs auto-space; multiple blank lines in source do <b>not</b> add gaps.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Lists</h2>
+<pre>&lt;ul&gt;                &lt;ol&gt;
+  &lt;li&gt;bullets&lt;/li&gt;    &lt;li&gt;step 1&lt;/li&gt;
+  &lt;li&gt;order N/A&lt;/li&gt;  &lt;li&gt;step 2&lt;/li&gt;
+&lt;/ul&gt;               &lt;/ol&gt;</pre>
+<ul>
+<li><code>ul</code> = order irrelevant (bullets); <code>ol</code> = sequence matters (numbers).</li>
+<li>Only valid child of <code>ul</code>/<code>ol</code> is <code>&lt;li&gt;</code>; every item is an <code>&lt;li&gt;</code>.</li>
+<li><b>Nest</b> a sublist <b>inside an <code>&lt;li&gt;</code></b>, not directly under <code>ul</code>/<code>ol</code>.</li>
+<li><code>&lt;/li&gt;</code> is optional — the parser closes it at the next <code>&lt;li&gt;</code> (verified) — but always write it.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Links</h2>
+<pre>&lt;a href="https://site.com/about"&gt;External&lt;/a&gt;
+&lt;a href="./pages/about.html"&gt;Internal&lt;/a&gt;
+&lt;a href="../images/dog.jpg"&gt;Up one dir&lt;/a&gt;
+&lt;a href="https://x.com" target="_blank"
+   rel="noopener noreferrer"&gt;New tab&lt;/a&gt;</pre>
+<ul>
+<li>An <code>&lt;a&gt;</code> without <code>href</code> is dead text. <code>href</code> is the destination.</li>
+<li><b>Absolute</b> = full <code>scheme://domain/path</code> (other sites). <b>Relative</b> = path within your own site.</li>
+<li><b class="warn">Prefix relative paths with <code>./</code></b> (current dir); <code>../</code> steps up one level, <code>../../</code> two.</li>
+<li><code>target="_blank"</code> opens a new tab — pair with <b><code>rel="noopener noreferrer"</code></b> to block tabnabbing &amp; referrer leakage. (Modern browsers imply <code>noopener</code>, but state it.)</li>
+</ul>
+</div>
+
+<div class="card"><h2>Images</h2>
+<pre>&lt;img src="./images/dog.jpg" alt="Brown dog"
+     width="640" height="480"&gt;
+&lt;!-- from /pages/x.html reaching /images: --&gt;
+&lt;img src="../images/dog.jpg" alt="Dog"&gt;</pre>
+<ul>
+<li><code>&lt;img&gt;</code> is a <b>void</b> element (verified: 0 children). <code>src</code> = path, absolute or relative.</li>
+<li><b class="warn">Always set <code>alt</code></b> — read by screen readers and shown if the image fails to load.</li>
+<li>Set <code>width</code>/<code>height</code> to the image's <b>real</b> pixels to reserve space and stop layout shift, even if CSS resizes it.</li>
+<li>Relative image paths resolve like links — <code>../</code> to reach a sibling folder.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Commit messages</h2>
+<pre>git add .
+git commit    # no -m -&gt; editor opens for subject + body
+
+Add alt text to company logo
+
+Screen readers can't describe images without
+alt text, leaving those users without context.</pre>
+<ul>
+<li><b>Subject</b> (≤ ~50, hard ≤72 chars) + blank line + <b>body</b> wrapped ~72. The blank line separates them.</li>
+<li><b>Imperative mood</b>, active voice: "Add…", "Fix…" — not "added"/"saved"/"updated".</li>
+<li>Body explains <b>what &amp; why</b>, not <b>how</b> (the diff shows how).</li>
+<li>Commit at meaningful milestones — working code, a fix, a typo. <b>Commit early &amp; often.</b></li>
+</ul>
+</div>
+
+<div class="card key"><h2>Gotchas (verified in Node)</h2>
+<p class="sub" style="margin:0 0 4px">Parsed with a real HTML parser (htmlparser2); output = the DOM the browser actually builds.</p>
+<ul>
+<li><b class="warn">Block breaks out of <code>&lt;p&gt;</code>:</b> <code>&lt;p&gt;text&lt;ul&gt;…&lt;/ul&gt;&lt;/p&gt;</code> → <code>&lt;p&gt;text&lt;/p&gt;&lt;ul&gt;…&lt;/ul&gt;&lt;p&gt;&lt;/p&gt;</code>. The <code>ul</code> is a <b>sibling</b>, not a child, and a stray empty <code>&lt;p&gt;</code> appears.</li>
+<li><b class="warn"><code>&lt;p&gt;</code> can't nest <code>&lt;p&gt;</code>:</b> <code>&lt;p&gt;one&lt;p&gt;two</code> → two siblings, first auto-closed.</li>
+<li><b>Void = no children:</b> <code>&lt;br&gt;hi&lt;/br&gt;</code> → <code>&lt;br&gt;hi&lt;br&gt;</code> (text is a sibling; the stray <code>&lt;/br&gt;</code> becomes another <code>&lt;br&gt;</code>). <code>&lt;img&gt;</code> parses with 0 children.</li>
+<li><b>Optional <code>&lt;/li&gt;</code>:</b> <code>&lt;ul&gt;&lt;li&gt;a&lt;li&gt;b&lt;/ul&gt;</code> → two clean <code>&lt;li&gt;</code> siblings.</li>
+<li><b class="warn">Self-close ignored on normal tags:</b> <code>&lt;div/&gt;inside&lt;/div&gt;</code> → <code>&lt;div&gt;inside&lt;/div&gt;</code> — the <code>/</code> does nothing; text ends up <b>inside</b>.</li>
+<li><b>Boolean attr:</b> <code>&lt;input disabled&gt;</code> → <code>disabled</code> present with an empty-string value.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References — 1-line takeaways</h2>
+<ul>
+<li><b>Intro HTML/CSS:</b> HTML = content/structure, CSS = presentation; neither is a programming language. <br><code>theodinproject.com/lessons/foundations-introduction-to-html-and-css</code></li>
+<li><b>Elements &amp; Tags:</b> open/close pairs, void elements, self-closing is discouraged; tags affect SEO &amp; a11y. <br><code>…/foundations-elements-and-tags</code></li>
+<li><b>Boilerplate:</b> DOCTYPE, <code>lang</code>, <code>meta charset</code>, head-vs-body, <code>title</code>; scaffold with <code>!</code>+Enter. <br><code>…/foundations-html-boilerplate</code></li>
+<li><b>Working with Text:</b> heading hierarchy; <code>strong</code>/<code>em</code> (semantic) vs <code>b</code>/<code>i</code> (visual). <br><code>…/foundations-working-with-text</code></li>
+<li><b>Lists:</b> <code>ul</code>/<code>ol</code> with <code>li</code> children; nest inside an <code>li</code>. <br><code>…/foundations-lists</code></li>
+<li><b>Links &amp; Images:</b> <code>href</code>/<code>src</code>, absolute vs relative (<code>./</code>, <code>../</code>), <code>alt</code>, <code>rel="noopener noreferrer"</code>. <br><code>…/foundations-links-and-images</code></li>
+<li><b>Commit Messages:</b> subject+body, imperative, what/why; <code>git commit</code> (no <code>-m</code>). <br><code>…/foundations-commit-messages</code></li>
+<li><b>Recipes:</b> the section project — an index linking recipe pages. <br><code>…/foundations-recipes</code></li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup — Recipes</h2>
+<p><b>Build:</b> <code>index.html</code> with <code>&lt;h1&gt;Odin Recipes&lt;/h1&gt;</code> + a <code>ul</code> of links to recipe pages under <code>/recipes</code>. Each recipe: boilerplate, <code>h1</code> name, image, Description (headings + <code>p</code>), Ingredients (<code>ul</code>), Steps (<code>ol</code>), link back to index. Build one recipe, then grow to three.</p>
+<pre># create repo "odin-recipes" on GitHub first, then:
+git clone git@github.com:USER/odin-recipes.git
+cd odin-recipes
+# add index.html, recipes/*.html, README.md
+git add .
+git commit          # editor opens: subject + body
+git push origin main
+
+# Publish (GitHub Pages):
+#   index.html in repo root -&gt; Settings -&gt; Pages
+#   Branch: none -&gt; main;  live at USER.github.io/odin-recipes</pre>
+<ul>
+<li>Work <b>locally</b>, not by creating files on GitHub. Commit early &amp; often.</li>
+<li>Don't peek at others' solutions before finishing.</li>
+</ul>
+</div>
+
+</div>
+
+<p class="sub" style="text-align:center;margin-top:6px">HTML Foundations &middot; The Odin Project — Foundations &middot; </p>
+</section><section class="chapter" id="foundations-css-foundations" style="--accent:#0a7c4a">
+
+<h1>CSS Foundations</h1>
+
+</section><section class="chapter" id="foundations-flexbox" style="--accent:#0a7c4a">
+
+<h1>Flexbox</h1>
+<div class="sub">Foundations - grounded, verified &middot; container-driven layout &middot; shorthand expansions confirmed with the CSSOM engine</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li><b>Layout is set on the parent.</b> You write <code>display:flex</code> on the <b>container</b>; the children (<b>flex items</b>) fall into line. Alignment lives on the container, not the items. This inversion is the whole mental shift.</li>
+<li><b>Two axes that flip.</b> <code>justify-content</code> follows the <b>main</b> axis, <code>align-items</code> the <b>cross</b> axis. Switch <code>flex-direction:column</code> and both swap which visual direction they control.</li>
+<li><b class="warn">The <code>flex</code> shorthand's defaults ≠ the longhand defaults.</b> <code>flex:1</code> sets <code>flex-basis:0%</code>, but the longhand <code>flex-basis</code> defaults to <code>auto</code>. Verified below.</li>
+<li><b class="warn">Items refuse to shrink below their content.</b> Flex items get <code>min-width:auto</code>, so long text / images overflow instead of shrinking. The #1 "why is this overflowing" bug.</li>
+<li><b>Grow ≠ shrink.</b> Growth splits free space by grow-factor; shrink is weighted by <code>factor × flex-basis</code>. Not symmetric.</li>
+<li>Any element can be <b>both</b> a flex item and a flex container — nesting is the primary way to build real layouts.</li>
+<li>Margins don't collapse in a flex container; use <code>gap</code> for spacing.</li>
+</ul>
+</div>
+
+<div class="card"><h2>display:flex — container &amp; items</h2>
+<pre>.container {          /* the flex CONTAINER */
+  display: flex;      /* or inline-flex */
+}
+/* every DIRECT child is now a flex ITEM */</pre>
+<ul>
+<li>Only <b>direct children</b> become flex items; grandchildren are not affected.</li>
+<li>Default <code>flex-direction:row</code> → items line up horizontally, left-to-right.</li>
+<li>Items shrink to fit by default (<code>flex-shrink:1</code>) but do <b>not</b> grow (<code>flex-grow:0</code>).</li>
+<li><code>display:flex</code> is block-level; <code>inline-flex</code> makes the container sit inline.</li>
+<li>A flex item can itself be <code>display:flex</code> — nest freely.</li>
+</ul>
+</div>
+
+<div class="card"><h2>The <code>flex</code> shorthand <span class="ok">(verified)</span></h2>
+<p>One value on the <b>item</b>: <code>flex: grow shrink basis</code>.</p>
+<pre>.item { flex: 1; }   /* = flex: 1 1 0% */</pre>
+<pre>flex: 1     -&gt; grow 1  shrink 1  basis 0%
+flex: auto  -&gt; grow 1  shrink 1  basis auto
+flex: none  -&gt; grow 0  shrink 0  basis auto
+flex: 0     -&gt; grow 0  shrink 1  basis 0%
+flex: 1 0   -&gt; grow 1  shrink 0  basis 0%</pre>
+<ul>
+<li><b class="warn">Single number → basis <code>0%</code>, not <code>0</code> and not <code>auto</code>.</b> Odin writes it as <code>1 1 0</code>; the engine stores <code>0%</code> (same effect, but that's the real value).</li>
+<li>Omit basis in the shorthand and it becomes <code>0%</code> — different from the longhand default <code>auto</code>. Always prefer the shorthand so basis is set intentionally.</li>
+<li><code>flex:1</code> on every item → all items become the <b>exact same width</b> (basis 0 erases content differences).</li>
+</ul>
+</div>
+
+<div class="card"><h2>grow / shrink / basis</h2>
+<pre>flex-grow:   0     /* default — don't take free space   */
+flex-shrink: 1     /* default — give up space when tight */
+flex-basis:  auto  /* default — start from width/content */</pre>
+<ul>
+<li><b>flex-basis</b> is the item's size <b>before</b> grow/shrink. <code>0</code> ignores <code>width</code>; <code>auto</code> reads <code>width</code> (or content).</li>
+<li><b class="warn"><code>flex:1</code> (basis 0) vs <code>flex:auto</code> (basis auto):</b> with basis 0, equal grow → equal widths; with basis auto, equal grow → bigger content stays bigger. This is the key Growing/Shrinking lesson.</li>
+<li>Grow/shrink mean an item <b>won't necessarily honor its <code>width</code></b> — expected, not a bug.</li>
+<li>Stop an item shrinking: <code>flex-shrink:0</code>. Stop it growing: <code>flex-grow:0</code>.</li>
+<li>Under <code>column</code>, <code>flex-basis</code> refers to <b>height</b>, not width.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Axes &amp; flex-direction</h2>
+<pre>flex-direction: row          /* default: main = →  */
+              | row-reverse  /* main = ←            */
+              | column       /* main = ↓            */
+              | column-reverse;</pre>
+<ul>
+<li><b>Main axis</b> = the direction items flow (set by <code>flex-direction</code>). <b>Cross axis</b> = perpendicular.</li>
+<li><code>row</code> → main horizontal, cross vertical. <code>column</code> → main vertical, cross horizontal. <b>They flip together.</b></li>
+<li>So under <code>column</code>: <code>justify-content</code> now moves items <b>vertically</b>, <code>align-items</code> <b>horizontally</b>. Constant source of confusion.</li>
+<li><code>-reverse</code> flips visual order only — DOM/tab order is unchanged (accessibility caveat).</li>
+</ul>
+</div>
+
+<div class="card"><h2>justify-content — main axis</h2>
+<pre>.container {
+  justify-content: flex-start;  /* default */
+  /* center | flex-end
+     space-between | space-around | space-evenly */
+}</pre>
+<ul>
+<li>Distributes <b>free space along the MAIN axis</b>. Does nothing if items already fill the row (e.g. all <code>flex:1</code>).</li>
+<li><code>space-between</code>: no edge gap. <code>space-around</code>: half-size edge gaps. <code>space-evenly</code>: equal gaps everywhere including edges.</li>
+<li>Remember it follows the main axis — under <code>column</code> it controls the <b>vertical</b> distribution.</li>
+</ul>
+</div>
+
+<div class="card"><h2>align-items / align-self / align-content — cross axis</h2>
+<pre>.container { align-items: stretch; } /* default */
+  /* flex-start | flex-end | center | baseline */
+.item { align-self: center; }  /* override one item */</pre>
+<ul>
+<li><code>align-items</code> positions <b>all</b> items on the <b>CROSS axis</b>; <code>align-self</code> overrides a <b>single</b> item.</li>
+<li>Default <code>stretch</code> makes items fill the cross axis — but only if the item has <b>no fixed size</b> on that axis.</li>
+<li><code>baseline</code> aligns items by their text baselines, not their boxes.</li>
+<li><b class="warn"><code>align-content</code> only does anything with wrapping</b> (<code>flex-wrap:wrap</code> + multiple lines). On a single line it's ignored.</li>
+</ul>
+</div>
+
+<div class="card"><h2>gap &amp; wrapping</h2>
+<pre>.container {
+  gap: 8px;              /* row-gap + column-gap */
+  gap: 12px 8px;         /* row-gap  column-gap  */
+  flex-wrap: nowrap;     /* default — items may overflow */
+}</pre>
+<ul>
+<li><code>gap</code> spaces items <b>without</b> margins on the outer edges — cleaner than <code>margin</code>. Reliable in all modern browsers.</li>
+<li>Default <code>flex-wrap:nowrap</code>: items shrink/overflow rather than move to a new line. Set <code>wrap</code> to allow multiple lines.</li>
+<li>Centering shortcut: <code>display:flex; justify-content:center; align-items:center;</code> centers a child both ways.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Gotchas (verified)</h2>
+<p><b class="ok">Confirmed in Node</b> (cssstyle — the CSSOM engine jsdom uses — expanding the real shorthand):</p>
+<ul>
+<li><code>flex:1</code> → <code>grow 1 / shrink 1 / basis <b>0%</b></code> (the value stored is literally <code>"0%"</code>, not <code>0</code>).</li>
+<li><code>flex:auto</code> → <code>1 1 auto</code>; <code>flex:none</code> → <code>0 0 auto</code>; <code>flex:0</code> → <code>0 1 0%</code>.</li>
+<li>Omitting basis in the shorthand yields <code>0%</code>, whereas the standalone longhand <code>flex-basis</code> defaults to <code>auto</code> — the shorthand and longhand disagree.</li>
+</ul>
+<p><b class="warn">Browser caveats</b> (layout-only; not Node-testable):</p>
+<ul>
+<li><b>min-size:auto:</b> flex items won't shrink below content on the main axis. Long text/images overflow — fix with <code>min-width:0</code> (or <code>min-height:0</code> in a column) or <code>overflow:hidden</code>.</li>
+<li><b>Shrink is weighted:</b> overflow is removed proportional to <code>shrink × basis</code>, so bigger items shrink more even with equal factors. Grow is <b>not</b> weighted this way.</li>
+<li><code>-reverse</code> changes visual order but not DOM order — screen readers/tab order still follow source.</li>
+<li>Percentage <code>flex-basis</code> resolves against the container's main size; leave it <code>auto</code> if the container isn't sized.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Landing Page project — spec</h2>
+<p>Recreate a hero-style landing page: <b>header/nav, hero, info-cards, quote, call-to-action, footer</b> — built section by section with flex.</p>
+<pre>/* palette from the design */
+#1F2937  dark background
+#F9FAF8  light heading text
+#E5E7EB  secondary / body text
+#3882F6  button + CTA accent</pre>
+<ul>
+<li>Font <b>Roboto</b>. Hero heading 48px/900, info heading 36px/900, quote 36px/300 italic, logo 24px.</li>
+<li>One CSS file, no responsive/media queries required, not pixel-perfect.</li>
+<li>Source images legally (Pexels / Pixabay / Unsplash); commit often; deploy to GitHub Pages.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Flex practice</b> (in the css-exercises repo, folder <code>foundations/flex/</code>): 01-flex-center, 02-flex-header, 03-flex-header-2, 04-flex-information, 05-flex-modal, 06-flex-layout, 07-flex-layout-2.</p>
+<pre># fork on GitHub first, then:
+git clone https://github.com/&lt;you&gt;/css-exercises.git
+cd css-exercises/foundations/flex/01-flex-center
+# open index.html in a browser; edit style.css to match</pre>
+<p><b>Landing Page</b> project — start a fresh repo:</p>
+<pre>mkdir odin-landing-page &amp;&amp; cd odin-landing-page
+git init
+touch index.html styles.css
+# build one section at a time; push and enable GitHub Pages</pre>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>Intro to Flexbox</b> — container vs item; every element can be both; nest to build layouts. <br><code>theodinproject.com/lessons/foundations-introduction-to-flexbox</code></li>
+<li><b>Growing &amp; Shrinking</b> — <code>flex:1</code> = <code>1 1 0</code>; basis 0 vs auto decides equal-vs-content widths. <br><code>theodinproject.com/lessons/foundations-growing-and-shrinking</code></li>
+<li><b>Axes</b> — main/cross flip with <code>flex-direction</code>; under column, basis = height. <br><code>theodinproject.com/lessons/foundations-axes</code></li>
+<li><b>Alignment</b> — justify=main, align-items=cross; behavior changes with direction; use <code>gap</code>. <br><code>theodinproject.com/lessons/foundations-alignment</code></li>
+<li><b>Landing Page</b> — build a full page from a design, section by section. <br><code>theodinproject.com/lessons/foundations-landing-page</code></li>
+<li><b>MDN — Basic concepts of flexbox</b> (primary reference). <br><code>developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout/Basic_concepts_of_flexbox</code></li>
+</ul>
+</div>
+
+</div>
+
+<p style="color:#666;font-size:9px;margin:10px 2px 0">&larr; </p>
+</section><section class="chapter" id="foundations-javascript-basics" style="--accent:#0a7c4a">
+
+<h1>JavaScript Basics</h1>
+<div class="sub">Foundations &mdash; grounded, verified &middot; nuances &amp; gotchas for a rusty dev &middot; every JS claim confirmed in Node</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation &mdash; what's different</h2>
+<ul>
+<li><b>Weakly, dynamically typed.</b> No compile step, no type annotations. Coercion is implicit and everywhere &mdash; the source of most gotchas below.</li>
+<li><b>Two "empty" values:</b> <code>undefined</code> (never assigned) vs <code>null</code> (deliberately empty). And <code>typeof null === "object"</code> (a historic bug).</li>
+<li><b><code>==</code> coerces; <code>===</code> doesn't.</b> Default to <code>===</code>. <code>==</code> has a table of surprises.</li>
+<li><b>Objects/arrays are references</b>; primitives are copied by value. <code>const</code> blocks <i>reassignment</i>, not <i>mutation</i>.</li>
+<li><b><code>this</code> is bound at the call site</b>, not lexically &mdash; except arrow functions, which capture the surrounding <code>this</code>.</li>
+<li><b>Hoisting:</b> <code>function</code> decls &amp; <code>var</code> are hoisted; <code>let/const</code> sit in a Temporal Dead Zone until declared.</li>
+<li>Numbers are all IEEE‑754 doubles &mdash; no int type. <code>0.1 + 0.2 !== 0.3</code>.</li>
+<li><b>Prefer modern:</b> <code>let/const</code> over <code>var</code>, <code>addEventListener</code> over inline handlers, <code>textContent</code> over <code>innerHTML</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Variables: let / const / var</h2>
+<pre>let age = 11; age = 54;      // reassignable
+const pi = 3.14;             // no reassignment
+pi = 4;   // TypeError (verified)
+
+const arr = [1,2]; arr.push(3);  // OK! mutation allowed
+</pre>
+<ul>
+<li><code>const</code> freezes the <b>binding</b>, not the value &mdash; you can still mutate a const object/array.</li>
+<li><b>TDZ:</b> reading a <code>let/const</code> before its line throws <b class="warn">ReferenceError</b> (verified). <code>var</code> instead reads as <code>undefined</code> (hoisted).</li>
+<li><code>var</code> is function‑scoped &amp; hoisted; <code>let/const</code> are block‑scoped. Avoid <code>var</code>.</li>
+<li>Sloppy mode: <code>foo = 5</code> with no keyword silently creates a <b>global</b> (verified). Modules are always strict &rarr; that throws.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Operators &amp; precedence</h2>
+<pre>2 ** 3 ** 2   // 512  (** is right-associative)
+-5 % 3        // -2   (sign follows the dividend)
+5 % -3        // 2
++"10"         // 10   (unary + coerces to number)
+let a=5; a++  // returns 5 (old), a is now 6
+let b=5; ++b  // returns 6
+x += 1; x *= 2; x **= 2;   // compound assign
+</pre>
+<ul>
+<li>Postfix <code>a++</code> yields the <b>old</b> value; prefix <code>++b</code> yields the new one (verified).</li>
+<li>Modulo keeps the <b>dividend's sign</b>, not the divisor's (verified) &mdash; unlike Python.</li>
+<li>Standard PEMDAS precedence; when unsure, parenthesize.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Data types &amp; <code>typeof</code></h2>
+<pre>typeof 1            // "number"
+typeof "x"          // "string"
+typeof true         // "boolean"
+typeof undefined    // "undefined"
+typeof null         // "object"  ← bug
+typeof {}           // "object"
+typeof []           // "object"  ← use Array.isArray
+typeof function(){} // "function"
+</pre>
+<ul>
+<li><b>7 primitives:</b> string, number, bigint, boolean, undefined, null, symbol. Everything else is an <b>object</b> (incl. arrays &amp; functions).</li>
+<li><code>typeof null === "object"</code> and <code>typeof [] === "object"</code> (both verified) &mdash; test arrays with <code>Array.isArray()</code>.</li>
+<li>Primitives are immutable &amp; copied by value; objects are shared by reference.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Numbers &amp; NaN</h2>
+<pre>0.1 + 0.2            // 0.30000000000000004 (verified)
+0.1 + 0.2 === 0.3   // false
+typeof NaN          // "number"
+NaN === NaN         // false  (verified)
+Number.isNaN(NaN)   // true   ← the real test
+Number("abc")       // NaN
+parseInt("10px")    // 10   (stops at non-digit)
+parseInt("px10")    // NaN
+</pre>
+<ul>
+<li>All numbers are floats &mdash; compare with a tolerance or round for money.</li>
+<li><b>NaN is never equal to anything</b>, including itself. Use <code>Number.isNaN()</code>, not <code>=== NaN</code>.</li>
+<li><code>parseInt</code> reads a leading number then stops; <code>Number()</code> needs the whole string valid.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Strings</h2>
+<pre>`Hi ${name}, ${1+1}`   // template literal (backticks only)
+"line\n\ttab"          // escapes
+"abc"[0] = "z"         // strict: TypeError; sloppy: ignored
+"hello".slice(-3)      // "llo"  (counts from end)
+"hello".substring(-3)  // "hello" (negatives clamp to 0)
+</pre>
+<ul>
+<li>Only <b>backticks</b> interpolate <code>${...}</code> and span newlines; <code>'</code> and <code>"</code> don't.</li>
+<li><b>Strings are immutable.</b> Index assignment throws in strict mode, silently no‑ops in sloppy mode (both verified) &mdash; methods return <i>new</i> strings.</li>
+<li><code>slice</code> accepts negatives (from end); <code>substring</code> treats negatives as 0 and swaps args if start&gt;end (verified).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Equality &amp; coercion <span class="warn">(traps)</span></h2>
+<pre>1 + 2 + "3"      // "33"  (left→right; 3 then "3")
+"1" + 2 + 3      // "123"
+"5" - 1          // 4     (- forces numbers)
+"5" + 1          // "51"  (+ prefers strings)
+null == undefined  // true
+null === undefined // false
+0 == ""          // true
+0 == "0"         // true
+"" == "0"        // false   ← not transitive!
+[] == ![]        // true    ← infamous
+</pre>
+<ul>
+<li><code>+</code> is overloaded: any string operand &rarr; concatenation, evaluated <b>left to right</b> (all verified).</li>
+<li><code>==</code> coercion isn't transitive and defies intuition. <b>Use <code>===</code>.</b> The one accepted <code>==</code> use: <code>x == null</code> to catch null <i>or</i> undefined.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Truthy / falsy &amp; logical ops</h2>
+<pre>// 6 falsy values — everything else is truthy:
+false, 0, "", null, undefined, NaN
+
+"a" && "b"        // "b"  (returns an operand, not a bool)
+0 || "fallback"   // "fallback"
+0 ?? "fallback"   // 0    (?? only catches null/undefined)
+null ?? "fallback"// "fallback"
+</pre>
+<ul>
+<li>Gotchas: <code>"0"</code>, <code>"false"</code>, <code>[]</code>, <code>{}</code> are all <b>truthy</b> (verified). Only the 6 above are falsy.</li>
+<li><code>&amp;&amp;</code>/<code>||</code> <b>return an operand</b> and short‑circuit &mdash; not a boolean (verified). Handy for defaults/guards.</li>
+<li><code>??</code> (nullish) falls back only on <code>null</code>/<code>undefined</code>, so <code>0</code> and <code>""</code> survive &mdash; unlike <code>||</code> (verified).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Conditionals: if / ternary / switch</h2>
+<pre>const label = n &gt; 0 ? "pos" : "non-pos";
+
+switch (x) {
+  case 1: doA(); break;   // break or it falls through
+  case 2:
+  case 3: doBC(); break;  // shared case
+  default: doD();
+}
+switch("1"){ case 1: ... }  // no match — uses ===
+</pre>
+<ul>
+<li><code>switch</code> matches with <b>strict <code>===</code></b>: <code>switch("1")</code> does <b>not</b> hit <code>case 1</code> (verified).</li>
+<li>Missing <code>break</code> &rarr; <b>fall‑through</b> to the next case. Intentional only when stacking labels.</li>
+<li>Ternary is an <i>expression</i> (returns a value); keep it to one level &mdash; nest with <code>if</code> instead.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Functions</h2>
+<pre>foo();                       // works — decls hoist
+function foo(){ return 1; }
+
+bar();                       // TypeError — not yet assigned
+const bar = function(){};    // expression: not hoisted
+
+const add = (a, b = 0) =&gt; a + b;   // default param, implicit return
+function noReturn(){}         // returns undefined
+</pre>
+<ul>
+<li><b>Declarations hoist</b> (callable above their line); <b>expressions/arrows don't</b> (verified: TDZ/undefined).</li>
+<li>A function with no <code>return</code> (or bare <code>return</code>) yields <code>undefined</code>.</li>
+<li>Default params fill in only for <code>undefined</code> args (not <code>null</code>).</li>
+<li><b>Callbacks</b> are just functions passed as args &mdash; pass the name (<code>onClick</code>), don't call it (<code>onClick()</code>).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Arrow functions &amp; <code>this</code></h2>
+<pre>const obj = {
+  val: 42,
+  regular(){ return this.val; },   // 42  (this = obj)
+  arrow: () =&gt; this,               // NOT obj
+};
+function outer(){ return (() =&gt; arguments[0])(); }
+outer("hi");   // "hi" — arrow borrows outer arguments
+</pre>
+<ul>
+<li>Arrows have <b>no own <code>this</code></b>: they capture the enclosing scope's (verified: module &rarr; <code>undefined</code>; browser non‑module &rarr; <code>window</code>). So don't use an arrow as an object method needing <code>this</code>.</li>
+<li>Arrows also have <b>no own <code>arguments</code></b> (they see the outer one, verified), can't be <code>new</code>‑ed, and have no <code>prototype</code>.</li>
+<li>Great for callbacks where you <i>want</i> the outer <code>this</code> (event handlers, array methods).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Loops &amp; iteration</h2>
+<pre>for (let i = 0; i &lt; arr.length; i++) {...}
+while (cond) {...}   do {...} while (cond);
+
+for (const v of arr)  {...}   // values (arrays/strings)
+for (const k in obj)  {...}   // KEYS (+ inherited) — objects
+
+arr.forEach(v =&gt; {...});      // can't break/return-out
+</pre>
+<ul>
+<li><b><code>for...of</code> = values, <code>for...in</code> = keys.</b> Don't use <code>for...in</code> on arrays &mdash; it gives string indices and enumerable inherited props.</li>
+<li><code>forEach</code> ignores <code>return</code> and can't <code>break</code> &mdash; use a real loop, <code>some</code>/<code>every</code>, or <code>for...of</code> to bail early.</li>
+<li>Classic <b>off‑by‑one</b>: <code>&lt;=</code> vs <code>&lt;</code> against <code>length</code>.</li>
+<li><code>break</code> exits the loop; <code>continue</code> skips to the next iteration.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Arrays</h2>
+<pre>[1,2,10,3].sort()            // [1,10,2,3]  ← lexicographic!
+[1,2,10,3].sort((a,b)=&gt;a-b)  // [1,2,3,10]
+arr.length = 1               // truncates in place (verified)
+
+// mutate:  push pop shift unshift splice sort reverse
+// copy:    slice concat map filter reduce spread [...arr]
+</pre>
+<ul>
+<li>Default <code>sort()</code> compares items <b>as strings</b> &mdash; always pass a comparator for numbers (verified).</li>
+<li>Arrays are objects; <code>length</code> is writable and truncates (verified). Setting a high index makes a <b>sparse</b> array with holes.</li>
+<li><code>map/filter/reduce/slice</code> return a <b>new</b> array; <code>push/splice/sort/reverse</code> <b>mutate</b> in place.</li>
+<li>Membership: <code>includes()</code> (also finds NaN) or <code>indexOf() !== -1</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Objects</h2>
+<pre>const o = { name: "Ada", "fav color": "red" };
+o.name;                 // dot notation
+o["fav color"];         // bracket needed (space)
+o[key];                 // bracket for dynamic keys
+
+const { name, age = 0 } = o;      // destructure + default
+const p = { name, age };          // shorthand
+for (const k in o) o[k];          // loop keys
+Object.keys(o); Object.entries(o);
+</pre>
+<ul>
+<li><b>Bracket notation is required</b> when the key has spaces/special chars or is stored in a variable; dot only takes literal identifiers.</li>
+<li><code>obj.method(){ return this.x }</code> &mdash; <code>this</code> is the object <i>only when called as <code>obj.method()</code></i>. Detach it and <code>this</code> is lost.</li>
+<li>Missing key &rarr; <code>undefined</code> (no error); reading a prop of it does throw.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Reference vs value <span class="warn">(verified)</span></h2>
+<pre>let n = 42, m = n; m = 43;  n; // 42  (copied)
+
+const a = {v:1}; const b = a; b.v = 9;  a.v; // 9 (shared)
+
+let animal = {s:"dog"}, dog = animal;
+animal = {s:"cat"};        // reassign, new object
+dog.s;                     // "dog" — link broken
+</pre>
+<ul>
+<li>Primitives copy; objects/arrays share a reference (all verified).</li>
+<li>Passing an object to a function lets it <b>mutate your original</b>; passing a primitive can't.</li>
+<li><b>Mutation</b> (<code>b.v = 9</code>) affects all holders; <b>reassignment</b> (<code>animal = {...}</code>) only repoints that one variable.</li>
+</ul>
+</div>
+
+<div class="card"><h2>DOM manipulation</h2>
+<pre>const el  = document.querySelector(".box");   // first match
+const all = document.querySelectorAll("li");  // NodeList
+
+const div = document.createElement("div");    // in memory only
+div.textContent = "hi";
+container.appendChild(div);                   // now in the DOM
+
+div.style.backgroundColor = "red";            // camelCase
+div.style["background-color"] = "red";        // or bracket kebab
+</pre>
+<ul>
+<li><code>createElement</code> makes a detached node &mdash; nothing shows until you <code>appendChild</code>/<code>append</code> it.</li>
+<li><b>NodeList &ne; Array:</b> it has <code>forEach</code> but not <code>map/filter</code>. Convert with <code>[...list]</code> or <code>Array.from()</code>.</li>
+<li><b>Script timing:</b> run JS before the DOM exists and selectors return <code>null</code>. Fix with <code>&lt;script defer&gt;</code>, bottom‑of‑body, or <code>DOMContentLoaded</code>.</li>
+<li>Prefer <code>textContent</code>; <code>innerHTML</code> parses markup &rarr; <b class="warn">XSS risk</b> with user input.</li>
+<li>CSS props are camelCase in <code>.style</code> (<code>backgroundColor</code>) &mdash; <code>background-color</code> is a subtraction.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Events</h2>
+<pre>btn.addEventListener("click", (e) =&gt; {
+  e.target.style.background = "blue";  // clicked node
+});
+
+// attach to many — must loop:
+document.querySelectorAll("button")
+  .forEach(b =&gt; b.addEventListener("click", handler));
+</pre>
+<ul>
+<li>Three ways: inline <code>onclick=</code> (avoid), <code>el.onclick =</code> (one handler max), and <b><code>addEventListener</code></b> (many handlers, preferred).</li>
+<li>Handler gets an <b>event object</b>; <code>e.target</code> is what triggered it, <code>e.currentTarget</code> is what the listener is on.</li>
+<li>You can't listen on a NodeList at once &mdash; loop and add individually, <i>or</i> use <b>delegation</b>: one listener on the parent, branch on <code>e.target</code> (events bubble up).</li>
+<li>In a non‑arrow handler, <code>this</code> = the element; an arrow keeps the outer <code>this</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Errors &amp; debugging</h2>
+<pre>ReferenceError: x is not defined   // undeclared var
+TypeError: y is not a function     // wrong type / null.prop
+SyntaxError: Unexpected token      // bad grammar (won't run)
+RangeError                         // out of range (bad recursion)
+</pre>
+<ul>
+<li>Read top‑down: <b>type</b>, <b>message</b>, then the <b>stack trace</b> &mdash; the top frame (with file:line:col) is usually your bug.</li>
+<li><code>SyntaxError</code> stops the file loading entirely; the others throw at runtime.</li>
+<li>Debug tools: <code>console.log/table/dir/error</code>, the <code>debugger;</code> statement, and DevTools Sources breakpoints (step over/into, watch, call stack).</li>
+<li>Warnings (yellow) don't halt execution; errors (red) do.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Node &amp; running code</h2>
+<pre>nvm install --lts     # install newest LTS
+nvm use --lts         # activate it
+node -v ; npm -v      # verify
+npm config set min-release-age=3   # supply-chain safety
+
+node                  # REPL  (.exit to quit)
+node script.js        # run a file
+</pre>
+<ul>
+<li>Use the current <b>LTS</b>, not bleeding‑edge, to avoid package incompatibilities.</li>
+<li>Node runs JS outside the browser &mdash; no <code>window</code>/<code>document</code>/<code>alert</code>/<code>prompt</code>. Those exist only in browser projects.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Problem solving &amp; clean code</h2>
+<ul>
+<li><b>3 steps:</b> understand the problem (restate it), plan (inputs/outputs/algorithm), then divide &amp; conquer &mdash; solve the smallest subproblem first.</li>
+<li>Write <b>pseudocode</b> before code to force the logic into the open.</li>
+<li><b>Naming:</b> <code>camelCase</code> vars/functions, <code>ALL_CAPS</code> for true constants; nouns for variables, verbs for functions; consistent vocabulary (<code>get*</code> not <code>get/fetch/retrieve</code> mixed).</li>
+<li>Replace magic numbers with named constants; keep lines ~80 chars; be consistent with indent &amp; semicolons.</li>
+<li><b>Comments explain <i>why</i>, not <i>what</i></b> &mdash; delete commented‑out code (git remembers). You read code far more than you write it.</li>
+</ul>
+</div>
+
+<div class="card key"><h2>Gotchas (verified in Node)</h2>
+<ul>
+<li><code>0.1 + 0.2</code> &rarr; <code>0.30000000000000004</code>; <code>!== 0.3</code>.</li>
+<li><code>typeof null</code> &rarr; <code>"object"</code>; <code>typeof []</code> &rarr; <code>"object"</code>.</li>
+<li><code>NaN === NaN</code> &rarr; <code>false</code>; only <code>Number.isNaN</code> detects it; <code>NaN</code> is falsy.</li>
+<li><code>1 + 2 + "3"</code> &rarr; <code>"33"</code>; <code>"5" - 1</code> &rarr; <code>4</code>; <code>"5" + 1</code> &rarr; <code>"51"</code>.</li>
+<li><code>null == undefined</code> true, but <code>=== </code>false; <code>0 == ""</code> true; <code>"" == "0"</code> false; <code>[] == ![]</code> true.</li>
+<li><code>"0"</code>, <code>[]</code>, <code>{}</code> are truthy; only <code>false/0/""/null/undefined/NaN</code> are falsy.</li>
+<li><code>&amp;&amp;</code>/<code>||</code> return an operand; <code>0 ?? "x"</code> &rarr; <code>0</code> but <code>0 || "x"</code> &rarr; <code>"x"</code>.</li>
+<li><code>-5 % 3</code> &rarr; <code>-2</code>; <code>2 ** 3 ** 2</code> &rarr; <code>512</code>; <code>a++</code> returns old value.</li>
+<li><code>[1,2,10].sort()</code> &rarr; <code>[1,10,2]</code>; <code>length = 1</code> truncates.</li>
+<li><code>switch("1")</code> misses <code>case 1</code> (uses <code>===</code>).</li>
+<li>String index write: throws in strict mode, silently ignored in sloppy mode.</li>
+<li>let/const before declaration &rarr; <code>ReferenceError</code> (TDZ); <code>var</code> reads <code>undefined</code>; function decls callable above their line.</li>
+<li>Object reassignment breaks the alias; object mutation is shared; <code>const</code> array still <code>push</code>‑able.</li>
+<li>Arrow method's <code>this</code> is the enclosing scope (module &rarr; <code>undefined</code>), never the object.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References (assigned readings)</h2>
+<ul>
+<li><b>Variables:</b> binding &amp; scope basics &mdash; javascript.info/variables</li>
+<li><b>Operators:</b> precedence, coercion, unary &mdash; javascript.info/operators</li>
+<li><b>Data types:</b> the primitives &amp; null/undefined &mdash; javascript.info/types</li>
+<li><b>Comparisons:</b> why <code>==</code> surprises &mdash; javascript.info/comparison</li>
+<li><b>Logical ops:</b> short‑circuit returns operands &mdash; javascript.info/logical-operators</li>
+<li><b>Switch:</b> strict match &amp; fall‑through &mdash; javascript.info/switch</li>
+<li><b>Functions/arrows:</b> hoisting, <code>this</code>, args &mdash; javascript.info + MDN Building_blocks/Functions</li>
+<li><b>Loops &amp; arrays:</b> iteration, mutating vs new &mdash; javascript.info/array &amp; /array-methods</li>
+<li><b>Objects:</b> refs, dot/bracket, <code>this</code> &mdash; javascript.info/object</li>
+<li><b>DOM &amp; events:</b> select/create/listen, delegation &mdash; javascripttutorial.net DOM series; MDN DOM_scripting</li>
+<li><b>Errors:</b> types &amp; stack traces &mdash; MDN ReferenceError / TypeError / SyntaxError</li>
+<li><b>DevTools:</b> breakpoints &amp; console &mdash; javascript.info/debugging-chrome</li>
+<li><b>Clean code:</b> why‑comments, naming &mdash; codinghorror "Code Tells You How; Comments Tell You Why"</li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Projects (build in order):</b></p>
+<ul>
+<li><b>Rock Paper Scissors</b> (console): <code>getComputerChoice()</code>, <code>getHumanChoice()</code> via <code>prompt()</code>, global scores, <code>playRound()</code>, <code>playGame()</code> for 5 rounds.</li>
+<li><b>Revisiting RPS</b> (DOM): buttons per choice, results in a <code>div</code>, running score, first to 5 wins; drop <code>prompt</code>/<code>console.log</code>.</li>
+<li><b>Etch‑a‑Sketch:</b> JS‑built 16&times;16 flexbox grid in a 960px container, hover to color, button prompts for new size (max 100).</li>
+<li><b>Calculator:</b> <code>add/subtract/multiply/divide</code> + <code>operate(op,a,b)</code>, digit/operator/=/clear UI, chain ops, handle &divide;0, single decimal, round long results. No <code>eval()</code>.</li>
+</ul>
+<p><b>Start a project:</b></p>
+<pre>mkdir rock-paper-scissors &amp;&amp; cd $_
+git init
+touch index.html style.css script.js
+# in index.html &lt;head&gt;:
+#   &lt;script src="script.js" defer&gt;&lt;/script&gt;
+# sanity check:
+#   console.log("Hello World");  // check DevTools console
+</pre>
+<p>Console‑only (RPS v1): <code>node script.js</code>. Browser projects: open <code>index.html</code> and use DevTools.</p>
+</div>
+
+</div>
+
+<footer style="margin-top:6px;color:#666;font-size:9px">
+&larr;  &middot; The Odin Project &middot; Foundations &rarr; JavaScript Basics
+</footer>
+</section><section class="chapter" id="foundations-conclusion" style="--accent:#0a7c4a">
+
+<h1>Conclusion</h1>
+
+</section><h2 class="part-divider">Part II · JavaScript</h2><section class="chapter" id="javascript-introduction" style="--accent:#8250df">
+
+<h1>Introduction</h1>
+
+</section><section class="chapter" id="javascript-organizing-your-javascript-code" style="--accent:#8250df">
+
+<h1>Organizing Your JavaScript Code</h1>
+
+</section><section class="chapter" id="javascript-javascript-in-the-real-world" style="--accent:#8250df">
+
+<h1>JavaScript in the Real World</h1>
+<div class="sub">JavaScript &middot; grounded, verified</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li>You <b>ship source to browsers you don't control</b>. So you write modern JS, then <b>transpile down</b> (Babel) + <b>polyfill</b> missing APIs. There's no single target runtime like a compiled language.</li>
+<li>The language name and <b>the spec are separate</b>: JS <i>conforms to</i> <b>ECMAScript</b> (Ecma-262), steered by <b>TC39</b>. Yearly releases; features arrive through numbered <b>stages</b>.</li>
+<li>Tooling is <b>not built in</b>. Linting (<b>ESLint</b>) and formatting (<b>Prettier</b>) are separate npm dev-deps + config files in the repo — not a bundled <code>gofmt</code>/<code>rustfmt</code>. Editor plugins are convenience, <b class="warn">not the source of truth</b>.</li>
+<li>The browser ships a whole <b>Constraint Validation API</b> (HTML attributes + JS) for forms — but it's <b class="warn">UX only, never a security boundary</b>. Always re-validate on the server.</li>
+<li><code>:invalid</code> paints a <b>pristine field red on load</b>; use <code>:user-invalid</code> to wait for interaction.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Linting: ESLint vs Prettier</h2>
+<pre># dev deps, committed to the repo (not just an IDE plugin)
+npm install --save-dev eslint prettier
+npm init @eslint/config@latest   # scaffolds eslint.config.js
+npx eslint .        # lint   (add --fix to auto-fix)
+npx prettier --write .   # format files in place</pre>
+<ul>
+<li><b>ESLint = linter</b>: static analysis for <b>bugs + code-quality</b> rules (unused vars, <code>no-undef</code>, bad patterns). Can auto-fix some.</li>
+<li><b>Prettier = formatter</b>: rewrites <b>layout only</b> (indent, quotes, wrapping). Opinionated, few options <b>by design</b> — kills bikeshedding.</li>
+<li>Use <b>both</b>. ESLint's <code>recommended</code> set doesn't clash with Prettier defaults; hand formatting decisions to Prettier and keep ESLint for logic.</li>
+<li>Config <b>lives in the project</b> so CI + teammates get identical results. Extensions just surface it.</li>
+</ul>
+</div>
+
+<div class="card"><h2>ESLint config gotcha (not in lesson)</h2>
+<ul>
+<li>ESLint 9 defaults to <b>flat config</b>: a single <code>eslint.config.js</code> exporting an array. The old <code>.eslintrc.*</code> + <code>extends</code> string format is <b>legacy</b>.</li>
+<li>Copying an old tutorial's <code>.eslintrc.json</code> into ESLint 9 can silently do nothing — check which format your version expects.</li>
+<li>If ESLint <i>and</i> Prettier both format, disable ESLint's stylistic rules (historically <code>eslint-config-prettier</code>) so they don't fight.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Form validation: HTML built-ins</h2>
+<pre>&lt;form novalidate&gt;
+  &lt;input type="email" required minlength="8" /&gt;
+  &lt;input type="text" pattern="\d{5}" title="ZIP" /&gt;
+  &lt;input type="number" min="0" max="10" step="1" /&gt;
+&lt;/form&gt;</pre>
+<ul>
+<li>Attributes: <code>required</code>, <code>minlength</code>/<code>maxlength</code>, <code>min</code>/<code>max</code>, <code>step</code>, <code>type</code> (email/url/number), <code>pattern</code>.</li>
+<li><b class="warn"><code>pattern</code> is full-string anchored</b> — implicitly <code>^(?:...)$</code>. A partial match won't pass.</li>
+<li>An <b>empty non-required</b> field is <b>valid</b>. <code>type="number"</code> with junk typed in → <code>badInput</code>.</li>
+<li><code>maxlength</code> blocks extra typing; <code>minlength</code>/length flags only report against <b>user</b> input, not values you set in JS.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Constraint Validation API (JS)</h2>
+<pre>el.checkValidity()   // bool; fires 'invalid' event, no UI
+el.reportValidity()  // bool; shows native error bubble
+el.setCustomValidity("msg") // non-empty =&gt; invalid; "" clears
+el.validationMessage // localized text ("" if valid)
+el.willValidate      // is this element validated?
+el.validity          // ValidityState (read-only flags)</pre>
+<ul>
+<li><code>validity</code> flags: <code>valueMissing</code>, <code>typeMismatch</code>, <code>patternMismatch</code>, <code>tooShort</code>/<code>tooLong</code>, <code>rangeUnderflow</code>/<code>rangeOverflow</code>, <code>stepMismatch</code>, <code>badInput</code>, <code>customError</code>, <code>valid</code>.</li>
+<li><b class="warn">Reset trap:</b> <code>setCustomValidity("")</code> must run <b>before</b> re-checking every time — a stale non-empty message keeps the field stuck invalid forever.</li>
+<li>Available on <code>input</code>, <code>select</code>, <code>textarea</code>, <code>button</code>, <code>fieldset</code>, <code>output</code>, and the <code>form</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Live validation + <code>novalidate</code></h2>
+<pre>input.addEventListener("input", () =&gt; {
+  input.setCustomValidity("");        // RESET first
+  if (input.validity.valueMissing)
+    input.setCustomValidity("Required");
+  msg.textContent = input.validationMessage;
+});
+form.addEventListener("submit", (e) =&gt; {
+  if (!form.checkValidity()) e.preventDefault();
+});</pre>
+<ul>
+<li>Odin's brief: put <code>novalidate</code> on the <code>&lt;form&gt;</code> so <b>all</b> validation runs in your JS (no native bubbles), and validate <b>as you type</b>, not only on submit.</li>
+<li>Still call <code>preventDefault()</code> to block a bad submit.</li>
+<li>Wire error text to an <code>aria-live="polite"</code> region for screen readers.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Validation CSS: <code>:user-invalid</code></h2>
+<pre>input:invalid       { border:2px solid red; } /* on load too */
+input:user-invalid  { border:2px solid red; } /* after use  */
+input:user-valid    { border:2px solid green; }</pre>
+<ul>
+<li><code>:valid</code>/<code>:invalid</code> match <b>immediately</b> — a required field is red before the user types anything.</li>
+<li><code>:user-valid</code>/<code>:user-invalid</code> apply only <b>after interaction</b> (blur / submit attempt), so pristine forms look clean. <span class="ok">Baseline since Nov 2023.</span></li>
+<li>Related: <code>:required</code>, <code>:in-range</code>/<code>:out-of-range</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>ECMAScript &amp; transpilation</h2>
+<pre>// JS conforms to ECMAScript (Ecma-262), run by TC39.
+// ES6 == ES2015; annual since: ES2016, ES2017, ...
+// proposals move stage 0 -&gt; 4  (4 = in the spec)</pre>
+<ul>
+<li>New <b>syntax</b> won't parse in old browsers → <b>Babel transpiles</b> it to equivalent older syntax.</li>
+<li>New <b>built-ins/APIs</b> (e.g. <code>Array.prototype.at</code>, <code>Promise.allSettled</code>) aren't syntax → they need a <b>polyfill</b> (<code>core-js</code>) at runtime, not transpiling.</li>
+<li>Check real support on <b>caniuse</b>; ES2015+ is now near-universal, but the workflow matters for newer features.</li>
+</ul>
+<pre>[10,20,30].at(-1)          // 30            ES2022
+Object.hasOwn(o, "x")      //               ES2022
+"a-a".replaceAll("a","b")  // "b-b"         ES2021
+obj?.a ?? fallback         //               ES2020</pre>
+</div>
+
+<div class="card"><h2>Gotchas (verified in Node)</h2>
+<pre>/^(?:\d{5})$/.test("abc12345")  // false: pattern is
+                                //  full-string anchored
+0 ?? "d"   // 0        |  0 || "d"    // "d"
+"" ?? "d"  // ""       |  "" || "d"   // "d"</pre>
+<ul>
+<li><b><code>??</code> vs <code>||</code></b>: <code>0</code> and <code>""</code> are falsy but <b>not nullish</b> — <code>||</code> wrongly overrides a real <code>0</code>; <code>??</code> only falls back on <code>null</code>/<code>undefined</code>.</li>
+<li><b><code>isNaN</code> coerces</b>: <code>isNaN("abc")</code>→<code>true</code> but <code>Number.isNaN("abc")</code>→<code>false</code>. Worse, <code>isNaN("   ")</code>→<code>false</code> (spaces → 0).</li>
+<li><b>Parsing for validation:</b> <code>parseInt("123abc")</code>→<code>123</code> and <code>parseInt("0x10")</code>→<code>16</code> (lenient); <code>Number("123abc")</code>→<code>NaN</code> but <code>Number("")</code>→<code>0</code> (empty passes a numeric check!).</li>
+<li><b><code>required</code> + whitespace:</b> <code>"   ".length</code> is <code>3</code>, so a spaces-only value <b>passes</b> <code>required</code> — <code>trim()</code> before you check.</li>
+</ul>
+<p>Browser caveats (from MDN, not Node): the <code>setCustomValidity("")</code> reset, and length flags reporting only on user input.</p>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>Linting</b> — ESLint finds bugs/quality issues, Prettier owns layout; keep both configured in-repo, plugins are convenience only. <br><code>theodinproject.com/lessons/node-path-javascript-linting</code></li>
+<li><b>Form Validation w/ JS</b> — drive it all through the Constraint Validation API on a <code>novalidate</code> form, live as you type. <br><code>theodinproject.com/lessons/node-path-javascript-form-validation-with-javascript</code></li>
+<li><b>ECMAScript</b> — JS conforms to the yearly Ecma-262 standard (TC39); transpile/polyfill to reach old browsers. <br><code>theodinproject.com/lessons/node-path-javascript-ecmascript</code></li>
+<li><b>MDN</b> — Client-side form validation &amp; the ValidityState reference. <br><code>developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation</code></li>
+<li><b>MDN</b> — <code>:user-valid</code> / <code>:user-invalid</code>. <br><code>developer.mozilla.org/en-US/docs/Web/CSS/:user-valid</code></li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Main project — sign-up form.</b> Fields: Email, Country, Postal Code, Password, Confirm. Live inline validation, red on invalid, guiding messages, a "high five" on success.</p>
+<pre>mkdir signup-form &amp;&amp; cd signup-form
+npm init -y
+npm install --save-dev eslint prettier
+npm init @eslint/config@latest   # pick browser env
+npx prettier --write .
+# then index.html + &lt;form novalidate&gt; + validation.js</pre>
+<p><b>Follow-up.</b> Retrofit validation onto your earlier <b>Library</b> project on a branch:</p>
+<pre>cd library
+git checkout -b form-validation
+# add novalidate + Constraint Validation API, then merge</pre>
+<p><b>ECMAScript</b> is reading-only: skim the ES6 feature list and the Ecma-262 release timeline.</p>
+</div>
+
+</div>
+
+<p class="sub" style="margin-top:6px">&larr; </p>
+</section><section class="chapter" id="javascript-asynchronous-javascript-and-apis" style="--accent:#8250df">
+
+<h1>Asynchronous JavaScript and APIs</h1>
+
+</section><section class="chapter" id="javascript-testing-javascript" style="--accent:#8250df">
+
+<h1>Testing JavaScript</h1>
+
+</section><section class="chapter" id="javascript-a-bit-of-computer-science" style="--accent:#8250df">
+
+<h1>A Bit of Computer Science</h1>
+<div class="sub">JavaScript &middot; grounded, verified &middot; nuances &amp; gotchas for a rusty pro, not the basics</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li>This section is <b>classic CS applied in JS</b> — the traps are JS-specific, not algorithmic.</li>
+<li><b class="warn">No tail-call optimization</b> in V8/Node. Deep recursion hits a hard ceiling (~10k frames) and throws <code>RangeError: Maximum call stack size exceeded</code>. Verified.</li>
+<li>All numbers are <b>IEEE-754 doubles</b>. Integer hashes lose precision past <code>2**53</code> → you <b>must</b> modulo <b>every</b> iteration, not just at the end.</li>
+<li><b>Plain objects are not hash maps.</b> Keys coerce to strings and integer-like keys re-sort. Reach for <code>Map</code>/<code>Set</code> when identity/order matter.</li>
+<li>Arrays are index-O(1) but <code>shift</code>/<code>unshift</code>/<code>splice</code> are <b class="warn">O(n)</b> (re-index). That cost is <i>why</i> linked lists exist.</li>
+<li><code>%</code> is <b>remainder</b> (sign follows the dividend), not mathematical modulo.</li>
+<li>Big-O here is about <b>scaling &amp; reasoning</b>, not micro-optimizing wall-clock time.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Algorithms &amp; pseudocode</h2>
+<ul>
+<li>An <b>algorithm</b> is a defined, finite sequence of steps for a task. Focus: brute force vs. solving a problem <b>well</b>.</li>
+<li><b>Pseudocode</b> = plan the logic in plain steps before writing JS; makes the hard problems tractable.</li>
+<li>Payoff shows up at <b>scale</b> (millions of items) and in interviews — plain arrays/objects don't always cut it.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Recursion — anatomy</h2>
+<pre>function factorial(n){
+  if (n &lt;= 1) return 1;          // base case
+  return n * factorial(n - 1);   // recursive case
+}</pre>
+<ul>
+<li>Two parts, always: a <b>base case</b> (stop) and a <b>recursive case</b> (shrink toward base). Miss the base → infinite recursion → stack overflow.</li>
+<li>Mental model = <b>divide &amp; conquer</b>: split into smaller subproblems, solve, recombine.</li>
+<li>Every recursive solution has an <b>iterative</b> twin. TOP's rule of thumb: if you're thinking "why not just a <code>while</code> loop?", use the loop.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Recursion — the stack (verified)</h2>
+<pre>let calls = 0;
+function fib(n){ calls++;
+  return n &lt; 2 ? n : fib(n-1) + fib(n-2);
+}
+fib(30);  // 832040 &mdash; but calls === 2,692,537</pre>
+<ul>
+<li>Each call pushes an <b>execution context</b>. <code>n</code> nested calls = <code>n</code> contexts of live memory — recursion's hidden space cost.</li>
+<li><b class="warn">V8/Node has no TCO.</b> Verified: unbounded recursion dies at ~10,438 frames with <code>RangeError: Maximum call stack size exceeded</code> (limit ~10k, engine-dependent).</li>
+<li>Naive Fibonacci is <b class="warn">O(2ⁿ)</b> — verified <code>fib(30)</code> makes 2,692,537 calls. Fix with memoization or iteration.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Merge sort (divide &amp; conquer)</h2>
+<pre>function mergeSort(a){
+  if (a.length &lt;= 1) return a;      // base case
+  const mid = a.length &gt;&gt; 1;
+  const l = mergeSort(a.slice(0, mid));
+  const r = mergeSort(a.slice(mid));
+  return merge(l, r);              // combine sorted halves
+}</pre>
+<ul>
+<li><b>O(n log n)</b> time (log n levels × n work per level), <b>O(n)</b> auxiliary space from the merge buffers.</li>
+<li>Base case is <code>length &lt;= 1</code> (already sorted). Test empty, single, sorted, and reversed inputs.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Project: Recursion</h2>
+<ul>
+<li><code>fibs(n)</code> — iterative, returns array of first <code>n</code> Fibonacci numbers: <code>fibs(8)</code> → <code>[0,1,1,2,3,5,8,13]</code>.</li>
+<li><code>fibsRec(n)</code> — same result, recursively.</li>
+<li><code>mergeSort(arr)</code> — recursive sort returning a new sorted array.</li>
+<li><b>No GUI.</b> Run scripts with <code>node</code>; add logging to watch the recursive calls unfold.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Time complexity / Big-O</h2>
+<p>Counts <b>steps vs input size</b>, not time. It's the <b>worst-case asymptotic upper bound</b>. Rules: <b>drop constants</b> (O(2n)→O(n)) and <b>drop non-dominant terms</b> (O(n²+n)→O(n²)).</p>
+<pre>O(1)     index / Map get / obj prop
+O(log n) binary search (halves each step)
+O(n)     one pass over n
+O(n log n) merge / quick sort
+O(n^2)   nested loop over same data
+O(2^n)   naive recursive fib
+O(n!)    permutations</pre>
+<ul>
+<li><b>Ω</b> (omega) = best case; <b>Θ</b> (theta) = tight bound when best = worst (e.g. always scan the whole array).</li>
+<li>Worst-case matters: your code must not lock up when 10 items becomes 1,000,000.</li>
+</ul>
+</div>
+
+<div class="card"><h2>JS operation costs (verified)</h2>
+<pre>arr[i]                O(1)
+push / pop            O(1) amortized (back)
+shift / unshift       O(n)  &larr; re-indexes!
+splice / indexOf /
+  includes / find     O(n)
+Map/Set get/set/has   O(1) avg
+obj.prop / obj[k]     O(1) avg</pre>
+<ul>
+<li><b class="warn">Verified:</b> emptying a 100k array via <code>shift()</code> took 536ms vs <code>pop()</code> 0.5ms — ~<b>994×</b> slower, because every <code>shift</code> re-indexes the whole array (O(n²) total).</li>
+<li>This is the concrete reason a <b>linked list</b> beats an array for front insert/delete.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Space complexity</h2>
+<ul>
+<li>Same Big-O machinery for <b>memory</b> vs input size; measure all steps, then drop constants.</li>
+<li><b>Total</b> space (incl. input) vs <b>auxiliary</b> (extra allocated). Auxiliary is what distinguishes an in-place <b>O(1)</b> map from one that builds a new array <b>O(n)</b> — same total, very different algorithm.</li>
+<li><b>The call stack counts:</b> a depth-<code>n</code> recursion is O(n) space even if it returns a single value.</li>
+<li><b>Time↔space tradeoff:</b> memoization spends O(n) memory to turn O(2ⁿ) into O(n) time.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Data structures — the map</h2>
+<ul>
+<li>TOP focuses on <b>stacks</b> (LIFO), <b>queues</b> (FIFO), <b>linked lists</b>, <b>hash maps</b>, and <b>binary search trees</b> — the tools for when arrays/objects/sets fall short.</li>
+<li>Choosing one is a <b>trade-off</b>: cost to build vs. cost to add/find vs. memory footprint.</li>
+<li>Search algorithms carry the weight: <b>binary search</b>, <b>BFS</b>, <b>DFS</b>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Project: Linked Lists</h2>
+<pre>class Node { constructor(){
+  this.value = null; this.nextNode = null; } }</pre>
+<p>Singly linked; keep a <code>head</code> (and ideally <code>tail</code>) pointer.</p>
+<pre>append(v) prepend(v) size() head() tail()
+at(i) pop() contains(v) findIndex(v)
+toString()  // "( a ) -&gt; ( b ) -&gt; null"</pre>
+<ul>
+<li><b>Why bother:</b> O(1) insert/remove at the front (just repoint <code>nextNode</code>) vs array <code>unshift</code> O(n) — but no <code>arr[i]</code>, random access is O(n).</li>
+<li>Return <code>undefined</code> for <code>head/tail/at</code> on empty; <code>findIndex</code> → <code>-1</code>; empty <code>toString</code> → <code>""</code>.</li>
+<li>Extra credit <code>insertAt(i,...v)</code> / <code>removeAt(i)</code> throw <code>RangeError</code> out of bounds.</li>
+<li>Watch the edge cases: single-node list, removing the tail, updating <code>tail</code> on pop.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Hash maps — how they work</h2>
+<pre>function hash(key, capacity){
+  let code = 0;
+  const PRIME = 31;
+  for (let i = 0; i &lt; key.length; i++)
+    code = (PRIME * code
+          + key.charCodeAt(i)) % capacity; // every step!
+  return code;
+}</pre>
+<ul>
+<li>A hash fn must be <b>deterministic</b> and spread keys <b>uniformly</b>; it's <b>one-way</b> (can't invert).</li>
+<li>Multiply by a <b>prime (31)</b> so position matters — keeps anagrams like <code>"Sara"</code>/<code>"raSa"</code> from colliding.</li>
+<li><b class="warn">Modulo every iteration.</b> Verified: skipping it, a 34-char key overflows to <code>1.95e51</code> — past <code>MAX_SAFE_INTEGER</code>, so the hash is silently wrong.</li>
+<li>Bucket = <code>hash % capacity</code>. <b>Collisions</b> → separate chaining (a linked list per bucket); compare stored keys on read.</li>
+<li><b>Load factor</b> ~0.75, capacity starts 16; when <code>size &gt; cap × lf</code>, double capacity and <b>rehash</b> everything.</li>
+<li>Average <b>O(1)</b> get/set/remove; degrades to <b>O(n)</b> if everything collides.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Project: HashMap</h2>
+<pre>hash(key) set(key,val) get(key) has(key)
+remove(key) length() clear()
+keys() values() entries()</pre>
+<ul>
+<li><code>get</code> → <code>null</code> if absent; <code>remove</code>/<code>has</code> → boolean; overwriting a key leaves <code>length</code> unchanged.</li>
+<li><b class="warn">Guard bucket access</b> — TOP asks you to <code>throw new Error("...")</code> if an index is out of the buckets array (catches hash bugs early).</li>
+<li>Insertion order is <b>not</b> preserved on retrieval.</li>
+<li>Test: 12 entries, then a 13th to trip growth; confirm capacity doubled &amp; load dropped.</li>
+<li>Extra credit <b>HashSet</b>: same design, keys only, no values.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Project: Binary Search Trees</h2>
+<pre>class Node { constructor(data){
+  this.data = data; this.left = null; this.right = null; } }</pre>
+<pre>buildTree(sortedArr)  // dedup+sort first; mid = root
+insert(v)  deleteItem(v)  find(v)
+levelOrderForEach(cb)             // BFS, queue
+inOrder/preOrder/postOrderForEach(cb) // DFS
+height(v) depth(v) isBalanced() rebalance()</pre>
+<ul>
+<li><code>buildTree</code>: pick the <b>middle</b> as root recursively → a balanced tree. Feed it a <b>sorted, de-duplicated</b> array.</li>
+<li><b class="warn">deleteItem</b> has 3 cases: leaf, one child, and two children → replace with the <b>in-order successor</b> (smallest in the right subtree).</li>
+<li><code>isBalanced</code> checks <b>every</b> node: <code>|height(left) - height(right)| &lt;= 1</code>, not just the root.</li>
+<li><code>rebalance</code> = in-order traversal → array → <code>buildTree</code>.</li>
+<li>Traversal methods take a <b>callback</b>; throw if none is given. Use the <code>prettyPrint</code> helper to eyeball the tree.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Trees &amp; traversals</h2>
+<ul>
+<li><b>BFS</b> (level-order): a <b>queue</b>, visit level by level. <b>DFS</b>: a stack / recursion.</li>
+<li><b>In-order</b> of a BST yields values <b>sorted ascending</b> — handy sanity check.</li>
+<li><b>Pre-order</b> (root-left-right) copies/serializes a tree; <b>post-order</b> (left-right-root) frees/evaluates children first.</li>
+<li>Walk the <b>tree</b>, not the source array, or you lose the O(log n) benefit.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Project: Knights Travails</h2>
+<pre>knightMoves([0,0],[3,3])
+// =&gt; shortest path incl. every square visited</pre>
+<ul>
+<li>Shortest path on an 8×8 board via a knight's 8 L-moves — a classic <b>shortest-path-in-a-graph</b> problem.</li>
+<li><b class="warn">Use BFS.</b> It explores all squares at distance <code>N</code> before <code>N+1</code>, so the first time you reach the target it's optimal. <b>DFS can loop forever</b> and won't give the shortest path.</li>
+<li>Model the board as an <b>implicit graph</b>: generate the 8 candidate moves on the fly, keep those with <code>x,y</code> in <code>0..7</code>.</li>
+<li>Track a <b>parent</b> per square to rebuild the path; mark squares <b>visited</b> so you don't revisit.</li>
+</ul>
+</div>
+
+<div class="card key"><h2>Gotchas (verified in Node)</h2>
+<ul>
+<li><b>No TCO:</b> unbounded recursion → <code>RangeError</code> at ~10,438 frames.</li>
+<li><b>Exponential fib:</b> <code>fib(30)</code> = 2,692,537 calls (O(2ⁿ)).</li>
+<li><b><code>shift</code> is O(n):</b> emptying 100k elems — shift 536ms vs pop 0.5ms (~994×).</li>
+<li><b>Object keys coerce to string:</b> <code>o[1]</code> and <code>o["1"]</code> collide (1 entry); a <code>Map</code> keeps them distinct (size 2).</li>
+<li><b>Object reorders int keys:</b> <code>{b,"2","10","1",a}</code> iterates as <code>1,2,10,b,a</code>; a <code>Map</code> gives pure insertion order <code>b,2,10,1,a</code>.</li>
+<li><b>Hash overflow:</b> polynomial hash without per-step <code>% cap</code> reaches <code>1.95e51</code> &gt; <code>MAX_SAFE_INTEGER</code> — wrong buckets.</li>
+<li><b>Remainder, not modulo:</b> <code>-5 % 3 === -2</code>; normalize with <code>((n % c) + c) % c</code>.</li>
+<li><b>Doubles:</b> <code>0.1 + 0.2 === 0.3</code> is <code>false</code> (<code>0.30000000000000004</code>).</li>
+</ul>
+</div>
+
+<div class="card"><h2>References — takeaways</h2>
+<ul>
+<li><b>Intro to CS:</b> algorithms &amp; pseudocode; solve well, not just brute-force. <br>theodinproject.com/lessons/javascript-a-very-brief-intro-to-cs</li>
+<li><b>Recursion (javascript.info):</b> the context stack; engine depth limit ~10000; linked lists beat arrays for front ops. <br>javascript.info/recursion</li>
+<li><b>Time complexity:</b> worst-case asymptotics; drop constants &amp; lower terms. <br>theodinproject.com/lessons/javascript-time-complexity</li>
+<li><b>Space complexity:</b> total vs auxiliary; the call stack is space. <br>theodinproject.com/lessons/javascript-space-complexity</li>
+<li><b>Data structures:</b> stacks/queues/BSTs; structure choice is a trade-off. <br>theodinproject.com/lessons/javascript-common-data-structures-and-algorithms</li>
+<li><b>HashMap:</b> prime hashing, buckets, chaining, load factor 0.75, rehash on growth. <br>theodinproject.com/lessons/javascript-hashmap-data-structure</li>
+<li><b>Big-O cheat sheet:</b> per-structure op costs at a glance. <br>bigocheatsheet.com</li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Projects:</b> Recursion (fibs/mergeSort) &middot; Linked Lists &middot; HashMap &middot; Binary Search Trees &middot; Knights Travails. All run in <b>Node</b>, no browser.</p>
+<pre># one project, ES modules, Node v22+
+mkdir odin-linked-lists &amp;&amp; cd odin-linked-lists
+npm init -y
+npm pkg set type=module          # enables import/export
+# write linked-list.js + main.js, then:
+node main.js</pre>
+<pre># driver (main.js) pattern
+import { LinkedList } from "./linked-list.js";
+const list = new LinkedList();
+list.append("dog"); list.prepend("cat");
+console.log(list.toString());</pre>
+<ul>
+<li>BST/HashMap drivers: build a random tree, print all traversals, unbalance, rebalance; or set 12 entries then a 13th to trigger growth.</li>
+<li>Optional: <code>npm i -D eslint prettier</code> to lint as you go.</li>
+</ul>
+</div>
+
+</div>
+
+<p style="color:#888;font-size:9px;margin:10px 0 0;text-align:center">
+
+</p>
+</section><section class="chapter" id="javascript-intermediate-git" style="--accent:#8250df">
+
+<h1>Intermediate Git</h1>
+<div class="sub">JavaScript &middot; grounded, verified &middot; nuances of rewriting history &amp; collaborating on remotes &middot; every claim run through real git</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li>A <b>commit is a full snapshot</b>, not a diff. It's an immutable object identified by the SHA of its content — change anything and you get a <b>different commit</b>, not an edited one.</li>
+<li><b>Branches and <code>HEAD</code> are just movable pointers</b> to a commit. "Rewriting history" only re-points them; it never edits a commit in place.</li>
+<li><code>amend</code>, <code>rebase</code>, and <code>reset</code> don't modify commits — they <b>build new ones and move the pointer</b>, orphaning the old.</li>
+<li>There are <b>three trees</b>: <code>HEAD</code> (last commit), the <b>index</b> (staging), the <b>working dir</b>. Nearly every command is "which trees does it touch".</li>
+<li><b>Almost nothing is truly deleted.</b> Orphaned commits linger in the <b>reflog</b> for ~90 days — <code>reset --hard</code> is recoverable if the work was committed.</li>
+<li class="warn"><b>The Golden Rule:</b> never rewrite history that has left your machine and others may have built on. Local = your sandbox; pushed = shared reality.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Pointers: HEAD, branches, <code>~</code> vs <code>^</code></h2>
+<pre>HEAD        # where you are now
+HEAD~1      # 1st parent, one step back
+HEAD~2      # two steps back (first-parent chain)
+HEAD^       # same as HEAD~1
+HEAD^2      # the 2nd PARENT of a merge commit</pre>
+<ul>
+<li><b class="ok">Verified:</b> <code>~n</code> walks <b>n steps back</b> along first parents; <code>^n</code> picks <b>the n-th parent</b> of one commit (only meaningful on merges).</li>
+<li>A branch is a file holding one SHA; committing just advances it. <code>HEAD</code> normally points at a branch; on a raw SHA you're <b>detached</b>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>The three trees</h2>
+<pre>HEAD    -> snapshot of your last commit
+Index   -> the proposed NEXT commit (staging)
+Workdir -> the files you actually edit</pre>
+<ul>
+<li><code>git add</code> copies <b>workdir &rarr; index</b>.</li>
+<li><code>git commit</code> writes the <b>index &rarr; a new commit</b>, advances the branch.</li>
+<li><code>git status --short</code>: <b>left</b> column = index vs HEAD (staged), <b>right</b> column = workdir vs index (unstaged). <code>M&nbsp;&nbsp;</code> = staged, <code>&nbsp;M</code> = not.</li>
+</ul>
+</div>
+
+<div class="card"><h2><code>git commit --amend</code></h2>
+<pre>git commit --amend            # edit msg + fold staged changes
+git commit --amend --no-edit  # keep msg, just fold in staged</pre>
+<ul>
+<li><b class="warn">Replaces</b> the last commit with a brand-new one — <b class="ok">verified: new SHA</b>, old commit orphaned.</li>
+<li>Whatever is <b>staged</b> gets merged into it; forget to <code>add</code> and the fix isn't included.</li>
+<li class="warn">Only amend commits you <b>haven't pushed</b>. Amending pushed history forces everyone else to reconcile.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Interactive rebase</h2>
+<pre>git rebase -i HEAD~3    # edit last 3 commits
+git rebase -i --root    # include the very first commit</pre>
+<p>Per-line commands in the todo editor:</p>
+<ul>
+<li><code>pick</code> — keep as-is.</li>
+<li><code>reword</code> — keep changes, edit the message.</li>
+<li><code>squash</code> — merge into the commit above, <b>combine messages</b>.</li>
+<li><code>fixup</code> — like squash but <b>discard</b> this message.</li>
+<li><code>edit</code> — stop here to amend / split.</li>
+<li><code>drop</code> — delete the commit entirely.</li>
+</ul>
+<pre>… fix, then continue the replay:
+git rebase --continue      # after resolving/amending
+git rebase --abort         # bail out, restore original</pre>
+<p class="warn"><b>Reorder lines to reorder commits.</b> Rewrites every replayed commit — see Golden Rule.</p>
+</div>
+
+<div class="card"><h2>Squash &amp; split commits</h2>
+<pre># Squash last 3 into one (no editor):
+git reset --soft HEAD~3
+git commit -m "one clean commit"</pre>
+<pre># Split: in rebase -i mark the commit `edit`, then
+git reset HEAD~     # un-commit, keep files in workdir
+git add fileA && git commit -m "part 1"
+git add fileB && git commit -m "part 2"
+git rebase --continue</pre>
+<p><code>reset --soft</code> is a <b>"more powerful amend"</b>: it un-commits N commits but keeps everything <b>staged</b>, ready to re-commit as one.</p>
+</div>
+
+<div class="card"><h2><code>git reset</code> — the 3 modes <span class="warn">(verified)</span></h2>
+<pre>reset --soft  HEAD~1  # move HEAD only  → change STAGED
+reset --mixed HEAD~1  # move HEAD+index → change UNSTAGED (default)
+reset --hard  HEAD~1  # move HEAD+index+workdir → change GONE</pre>
+<table style="border-collapse:collapse;font-size:9px;margin:3px 0">
+<tr><td style="padding:1px 5px"><b>mode</b></td><td style="padding:1px 5px">HEAD</td><td style="padding:1px 5px">index</td><td style="padding:1px 5px">workdir</td><td style="padding:1px 5px">safe?</td></tr>
+<tr><td style="padding:1px 5px">--soft</td><td style="padding:1px 5px">move</td><td style="padding:1px 5px">—</td><td style="padding:1px 5px">—</td><td style="padding:1px 5px" class="ok">yes</td></tr>
+<tr><td style="padding:1px 5px">--mixed</td><td style="padding:1px 5px">move</td><td style="padding:1px 5px">reset</td><td style="padding:1px 5px">—</td><td style="padding:1px 5px" class="ok">yes</td></tr>
+<tr><td style="padding:1px 5px">--hard</td><td style="padding:1px 5px">move</td><td style="padding:1px 5px">reset</td><td style="padding:1px 5px">reset</td><td style="padding:1px 5px" class="warn">no</td></tr>
+</table>
+<p class="warn"><code>--hard</code> is the <b>only destructive form</b> — it overwrites uncommitted edits with no prompt. Everything else is recoverable.</p>
+</div>
+
+<div class="card"><h2><code>reset &lt;file&gt;</code> = inverse of <code>add</code></h2>
+<pre>git add file        # workdir → index  (stage)
+git reset file      # HEAD    → index  (UNstage)</pre>
+<ul>
+<li><b class="ok">Verified:</b> a path argument makes reset <b>skip moving HEAD</b> — it only rewinds that file in the index. This is the unstage that <code>git status</code> suggests.</li>
+<li>Your working-directory edits are untouched; only the staging is undone.</li>
+</ul>
+</div>
+
+<div class="card"><h2>reflog — the safety net</h2>
+<pre>git reflog                 # every place HEAD has been
+git reset --hard 700ffb2   # jump back to a "lost" commit
+git branch rescue 700ffb2  # or re-anchor it on a branch</pre>
+<ul>
+<li><b class="ok">Verified:</b> after <code>reset --hard HEAD~1</code>, the dropped commit vanished from <code>log</code> but <b>reflog still listed its SHA</b>, and resetting to it restored the file.</li>
+<li>Reflog is <b>local &amp; per-clone</b> — it doesn't help with someone else's lost work, and entries expire (~90d).</li>
+</ul>
+</div>
+
+<div class="card"><h2><code>revert</code> vs <code>reset</code></h2>
+<pre>git revert HEAD     # NEW commit that undoes the last one</pre>
+<ul>
+<li><b class="ok">Verified:</b> revert <b>keeps all history</b> and adds a forward "Revert…" commit that inverts the change — content undone, nothing erased.</li>
+<li><b>Shared branch?</b> Use <b>revert</b> (safe, no rewrite). <b>Local only?</b> <code>reset</code> is fine.</li>
+<li>Rule of thumb: <code>reset</code> rewrites the past; <code>revert</code> writes the future.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Remotes: the model</h2>
+<pre>git remote -v                 # list remotes + URLs
+git remote add upstream URL   # add a second remote
+git clone URL                 # sets 'origin' automatically</pre>
+<ul>
+<li><code>origin/main</code> is a <b>remote-tracking ref</b>: your <b>local cache</b> of where the remote's <code>main</code> was <b>last time you synced</b> — not live.</li>
+<li>Typical fork setup has two remotes: <code>origin</code> = your fork, <code>upstream</code> = the source repo.</li>
+</ul>
+</div>
+
+<div class="card"><h2><code>fetch</code> vs <code>pull</code> <span class="ok">(verified)</span></h2>
+<pre>git fetch origin      # download; update origin/main ONLY
+git merge origin/main # then fast-forward local main
+# the two lines above == :
+git pull origin main  # fetch + merge in one step</pre>
+<ul>
+<li><b class="ok">Verified:</b> after <code>fetch</code>, <code>origin/main</code> advanced to the new commit but <b>local <code>main</code> stayed put</b> until the merge.</li>
+<li><code>fetch</code> is always <b>safe</b> — it never touches your working files. <code>pull</code> can trigger a merge/conflict.</li>
+<li><code>git pull --rebase</code> replays your local commits on top instead of making a merge commit (keeps history linear).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Pushing &amp; upstream tracking</h2>
+<pre>git push -u origin feature   # push + set upstream link
+git push                     # thereafter, no args needed
+git push origin feature      # explicit remote + branch</pre>
+<ul>
+<li><code>-u</code> / <code>--set-upstream</code> wires local <code>feature</code> to <code>origin/feature</code> so bare <code>push</code>/<code>pull</code>/<code>status</code> know where to go.</li>
+<li>Push is rejected (non-fast-forward) if the remote has commits you lack — <b>fetch/merge first</b>, don't reach for <code>--force</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Force push <span class="warn">(handle with care)</span></h2>
+<pre>git push --force              # ⚠ blindly overwrites remote
+git push --force-with-lease   # ✓ refuses if remote moved</pre>
+<ul>
+<li><b class="ok">Verified:</b> when a teammate had pushed underneath us, <code>--force-with-lease</code> <b>rejected the push</b> ("stale info"), protecting their commit; <code>--force</code> would have erased it.</li>
+<li>Needed after any local history rewrite (rebase/amend) of an <b>already-pushed</b> branch — restrict to <b>your own</b> branches.</li>
+<li>Make it the habit: <b>always prefer <code>--force-with-lease</code></b> over <code>-f</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Rebase vs merge + the Golden Rule</h2>
+<pre>git checkout feature
+git rebase main     # replay feature's commits on top of main</pre>
+<ul>
+<li><b class="ok">Verified:</b> rebase gives the <b>same change a new SHA</b> — the old commits are abandoned copies.</li>
+<li><b>merge</b> = preserves true history (adds a merge commit, non-linear). <b>rebase</b> = clean linear story, but rewrites.</li>
+<li class="warn"><b>Golden Rule:</b> <i>never rebase commits that exist outside your repo</i>. Rebasing pushed commits gives collaborators <b>duplicate commits</b> &amp; divergent history.</li>
+<li>Best of both: rebase <b>local</b> work to tidy up, then push; never rebase what's already shared.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Real-world workflow (the fork triangle)</h2>
+<pre># one-time
+git remote add upstream git@github.com:ORG/repo.git
+
+# sync your local main with upstream
+git fetch upstream
+git checkout main
+git merge upstream/main
+
+# fold fresh main into your feature (resolve conflicts HERE)
+git checkout your_feature
+git merge main
+
+# publish for the PR
+git push origin your_feature</pre>
+<p>Merge senior branches <b>into</b> your dirty feature branch first — you own the conflicts on your side, keeping <code>main</code> clean for the PR.</p>
+</div>
+
+<div class="card"><h2>Merge conflicts</h2>
+<pre>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+your side
+=======
+their side
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; upstream/main</pre>
+<pre>… edit files, remove the markers, then:
+git add resolved_file
+git commit               # (merge)  — OR —
+git rebase --continue    # (rebase)
+git merge --abort / git rebase --abort   # escape hatch</pre>
+<ul>
+<li>During a <b>rebase</b>, "HEAD" is the branch you're replaying <b>onto</b> — sides can feel reversed vs a merge.</li>
+<li>Conflicts are resolved per commit in a rebase, so you may hit several in a row.</li>
+</ul>
+</div>
+
+<div class="card key"><h2>Gotchas (verified in git)</h2>
+<ul>
+<li><b>amend =</b> a <b class="warn">new SHA</b>, not an edit; the old commit is orphaned.</li>
+<li><b>rebase</b> gives identical changes <b>new SHAs</b> → duplicate commits for anyone who pulled the originals.</li>
+<li><b>reset --soft</b> keeps changes <b>staged</b>; <b>--mixed</b> unstages (workdir kept); <b>--hard</b> is the <b class="warn">only</b> one that deletes edits.</li>
+<li><b>reset &lt;file&gt;</b> does <b>not</b> move HEAD — it's pure unstage, the inverse of <code>add</code>.</li>
+<li><b>reset --hard</b> loss is <b class="ok">recoverable</b> via the reflog SHA if it was committed.</li>
+<li><b>fetch</b> advances <code>origin/main</code> but leaves <b>local main untouched</b>; <b>pull = fetch + merge</b>.</li>
+<li><b>--force-with-lease</b> refuses when the remote advanced ("stale info"); plain <b>--force</b> would clobber it.</li>
+<li><b>revert</b> keeps the bad commit in history and adds an inverse commit — safe on shared branches.</li>
+<li><b><code>~n</code></b> = n steps back (first parent); <b><code>^n</code></b> = the n-th parent of a merge.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References — 1-line takeaways</h2>
+<ul>
+<li><b>A Deeper Look at Git</b> — amend / rebase-i / reset are pointer moves that build new commits; never rewrite pushed history. <br>theodinproject.com/lessons/javascript-a-deeper-look-at-git</li>
+<li><b>Reset Demystified</b> (git-scm) — reset walks the three trees (HEAD&rarr;index&rarr;workdir), stopping per flag; a path skips HEAD and unstages. <br>git-scm.com/book/en/v2/Git-Tools-Reset-Demystified</li>
+<li><b>Rebasing</b> (git-scm) — replays commits as new SHAs; the Golden Rule: don't rebase what others may have based work on. <br>git-scm.com/book/en/v2/Git-Branching-Rebasing</li>
+<li><b>Working with Remotes</b> — <code>--force</code> is dangerous; prefer <code>--force-with-lease</code>, or <code>revert</code> on shared branches. <br>theodinproject.com/lessons/javascript-working-with-remotes</li>
+<li><b>Using Git in the Real World</b> — fork triangle: fetch upstream &rarr; merge into main &rarr; merge main into feature &rarr; push origin. <br>theodinproject.com/lessons/javascript-using-git-in-the-real-world</li>
+<li><b>Think Like (a) Git</b> — reachability &amp; the pointer graph mental model. think-like-a-git.net</li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>A Deeper Look at Git</b> — practice rewriting on a throwaway repo:</p>
+<pre>mkdir git-lab &amp;&amp; cd git-lab &amp;&amp; git init
+echo one &gt; test1.md &amp;&amp; git add . &amp;&amp; git commit -m "c1"
+echo two &gt; test2.md &amp;&amp; git add . &amp;&amp; git commit -m "c2"
+git commit --amend            # fold + reword
+git rebase -i HEAD~2          # squash / reword / drop
+git reset --soft HEAD~1       # inspect the trees
+git reflog                    # find anything you "lost"</pre>
+<p><b>Using Git in the Real World</b> (only with an assigned issue):</p>
+<pre># Fork on GitHub, then:
+git clone git@github.com:YOU/curriculum.git
+cd curriculum
+git remote add upstream git@github.com:TheOdinProject/curriculum.git
+git checkout -b your_feature_name
+# …work, commit… then sync + push per the fork triangle</pre>
+<p class="warn">Do <b>not</b> open a practice PR against TheOdinProject — unassigned PRs are closed as spam.</p>
+</div>
+
+</div>
+
+<hr style="border:none;border-top:1px solid #e4e4e7;margin:6px 0">
+<p style="color:#666;font-size:9px;text-align:center">Intermediate Git &middot; The Odin Project (JavaScript path) &middot; </p>
+</section><section class="chapter" id="javascript-finishing-up-with-javascript" style="--accent:#8250df">
+
+<h1>Finishing Up with JavaScript</h1>
+
+</section><h2 class="part-divider">Part III · React</h2><section class="chapter" id="react-introduction" style="--accent:#087ea4">
+
+<h1>Introduction</h1>
+
+</section><section class="chapter" id="react-getting-started-with-react" style="--accent:#087ea4">
+
+<h1>Getting Started With React</h1>
+
+</section><section class="chapter" id="react-states-and-effects" style="--accent:#087ea4">
+
+<h1>States And Effects</h1>
+
+</section><section class="chapter" id="react-class-components" style="--accent:#087ea4">
+
+<h1>Class Components</h1>
+
+</section><section class="chapter" id="react-react-testing" style="--accent:#087ea4">
+
+<h1>React Testing</h1>
+
+</section><section class="chapter" id="react-the-react-ecosystem" style="--accent:#087ea4">
+
+<h1>The React Ecosystem</h1>
+
+</section><section class="chapter" id="react-more-react-concepts" style="--accent:#087ea4">
+
+<h1>More React Concepts</h1>
+<div class="sub">React &middot; grounded, verified &middot; Context API, useReducer, refs &amp; memoization &mdash; every JS-level claim run through Node</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li>These are the <b>escape hatches</b> for the pure props-down / events-up model: Context skips the prop chain, reducers centralize transitions, refs step <b>outside</b> render, memo caches across renders.</li>
+<li><b>Re-render is decided by identity, not value.</b> React bails out only when <code>Object.is(prev, next)</code> is true. Same object mutated in place &rarr; <b class="warn">no re-render</b>; a fresh object with equal contents &rarr; <b>re-render</b>. This one rule explains reducers, Context, and memo alike.</li>
+<li><b>Every render re-creates your inline functions and object literals</b> — <code>() =&gt; {}</code> and <code>{}</code> are new references each time (verified). That silently breaks <code>memo()</code> and re-fires <code>useEffect</code> deps unless you stabilize them.</li>
+<li><b>State updates are queued, not immediate.</b> After <code>dispatch(...)</code> / <code>setX(...)</code> the local variable is still the <b>old</b> value until the next render.</li>
+<li>Refs are a <b>mutable box that doesn't participate in rendering</b> — the opposite of state. Coming from Vue's reactive refs, note: React refs never trigger updates.</li>
+<li>Memoization is a <b>performance-only</b> tool: code must be correct without it. "Premature optimization is the root of all evil" — reach for it after you measure, or let the <b>React Compiler</b> do it.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Context — the 3 pieces</h2>
+<pre>// 1. create (arg = default value)
+const ShopContext = createContext({
+  products: [], cartItems: [], addToCart: () =&gt; {},
+});
+
+// 2. provide (React 19: render the context itself)
+&lt;ShopContext value={{ cartItems, products, addToCart }}&gt;
+  &lt;Header /&gt;&lt;ProductDetail /&gt;
+&lt;/ShopContext&gt;
+
+// 3. consume — reads NEAREST provider above
+const { cartItems } = useContext(ShopContext);</pre>
+<ul>
+<li>Value <b>teleports</b> through every intermediate component — they don't receive or forward it.</li>
+<li><b>React 19</b> lets you render <code>&lt;Context value&gt;</code> directly; older code uses <code>&lt;Context.Provider value&gt;</code>. Both work.</li>
+<li>Nesting a second provider <b>overrides</b> the outer value for that subtree (CSS-inheritance style).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Context — the gotchas</h2>
+<ul>
+<li><b>Default value is used only when there is NO provider above</b> — not as a fallback for a missing key. Set a real default anyway: it powers IDE autocomplete and stops crashes when a component renders outside its provider.</li>
+<li><b class="warn">Changing the value re-renders every consumer</b> of that context, even ones using a slice that didn't change.</li>
+<li><b class="warn">A fresh object literal as <code>value</code> re-renders all consumers on every parent render</b> — because <code>{...} !== {...}</code> (verified). Stabilize it: <code>useMemo</code> the value, or split into smaller contexts.</li>
+<li>Separate contexts are fully independent — one component may consume many.</li>
+<li><b>Before reaching for context:</b> pass props, or extract components and pass JSX as <code>children</code>. Drilling through 2–3 layers is often just a missing composition.</li>
+</ul>
+</div>
+
+<div class="card"><h2>useReducer — reducer + dispatch</h2>
+<pre>function reducer(state, action) {
+  switch (action.type) {
+    case "incremented_count":
+      return { ...state, count: state.count + 1 };
+    case "set_count":
+      return { ...state, count: action.value };
+    default:
+      throw new Error("unknown action: " + action.type);
+  }
+}
+
+const [state, dispatch] = useReducer(reducer, { count: 0 });
+dispatch({ type: "set_count", value: 10 });</pre>
+<ul>
+<li><b>Action</b> = a plain object describing <b>what happened</b> (a <code>type</code> + minimal payload), never <b>how</b> to change state.</li>
+<li><code>dispatch(action)</code> &rarr; React calls <code>reducer(currentState, action)</code> &rarr; the return value becomes next state.</li>
+<li>A <code>default: throw</code> arm surfaces typos in <code>type</code> immediately (verified it throws).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Reducer purity &amp; immutability</h2>
+<ul>
+<li><b>Reducers must be pure:</b> compute from <code>(state, action)</code> only, no fetches / no mutation / no side effects. Same inputs &rarr; same output.</li>
+<li><b class="warn">Return a NEW object; don't mutate.</b> <code>state.count++; return state;</code> returns the same reference &rarr; <code>Object.is</code> true &rarr; <b>React skips the render</b> (verified).</li>
+<li><b>Spread every field</b> you're not changing: <code>return { age: state.age+1 }</code> silently <b>drops</b> the other keys (verified <code>{age}</code> has no other props).</li>
+<li><b>Strict Mode calls your reducer twice</b> in dev to catch impurity — pure reducers give the same result, so it's harmless.</li>
+</ul>
+</div>
+
+<div class="card"><h2>useReducer vs useState &amp; lazy init</h2>
+<ul>
+<li><code>useState</code> for simple / independent values; <code>useReducer</code> when transitions get complex, several fields move together, or bugs are hard to trace. They can coexist.</li>
+<li>Payoff: all transition logic lives in one <b>testable, pure</b> function; bugs trace to a single dispatched action.</li>
+<li><b>Lazy initial state</b> — pass an <code>init</code> fn as the 3rd arg so it runs <b>once</b>, not every render:</li>
+</ul>
+<pre>// ❌ createInit(user) is CALLED every render
+useReducer(reducer, createInit(user));
+// ✅ pass the function; React calls init(user) once
+useReducer(reducer, user, createInit);</pre>
+<p><code>dispatch</code> has a <b>stable identity</b> — safe to omit from effect deps.</p>
+</div>
+
+<div class="card"><h2>useRef — the mutable box</h2>
+<pre>const ref = useRef(0);          // { current: 0 }
+ref.current += 1;              // mutate freely, NO re-render
+</pre>
+<ul>
+<li>Same object across every render; the initial value is used <b>only</b> on the first render.</li>
+<li><b class="warn">Mutating <code>ref.current</code> does not re-render</b> — the screen won't reflect it. Need it on screen? Use state (verified <code>() =&gt; {}</code> vs state semantics).</li>
+<li><b class="warn">Don't read or write <code>.current</code> during render</b> (breaks purity) — do it in effects / event handlers. Sole exception: lazy init <code>if (ref.current === null) ref.current = ...</code>.</li>
+<li>Use for values that outlive a render but aren't rendered: interval IDs, previous values, DOM nodes.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Refs to the DOM</h2>
+<pre>const inputRef = useRef(null);
+useEffect(() =&gt; {
+  inputRef.current.focus();   // node exists AFTER commit
+}, []);
+return &lt;input ref={inputRef} /&gt;;</pre>
+<ul>
+<li><b>Prefer a ref over <code>document.querySelector</code></b> — let React own the DOM; reaching in manually fights its commit/cleanup.</li>
+<li>During render <code>inputRef.current</code> is still <code>null</code>; it's populated <b>after commit</b>, so read it in effects/handlers.</li>
+<li>Good for imperative bits React has no declarative API for: focus, scroll, measure, media play/pause.</li>
+<li><b>React 19:</b> <code>ref</code> is a normal prop — <code>function MyInput({ ref }) {...}</code>. Pre-19 needed <code>forwardRef</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>useMemo — cache a value</h2>
+<pre>const total = useMemo(() =&gt; {
+  return products.reduce(
+    (t, p) =&gt; t + p.price * p.quantity, 0);
+}, [products]);   // recompute only when products changes</pre>
+<ul>
+<li>Runs the fn <b>during render</b> &rarr; must be <b>pure</b>. Deps compared with <code>Object.is</code>.</li>
+<li><b class="warn">Optimization only</b> — the app must be correct if you delete it; React may drop the cache. Never rely on it for behavior.</li>
+<li><b>List every reactive value</b> the fn reads. Missing deps &rarr; stale value; no dep array &rarr; recomputes every render.</li>
+<li>Worth it for: a genuinely slow calc, a value passed to a <code>memo</code> child, or a value used in another hook's deps / a context value.</li>
+</ul>
+</div>
+
+<div class="card"><h2>useCallback — cache a function</h2>
+<pre>const handleClick = useCallback(
+  () =&gt; setCount(c =&gt; c + 1), []);   // stable identity</pre>
+<ul>
+<li><code>useCallback(fn, deps)</code> is exactly <code>useMemo(() =&gt; fn, deps)</code> — it memoizes the <b>function itself</b>, not its result.</li>
+<li>Point: hand a <b>stable reference</b> to <code>memo</code>-wrapped children or to effect deps, so a new closure each render doesn't defeat them.</li>
+<li>Same rules: complete deps, and it's a perf tool only.</li>
+</ul>
+</div>
+
+<div class="card"><h2>memo &amp; referential equality</h2>
+<pre>const Button = memo(({ children, onClick }) =&gt; { /* ... */ });</pre>
+<ul>
+<li><code>memo</code> shallow-compares props and skips re-render when they're unchanged (by <code>Object.is</code>).</li>
+<li><b class="warn">The trap:</b> pass <code>onClick={() =&gt; ...}</code> or <code>style={{...}}</code> inline and it's a <b>new reference every render</b> (verified <code>() =&gt; {} !== () =&gt; {}</code>, <code>{} !== {}</code>) &rarr; <code>memo</code> never skips. Stabilize with <code>useCallback</code> / <code>useMemo</code>.</li>
+<li><code>memo</code> is only useful when the same props usually stay identical — otherwise it's pure overhead.</li>
+</ul>
+</div>
+
+<div class="card"><h2>When to memoize (and not)</h2>
+<ul>
+<li><b>Default to not.</b> Most components are fast; memoization adds code, deps to keep in sync, and its own compare cost.</li>
+<li>Reach for it after a <b>measured</b> slowdown, or when a stable reference is structurally required (memo child, context value, effect dep).</li>
+<li><b>React Compiler</b> auto-memoizes at build time and can make most manual <code>useMemo</code>/<code>useCallback</code>/<code>memo</code> unnecessary — write clean code first.</li>
+</ul>
+</div>
+
+<div class="card key"><h2>Gotchas (verified in Node)</h2>
+<ul>
+<li><b>Object.is, not <code>===</code>, gates re-render:</b> <code>Object.is(NaN,NaN)</code> = <b class="ok">true</b> (=== false); <code>Object.is(0,-0)</code> = <b class="warn">false</b> (=== true).</li>
+<li><b>Mutate + return same ref &rarr; <code>Object.is</code> true &rarr; React bails out</b> (no re-render). Confirmed on a mutated reducer state.</li>
+<li><b>Spread makes a new reference</b> &rarr; <code>Object.is</code> false &rarr; re-render fires. And a partial return (<code>{age}</code>) really does drop the other keys.</li>
+<li><b>Fresh literals are never equal:</b> <code>(()=&gt;{})===(()=&gt;{})</code>, <code>({})===({})</code>, <code>[1,2]===[1,2]</code> all <b class="warn">false</b>; only the same reference is <b class="ok">true</b>. This is why memo/deps break and why <code>useCallback</code>/<code>useMemo</code> exist.</li>
+<li><b>Eager vs lazy init:</b> passing <code>f(x)</code> <b>calls it now</b> (every render); passing the bare <code>f</code> does not — the <code>useReducer</code>/<code>useState</code> lazy-init pattern. Confirmed call count.</li>
+<li><b>Unknown action <code>type</code></b> hits the <code>default</code> arm and <b>throws</b>; a known action returns a fresh object.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References — 1-line takeaways</h2>
+<ul>
+<li><b>Passing Data Deeply with Context</b> — <code>useContext</code> reads the nearest provider above; default only when none; try props/composition first. <br>react.dev/learn/passing-data-deeply-with-context</li>
+<li><b>Prop Drilling</b> (Kent C. Dodds) — drilling isn't automatically bad; composition often beats reaching for context. <br>kentcdodds.com/blog/prop-drilling</li>
+<li><b>React Component Composition</b> (Robin Wieruch) — pass <code>children</code>/slots to skip intermediate props without context. <br>robinwieruch.de/react-component-composition</li>
+<li><b>Extracting State Logic into a Reducer</b> — move transitions into one pure reducer; actions describe what happened. <br>react.dev/learn/extracting-state-logic-into-a-reducer</li>
+<li><b>useReducer</b> (reference) — dispatch schedules the next render; reducer must be pure; 3rd-arg lazy init. <br>react.dev/reference/react/useReducer</li>
+<li><b>useRef</b> (reference) — mutable box, no re-render; don't touch <code>.current</code> during render. <br>react.dev/reference/react/useRef</li>
+<li><b>Manipulating the DOM with Refs</b> — let React own the DOM; use the ref in effects/handlers, not render. <br>react.dev/learn/manipulating-the-dom-with-refs</li>
+<li><b>When to useMemo and useCallback</b> (Kent C. Dodds) — memoization has real cost; measure before adding it. <br>kentcdodds.com/blog/usememo-and-usecallback</li>
+<li><b>useMemo</b> (reference) — optimization only, must work without it; keep the dep array complete. <br>react.dev/reference/react/useMemo</li>
+<li><b>React Compiler</b> — build-time automatic memoization; often removes the need to hand-optimize. <br>react.dev/learn/react-compiler</li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Refs &amp; Memoization</b> — the section's hands-on repo. Fork, then:</p>
+<pre>git clone https://github.com/TheOdinProject/react-examples.git
+cd react-examples/memoization
+npm install
+npm run dev            # open the printed localhost URL</pre>
+<p>Toggle <code>memo()</code> / <code>useCallback</code> on/off and watch re-renders in <b>React DevTools</b> (enable "Highlight updates").</p>
+<p><b>Context &amp; useReducer</b> are concept lessons (no standalone project). Spin up a scratch app to try them:</p>
+<pre>npm create vite@latest my-app -- --template react
+cd my-app &amp;&amp; npm install &amp;&amp; npm run dev</pre>
+<p class="warn">Node 18+ for Vite. These concepts feed the later <b>Shopping Cart</b> project.</p>
+</div>
+
+</div>
+
+<hr style="border:none;border-top:1px solid #e4e4e7;margin:6px 0">
+<p style="color:#666;font-size:9px;text-align:center">More React Concepts &middot; The Odin Project (React course) &middot; </p>
+</section><section class="chapter" id="react-conclusion" style="--accent:#087ea4">
+
+<h1>Conclusion</h1>
+
+</section><h2 class="part-divider">Part IV · Dev Tooling & TypeScript</h2><section class="chapter" id="tooling-toolchain" style="--accent:#d97706">
+<style>
+.span{column-span:all;-webkit-column-span:all}
+.eq{width:100%;border-collapse:collapse;font-size:9px;margin:3px 0}
+.eq th,.eq td{border:1px solid #e4e4e7;padding:2px 6px;text-align:left;vertical-align:top}
+.eq th{background:#f6f8fa;color:#111;font-weight:600}
+.eq td:first-child{color:#555;white-space:nowrap}
+.eq code{background:none;padding:0;white-space:nowrap}
+footer{margin-top:6px;color:#666;font-size:9.5px}
+footer a{color:var(--accent)}
+</style>
+
+<h1>The JS Toolchain: npm / npx / yarn / pnpm / nvm</h1>
+<div class="sub">One-stop clarifier for the confused &middot; nvm runs Node, package managers run your deps, npx runs a binary once &middot; grounded in the official docs</div>
+
+<div class="cols">
+
+<div class="card key span"><h2>Mental model / TL;DR</h2>
+<ul>
+<li><b>nvm</b> = which <b>Node</b> you run. It installs &amp; switches Node versions per shell. Not a package manager. (Optional but great.)</li>
+<li><b>npm / yarn / pnpm</b> = the <b>package managers</b>. They read <code>package.json</code>, resolve deps, write a <b>lockfile</b> + <code>node_modules</code>. They are <b>interchangeable rivals</b> — pick <b>ONE per project</b>.</li>
+<li><b>npx</b> = "run this package's <b>binary once</b>" without a global install. It ships <i>with</i> npm; it is not a rival. Yarn's is <code>yarn dlx</code>, pnpm's is <code>pnpm dlx</code>.</li>
+<li>The confusion is that all four sit at the same prompt. But they answer different questions: <b>nvm</b> = "what Node?", <b>pm</b> = "what deps?", <b>npx</b> = "run a tool now".</li>
+<li>They all speak the <b>same</b> <code>package.json</code>. Only the <b>lockfile</b> is manager-specific.</li>
+</ul>
+</div>
+
+<div class="card span"><h2>Equivalence table — same job, three managers</h2>
+<table class="eq">
+<tr><th>Task</th><th>npm</th><th>yarn (berry)</th><th>pnpm</th></tr>
+<tr><td>Install all deps</td><td><code>npm install</code> / <code>npm i</code></td><td><code>yarn</code></td><td><code>pnpm install</code> / <code>pnpm i</code></td></tr>
+<tr><td>Reproducible CI install</td><td><code>npm ci</code></td><td><code>yarn install --immutable</code></td><td><code>pnpm i --frozen-lockfile</code></td></tr>
+<tr><td>Add a dependency</td><td><code>npm i pkg</code></td><td><code>yarn add pkg</code></td><td><code>pnpm add pkg</code></td></tr>
+<tr><td>Add a dev dependency</td><td><code>npm i -D pkg</code></td><td><code>yarn add -D pkg</code></td><td><code>pnpm add -D pkg</code></td></tr>
+<tr><td>Add global tool</td><td><code>npm i -g pkg</code></td><td><i>use dlx / v1 only</i></td><td><code>pnpm add -g pkg</code></td></tr>
+<tr><td>Remove a dependency</td><td><code>npm rm pkg</code></td><td><code>yarn remove pkg</code></td><td><code>pnpm rm pkg</code></td></tr>
+<tr><td>Update (within range)</td><td><code>npm update</code></td><td><code>yarn up pkg</code></td><td><code>pnpm up</code></td></tr>
+<tr><td>Run script "dev"</td><td><code>npm run dev</code></td><td><code>yarn dev</code></td><td><code>pnpm dev</code></td></tr>
+<tr><td>Run a binary once</td><td><code>npx pkg</code></td><td><code>yarn dlx pkg</code></td><td><code>pnpm dlx pkg</code></td></tr>
+<tr><td>Init a project</td><td><code>npm init -y</code></td><td><code>yarn init -y</code></td><td><code>pnpm init</code></td></tr>
+<tr><td>Lockfile written</td><td><code>package-lock.json</code></td><td><code>yarn.lock</code></td><td><code>pnpm-lock.yaml</code></td></tr>
+</table>
+<p><b>Note:</b> <code>npm</code> needs the literal <code>run</code> (<code>npm dev</code> fails); yarn/pnpm let you drop it. Only <code>start</code>/<code>test</code>/<code>stop</code>/<code>restart</code> are npm shortcuts.</p>
+</div>
+
+<div class="card key"><h2>Which do I use? (blunt answer)</h2>
+<ul>
+<li><b>Pick exactly ONE package manager per project</b> — that means <b>one lockfile</b>. Mixing them is the root of most "works on my machine" pain.</li>
+<li><b class="ok">pnpm</b> — best default for <b>new</b> projects. Fastest, least disk, strict deps that catch bugs. What most greenfield teams reach for.</li>
+<li><b class="ok">npm</b> — the <b>safe, zero-setup</b> choice. Ships with Node, universal docs, nothing to install. Fine for anything.</li>
+<li><b class="ok">yarn</b> — use it <b>if the repo already uses it</b> (a <code>yarn.lock</code> is present). Don't add it to a fresh project just because.</li>
+<li>Decision: <b>existing lockfile wins</b> → match it. No lockfile → pnpm if you want speed, npm if you want boring-and-safe.</li>
+<li>You can't half-switch: to change manager, delete the old lockfile + <code>node_modules</code>, then install with the new one.</li>
+</ul>
+</div>
+
+<div class="card"><h2>npx — run a binary, don't install it</h2>
+<pre>npx create-vite my-app     # scaffold, no global install
+npx eslint .               # run project's local eslint
+npx cowsay@latest hi       # fetch to cache, run, forget</pre>
+<ul>
+<li>Resolves a binary from <b>local</b> <code>node_modules/.bin</code> first; if missing, <b>fetches to a cache</b>, runs it, and it's gone from your global env.</li>
+<li>Kills the old "install a CLI globally just to run it once" habit — no version drift, no <code>-g</code> clutter.</li>
+<li><b>npx vs npm:</b> <code>npm</code> installs deps &amp; runs your <i>package.json scripts</i>; <code>npx</code> executes a <i>package's binary</i> (it's sugar over <code>npm exec</code>).</li>
+<li>Flags: <code>-y</code> skip the download prompt, <code>--no</code> refuse to fetch, <code>-p pkg</code> pick the source package when it differs from the command.</li>
+</ul>
+</div>
+
+<div class="card"><h2>nvm — switch Node versions</h2>
+<pre>nvm install --lts      # install latest LTS
+nvm install 20         # install a specific major
+nvm use 20             # switch THIS shell to 20
+nvm ls                 # list installed
+nvm alias default 20   # default for new shells</pre>
+<p><b>.nvmrc</b> pins a project's Node — one version string, e.g. <code>lts/*</code> or <code>20</code>:</p>
+<pre>echo "lts/*" &gt; .nvmrc
+nvm use                # reads .nvmrc, no arg needed
+nvm install            # install what .nvmrc asks for</pre>
+<ul>
+<li>Installed <b>per-user, invoked per-shell</b>. It edits your shell profile, not the system.</li>
+<li>Bash/zsh only. On Windows use <b>nvm-windows</b> (separate project) or <code>fnm</code>/Volta.</li>
+</ul>
+</div>
+
+<div class="card"><h2>package.json / lockfile / node_modules</h2>
+<ul>
+<li><b>package.json</b> — your <b>intent</b>: declared deps with <b>ranges</b> (<code>^</code>/<code>~</code>), <code>scripts</code>, metadata. Hand-editable. <b>Commit it.</b></li>
+<li><b>lockfile</b> — the <b>resolved reality</b>: exact version of <i>every</i> dep in the tree, so installs are reproducible. Machine-written. <b>Commit it.</b> One per manager.</li>
+<li><b>node_modules</b> — the <b>installed files</b>. Big, regenerable, <b>never commit</b> (gitignore it).</li>
+<li>Flow: <code>package.json (ranges)</code> → resolve → <code>lockfile (exact)</code> → install → <code>node_modules</code>.</li>
+<li><b class="ok">Reproducible builds</b> come from committing the lockfile + using <code>npm ci</code> / <code>--frozen-lockfile</code>, which install <b>exactly</b> the lock and error on drift.</li>
+<li><b>pnpm's</b> <code>node_modules</code> is non-flat (symlinks to a global store) — only <i>declared</i> deps are reachable, which catches "phantom dependency" bugs.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Semver ranges (<code>^</code> <code>~</code>) — the gotchas</h2>
+<pre>version = MAJOR.MINOR.PATCH   e.g. 2.4.1
+
+^1.2.3  → &gt;=1.2.3 &lt;2.0.0   # minor+patch (npm default)
+~1.2.3  → &gt;=1.2.3 &lt;1.3.0   # patch only
+ 1.2.3  → exactly 1.2.3     # pinned
+ *      → anything          # don't</pre>
+<ul>
+<li><b class="warn">0.x trap:</b> <code>^0.2.3</code> → <code>&gt;=0.2.3 &lt;0.3.0</code>. Under <code>0.x</code>, <code>^</code> treats <b>minor</b> as breaking, so it behaves like <code>~</code>. Many libs sit on 0.x.</li>
+<li>Ranges only bite on a <b>fresh resolve or update</b>. With a committed lockfile, a plain install reuses the locked exact version — it won't silently jump.</li>
+<li><code>npm update</code> / <code>yarn up</code> bump <b>within</b> the range and rewrite the lock. To cross a major, change the range in <code>package.json</code> yourself.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Gotchas</h2>
+<ul>
+<li><b class="warn">Never mix managers</b> in one repo. Two lockfiles = two sources of truth = drift. Delete all but one.</li>
+<li><b>Don't <code>npm i -g yarn</code>.</b> Modern yarn &amp; pnpm ship via <b>Corepack</b>: <code>corepack enable</code>, pinned by <code>packageManager</code> in <code>package.json</code>.</li>
+<li><b class="warn">npx typosquatting:</b> a misspelled name can <b>fetch &amp; run</b> a hostile package. Watch the download prompt; use <code>--no</code> to forbid remote fetch.</li>
+<li><b>nvm globals are per Node version.</b> Switch Node and your <code>-g</code> installs "disappear" — they live under the old version.</li>
+<li><b>nvm is per-shell.</b> A new terminal reverts to <code>default</code>; a project's <code>.nvmrc</code> isn't auto-applied unless you add a shell hook.</li>
+<li><code>npm dev</code> fails — you need <code>npm run dev</code>. yarn/pnpm forgive the missing <code>run</code>.</li>
+<li>pnpm's strict tree can break a package relying on an undeclared dep → declare it, or set <code>node-linker=hoisted</code>.</li>
+<li>Commit the lockfile. Deleting it "to fix things" throws away reproducibility.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Get up &amp; running</h2>
+<pre># 1. Node, via nvm
+nvm install --lts
+nvm use --lts
+echo "lts/*" &gt; .nvmrc        # pin Node per project
+
+# 2. Enable modern managers (no global installs)
+corepack enable              # provides yarn + pnpm shims
+
+# 3. Pick ONE manager (pnpm shown)
+pnpm init
+pnpm add react               # runtime dep
+pnpm add -D vite typescript  # dev deps
+pnpm dev                     # run the "dev" script
+
+# 4. Run a one-off tool without installing it
+pnpm dlx degit user/repo app # (npx equiv: npx degit ...)
+
+# 5. Reproducible install (CI / teammates)
+pnpm i --frozen-lockfile     # npm: npm ci</pre>
+<p>Commit <code>package.json</code> + the lockfile + <code>.nvmrc</code>; gitignore <code>node_modules</code>.</p>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>npm CLI</b> — the default manager: installs deps, writes <code>package-lock.json</code>, runs scripts; <code>npm ci</code> for exact reproducible installs. <br>docs.npmjs.com/cli/v10/commands/npm</li>
+<li><b>npx</b> — run a package's binary (local or fetched-to-cache) without a global install; sugar over <code>npm exec</code>. <br>docs.npmjs.com/cli/v10/commands/npx</li>
+<li><b>pnpm</b> — content-addressable store + symlinks: fast, disk-thrifty, strict non-flat <code>node_modules</code>. <br>pnpm.io/motivation</li>
+<li><b>Yarn</b> — reimplements every command; enabled via Corepack; <code>yarn.lock</code>, workspaces, <code>yarn dlx</code>. <br>yarnpkg.com/getting-started</li>
+<li><b>nvm</b> — per-user, per-shell Node version switcher; <code>.nvmrc</code> pins a project's version. <br>github.com/nvm-sh/nvm</li>
+</ul>
+</div>
+
+</div>
+
+<footer>&larr; Back to </footer>
+</section><section class="chapter" id="tooling-typescript" style="--accent:#3178c6">
+
+<h1>TypeScript — Up &amp; Running Fast</h1>
+
+</section><section class="chapter" id="tooling-vite" style="--accent:#646cff">
+
+<h1>Vite &mdash; Modern Build Tool</h1>
+
+
+</div>
+</section><section class="chapter" id="tooling-react-typescript" style="--accent:#0a7ea4">
+
+<h1>React + TypeScript</h1>
+
+</section><section class="chapter" id="react-typescript-pro" style="--accent:#4f46e5">
+
+<h1>React + TypeScript — Pro Patterns</h1>
+
+</section><section class="chapter" id="react-typescript-bootcamp" style="--accent:#7c3aed">
+
+<h1>React + TypeScript Bootcamp — Confident in a Day</h1>
+<div class="sub">A focused ~6-hour path to confidence &middot; exercises included</div>
+
+<div class="cols">
+
+<div class="card key"><h2>How to use this</h2>
+<ul>
+<li><b>Do the exercises</b> — don't just read. Each block has one small build with acceptance criteria so you can self-check before moving on.</li>
+<li><b>Strict mode on, day one.</b> <code>"strict": true</code> in <code>tsconfig</code>. Fighting the red squiggles now is the whole point — they're the lesson.</li>
+<li><b>Type as you go.</b> Let inference do the easy work; annotate the boundaries (props, state, fetch results, context). Never reach for <code>any</code> — use <code>unknown</code> + narrowing.</li>
+<li><b>Time-box each hour.</b> If you're stuck &gt;10 min, ship the ugly version, note the gap, keep moving. Confidence comes from finishing, not polishing.</li>
+<li>Keep the <a href="https://react-typescript-cheatsheet.netlify.app/">react-typescript-cheatsheet</a> open in a tab as your lookup.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Hour 0 — Setup (15 min)</h2>
+<p>Scaffold a strict, linted Vite app and get it running.</p>
+<pre>npm create vite@latest my-app -- --template react-ts
+cd my-app &amp;&amp; npm install
+npm run dev            # http://localhost:5173</pre>
+<p>Tighten <code>tsconfig.json</code> (Vite's template is already strict — add the extras):</p>
+<pre>{
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "jsx": "react-jsx"
+  }
+}</pre>
+<pre>npm i -D prettier          # ESLint ships with the template
+npx prettier --write .</pre>
+<p><b>Exercise:</b> replace <code>App</code> with a typed <code>Hello</code>.</p>
+<pre>type HelloProps = { name: string };
+
+function Hello({ name }: HelloProps) {
+  return &lt;h1&gt;Hello, {name}!&lt;/h1&gt;;
+}
+// &lt;Hello name="Ada" /&gt;</pre>
+<p><b class="ok">Accept when:</b> page renders "Hello, Ada!"; deleting the <code>name</code> prop is a <b>compile error</b>; <code>npm run build</code> passes with zero TS errors.</p>
+</div>
+
+<div class="card"><h2>Hour 1 — Components &amp; props</h2>
+<ul>
+<li>Type props with a <code>type</code> alias. <b class="warn">Skip <code>React.FC</code></b> — it complicates generics and used to force an implicit <code>children</code>.</li>
+<li><code>children</code> is <code>React.ReactNode</code> (accepts everything renderable).</li>
+<li>Optional props with <code>?</code>; give defaults via destructuring.</li>
+<li>Lists need a stable <code>key</code> — not the array index if items reorder.</li>
+</ul>
+<pre>type CardProps = {
+  title: string;
+  footer?: React.ReactNode;   // optional
+  children: React.ReactNode;
+};
+
+function Card({ title, footer, children }: CardProps) {
+  return (
+    &lt;section&gt;
+      &lt;h3&gt;{title}&lt;/h3&gt;
+      {children}
+      {footer}
+    &lt;/section&gt;
+  );
+}</pre>
+<pre>type User = { id: number; name: string };
+
+function UserList({ users }: { users: User[] }) {
+  return (
+    &lt;ul&gt;
+      {users.map((u) =&gt; (
+        &lt;li key={u.id}&gt;{u.name}&lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</pre>
+<p><b>Exercise:</b> build <code>&lt;Card&gt;</code> and render a list of 3 users through it.</p>
+<p><b class="ok">Accept when:</b> passing a <code>number</code> as <code>title</code> errors; omitting a <code>key</code> warns in the console; <code>footer</code> can be omitted with no error.</p>
+</div>
+
+<div class="card"><h2>Hour 2 — State &amp; events</h2>
+<ul>
+<li><code>useState</code> infers from the initial value; annotate when it can't: <code>useState&lt;Todo[]&gt;([])</code>, <code>useState&lt;User | null&gt;(null)</code>.</li>
+<li>Controlled input = <code>value</code> + <code>onChange</code> both bound to state.</li>
+<li>Type handlers with React's event types: <code>React.ChangeEvent&lt;HTMLInputElement&gt;</code>, <code>React.MouseEvent&lt;HTMLButtonElement&gt;</code>.</li>
+<li>Update immutably (<code>map</code>/<code>filter</code>/spread) so React sees a new reference.</li>
+</ul>
+<pre>const [text, setText] = useState("");
+
+function onChange(e: React.ChangeEvent&lt;HTMLInputElement&gt;) {
+  setText(e.target.value);
+}
+// &lt;input value={text} onChange={onChange} /&gt;</pre>
+<p><b>Exercise:</b> a fully-typed Todo list (add / remove / toggle).</p>
+<pre>type Todo = { id: string; text: string; done: boolean };
+
+const [todos, setTodos] = useState&lt;Todo[]&gt;([]);
+
+const add = (text: string) =&gt;
+  setTodos((ts) =&gt; [...ts, { id: crypto.randomUUID(), text, done: false }]);
+
+const toggle = (id: string) =&gt;
+  setTodos((ts) =&gt;
+    ts.map((t) =&gt; (t.id === id ? { ...t, done: !t.done } : t)));
+
+const remove = (id: string) =&gt;
+  setTodos((ts) =&gt; ts.filter((t) =&gt; t.id !== id));</pre>
+<p><b class="ok">Accept when:</b> no <code>any</code> anywhere; add/remove/toggle all work; toggling flips a strikethrough; state updates use the functional <code>setTodos((ts) =&gt; ...)</code> form.</p>
+</div>
+
+<div class="card"><h2>Hour 3 — Effects &amp; data</h2>
+<ul>
+<li><b>Rule of thumb:</b> for server data, reach for <b>TanStack Query</b>, not raw <code>useEffect</code> — you get caching, retries, and <code>isPending/isError</code> for free.</li>
+<li>Use <code>useEffect</code> only for real side-effects (subscriptions, non-React widgets), and always clean up.</li>
+<li>Validate untrusted JSON with <b>Zod</b> at the boundary; then downstream types are guaranteed.</li>
+<li>Model async as a <b>discriminated union</b> so impossible states (loading + data) can't exist.</li>
+</ul>
+<pre>const UserSchema = z.object({ id: z.number(), name: z.string() });
+type User = z.infer&lt;typeof UserSchema&gt;;
+
+async function getUsers(): Promise&lt;User[]&gt; {
+  const res = await fetch("/api/users");
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return z.array(UserSchema).parse(await res.json());
+}</pre>
+<pre>const queryClient = new QueryClient();
+// wrap app once: &lt;QueryClientProvider client={queryClient}&gt;
+
+function Users() {
+  const { isPending, isError, error, data } = useQuery({
+    queryKey: ["users"],
+    queryFn: getUsers,
+  });
+  if (isPending) return &lt;p&gt;Loading…&lt;/p&gt;;
+  if (isError) return &lt;p&gt;{error.message}&lt;/p&gt;;
+  return &lt;ul&gt;{data.map((u) =&gt; &lt;li key={u.id}&gt;{u.name}&lt;/li&gt;)}&lt;/ul&gt;;
+}</pre>
+<p>Prefer this over a hand-rolled union, but know the shape:</p>
+<pre>type Async&lt;T&gt; =
+  | { status: "loading" }
+  | { status: "error"; error: string }
+  | { status: "success"; data: T };</pre>
+<p><b>Exercise:</b> fetch + display users. <b class="ok">Accept when:</b> a network 500 shows the error branch; a malformed payload (wrong field type) is caught by Zod, not rendered; <code>data</code> is non-null inside the success branch <b>without</b> a <code>!</code> assertion.</p>
+</div>
+
+<div class="card"><h2>Hour 4 — Forms</h2>
+<ul>
+<li><b>React Hook Form</b> for state/perf, <b>Zod</b> for the rules, <code>zodResolver</code> to bridge them — one schema is your source of truth.</li>
+<li><code>z.infer</code> gives the form's value type; RHF types <code>register</code>, <code>errors</code>, and the submit handler from it.</li>
+<li>Use <code>valueAsNumber</code> for numeric inputs; error messages come straight from the schema.</li>
+</ul>
+<pre>npm i react-hook-form zod @hookform/resolvers</pre>
+<pre>const Schema = z.object({
+  email: z.email(),
+  password: z.string().min(8, "Min 8 characters"),
+  age: z.number().min(18, "Must be 18+"),
+});
+type FormValues = z.infer&lt;typeof Schema&gt;;</pre>
+<pre>const {
+  register,
+  handleSubmit,
+  formState: { errors, isSubmitting },
+} = useForm&lt;FormValues&gt;({ resolver: zodResolver(Schema) });
+
+const onSubmit = (data: FormValues) =&gt; console.log(data);
+
+return (
+  &lt;form onSubmit={handleSubmit(onSubmit)}&gt;
+    &lt;input {...register("email")} /&gt;
+    {errors.email &amp;&amp; &lt;p&gt;{errors.email.message}&lt;/p&gt;}
+
+    &lt;input type="number" {...register("age", { valueAsNumber: true })} /&gt;
+    {errors.age &amp;&amp; &lt;p&gt;{errors.age.message}&lt;/p&gt;}
+
+    &lt;button disabled={isSubmitting}&gt;Sign up&lt;/button&gt;
+  &lt;/form&gt;
+);</pre>
+<p><b>Exercise:</b> a validated signup form. <b class="ok">Accept when:</b> submitting an invalid email shows the message and blocks submit; <code>onSubmit</code>'s <code>data</code> param is typed as <code>FormValues</code>; typing <code>register("emial")</code> is a compile error (keys are checked).</p>
+</div>
+
+<div class="card"><h2>Hour 5 — Custom hooks &amp; context</h2>
+<ul>
+<li>A custom hook is just a function calling other hooks. Make it <b>generic</b> to keep it reusable and typed.</li>
+<li>Return a tuple with <code>as const</code> so <code>[value, setValue]</code> destructures with correct types.</li>
+<li>Type context as <code>T | null</code>, then wrap access in a hook that throws if used outside its provider — callers get a non-null type.</li>
+</ul>
+<pre>function useLocalStorage&lt;T&gt;(key: string, initial: T) {
+  const [value, setValue] = useState&lt;T&gt;(() =&gt; {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : initial;
+  });
+  useEffect(() =&gt; {
+    localStorage.setItem(key, JSON.stringify(value));
+  }, [key, value]);
+  return [value, setValue] as const;
+}</pre>
+<pre>type Theme = "light" | "dark";
+type ThemeCtx = { theme: Theme; toggle: () =&gt; void };
+
+const ThemeContext = createContext&lt;ThemeCtx | null&gt;(null);
+
+export function useTheme() {
+  const ctx = useContext(ThemeContext);
+  if (!ctx) throw new Error("useTheme must be inside ThemeProvider");
+  return ctx;               // narrowed: ThemeCtx, never null
+}</pre>
+<p><b>Exercise:</b> build <code>ThemeProvider</code> backed by <code>useLocalStorage&lt;Theme&gt;</code>, plus a toggle button using <code>useTheme()</code>.</p>
+<p><b class="ok">Accept when:</b> the theme survives a page refresh; calling <code>useTheme()</code> outside the provider throws; <code>useLocalStorage("n", 0)</code> infers <code>number</code>, <code>useLocalStorage("s", "")</code> infers <code>string</code>.</p>
+</div>
+
+<div class="card"><h2>Hour 6 — Capstone</h2>
+<p>Wire the pieces into one small typed app — e.g. a "Contacts" manager.</p>
+<ul>
+<li><b>Router:</b> <code>react-router-dom</code> with a list route <code>/</code> and a detail route <code>/contacts/:id</code>.</li>
+<li><b>Read:</b> <code>useQuery</code> for the list + a per-id detail query (Zod-validated).</li>
+<li><b>Write:</b> a Zod + RHF form to add a contact via <code>useMutation</code>, then <code>invalidateQueries</code>.</li>
+<li><b>Global:</b> the <code>ThemeProvider</code> from Hour 5 wrapping it all.</li>
+</ul>
+<pre>const mutation = useMutation({
+  mutationFn: createContact,
+  onSuccess: () =&gt;
+    queryClient.invalidateQueries({ queryKey: ["contacts"] }),
+});
+// mutation.mutate(values)</pre>
+<pre>const { id } = useParams();   // string | undefined — narrow it
+const nav = useNavigate();</pre>
+<p><b class="ok">Acceptance checklist:</b></p>
+<ul>
+<li>Zero TS errors on <code>npm run build</code>; no <code>any</code>, no non-null <code>!</code>.</li>
+<li>List loads via Query with a real loading + error UI.</li>
+<li>Adding a contact validates, mutates, and the list refetches automatically.</li>
+<li>Deep-linking to <code>/contacts/:id</code> works; a bad id shows a not-found branch.</li>
+<li>Theme toggles and persists across reloads.</li>
+</ul>
+</div>
+
+<div class="card"><h2>When to use Next.js (vs a Vite SPA)</h2>
+<p><b>Reach for Next.js when you need:</b></p>
+<ul>
+<li><b>SEO / social previews</b> — SSR &amp; SSG render real HTML with metadata for crawlers.</li>
+<li><b>File-based routing</b> — the App Router maps folders to routes (dynamic, nested, parallel) with no config.</li>
+<li><b>Server Components / Server Actions</b> — fetch and mutate on the server, ship less JS to the browser.</li>
+<li><b>Full-stack in one repo</b> — Route Handlers (<code>route.ts</code>) give you API endpoints beside the UI.</li>
+<li><b>Built-in image/font optimization</b> — the <code>&lt;Image&gt;</code> component + automatic font loading.</li>
+</ul>
+<p><b>Stay on a Vite SPA when:</b></p>
+<ul>
+<li>It's a <b>dashboard, internal tool, or app behind auth</b> where <b>SEO doesn't matter</b>.</li>
+<li>You want the <b>simplest</b> client-only build and a fast dev loop with no server runtime.</li>
+</ul>
+<p class="ok">Skills transfer: components, hooks, TanStack Query, RHF+Zod all work identically in Next. Only the routing/data-fetching shell changes.</p>
+</div>
+
+<div class="card key"><h2>Confidence checklist</h2>
+<p>From memory, can you…</p>
+<ul>
+<li>Type a component's props (incl. <code>children</code>) without reaching for <code>React.FC</code>?</li>
+<li>Explain why <code>useState&lt;User | null&gt;(null)</code> needs the annotation but <code>useState(0)</code> doesn't?</li>
+<li>Type an <code>onChange</code> handler with the right <code>React.ChangeEvent&lt;…&gt;</code>?</li>
+<li>Update array/object state immutably with <code>map</code>/<code>filter</code>/spread?</li>
+<li>Fetch data with <code>useQuery</code> and render loading/error/success safely?</li>
+<li>Validate a JSON response with Zod and derive its type via <code>z.infer</code>?</li>
+<li>Model async state as a discriminated union?</li>
+<li>Build a validated form with RHF + <code>zodResolver</code> and one schema?</li>
+<li>Write a generic custom hook returning a typed <code>as const</code> tuple?</li>
+<li>Create a typed context with a hook that throws outside its provider?</li>
+<li>Say when Next.js earns its complexity over a Vite SPA?</li>
+</ul>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>react.dev/learn</b> — the canonical mental model: components, state, effects, refs, custom hooks. <a href="https://react.dev/learn">react.dev/learn</a></li>
+<li><b>react.dev — TypeScript</b> — typing props, hooks, events, context the official way. <a href="https://react.dev/learn/typescript">react.dev/learn/typescript</a></li>
+<li><b>React-TypeScript Cheatsheet</b> — the "how do I type this?" lookup; the anti-<code>React.FC</code> case. <a href="https://react-typescript-cheatsheet.netlify.app/">react-typescript-cheatsheet.netlify.app</a></li>
+<li><b>TanStack Query</b> — server-state: caching, refetch, mutations; stop hand-rolling <code>useEffect</code> fetches. <a href="https://tanstack.com/query/latest">tanstack.com/query</a></li>
+<li><b>React Hook Form</b> — performant, minimally-rerendering forms with a tiny API. <a href="https://react-hook-form.com/">react-hook-form.com</a></li>
+<li><b>Zod</b> — schema-first validation; one schema, inferred types via <code>z.infer</code>. <a href="https://zod.dev/">zod.dev</a></li>
+<li><b>Next.js</b> — the React framework for SSR/SSG, routing, and full-stack. <a href="https://nextjs.org/docs">nextjs.org/docs</a></li>
+</ul>
+</div>
+
+</div>
+
+<p class="sub" style="margin-top:6px">&larr; </p>
+</section><section class="chapter" id="tooling-aws-deployment" style="--accent:#ff9900">
+
+<h1>AWS Deployment for Devs</h1>
+
+
+</div>
+</section><h2 class="part-divider">Part V · Modern Web</h2><section class="chapter" id="modern-html" style="--accent:#e34f26">
+
+<h1>Modern HTML</h1>
+<div class="sub">HTML5+ that pros actually ship &middot; semantics, native UI, a11y &middot; less JS &middot; every element grounded in MDN</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what modern HTML gives you</h2>
+<ul>
+<li><b>Semantics</b> over <code>&lt;div&gt;</code> soup: <code>header/nav/main/article/section/aside/footer</code> give structure, SEO, and a document outline for free.</li>
+<li><b>Native UI</b> the platform used to make you build by hand: <code>&lt;dialog&gt;</code> modals, the Popover API, <code>&lt;details&gt;</code> disclosure, form validation, lazy images.</li>
+<li><b>Accessibility built in</b>: native elements ship roles, focus, and keyboard behavior. ARIA is the <b>fallback</b>, not the default.</li>
+<li><b>Less JS</b>: validation, top-layer stacking, light-dismiss, focus trapping, and inert backgrounds are declarative now.</li>
+<li>Rule of thumb: <b class="ok">reach for a native element before a library or a <code>div</code>+JS reimplementation</b>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Semantic structure &amp; landmarks</h2>
+<pre>&lt;body&gt;
+  &lt;header&gt;        &lt;!-- role=banner (if page-level) --&gt;
+    &lt;nav&gt;...&lt;/nav&gt;    &lt;!-- role=navigation --&gt;
+  &lt;/header&gt;
+  &lt;main&gt;          &lt;!-- role=main, ONE per page --&gt;
+    &lt;article&gt;     &lt;!-- self-contained, syndicatable --&gt;
+      &lt;h2&gt;Title&lt;/h2&gt;
+      &lt;section&gt;&lt;h3&gt;Part&lt;/h3&gt;...&lt;/section&gt;
+      &lt;footer&gt;By Ada&lt;/footer&gt;
+    &lt;/article&gt;
+    &lt;aside&gt;...&lt;/aside&gt;   &lt;!-- role=complementary --&gt;
+  &lt;/main&gt;
+  &lt;footer&gt;&copy; 2026&lt;/footer&gt; &lt;!-- role=contentinfo --&gt;
+&lt;/body&gt;</pre>
+<ul>
+<li><b>Exactly one <code>&lt;main&gt;</code></b>; never nest it inside sectioning content.</li>
+<li><code>&lt;article&gt;</code> = independently distributable (post, comment, card); can nest (comments in a post).</li>
+<li><b class="warn"><code>&lt;section&gt;</code> needs a heading</b> to name it — else use <code>&lt;div&gt;</code> for pure layout.</li>
+<li><code>&lt;header&gt;/&lt;footer&gt;</code> aren't sectioning; they attach to nearest section/article. Multiple allowed.</li>
+<li><code>&lt;nav&gt;</code> is for <b>major</b> nav blocks only, not every list of links.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Forms &amp; native validation</h2>
+<pre>&lt;form&gt;
+  &lt;label for="e"&gt;Email&lt;/label&gt;
+  &lt;input id="e" type="email" required&gt;
+  &lt;input type="password" minlength="8"&gt;
+  &lt;input type="text" pattern="[A-Z]{3}"
+         title="Three uppercase letters"&gt;
+  &lt;input type="number" min="1" max="10" step="1"&gt;
+  &lt;button&gt;Submit&lt;/button&gt;
+&lt;/form&gt;</pre>
+<p>Constraints &rarr; violations: <code>required</code>=valueMissing, <code>type</code>=typeMismatch, <code>pattern</code>=patternMismatch, <code>min/max</code>=range*, <code>minlength/maxlength</code>=too*, <code>step</code>=stepMismatch.</p>
+<pre>/* style by state */
+input:required{}     input:invalid{border:red}
+input:user-invalid{} /* only after interaction */</pre>
+<pre>// Constraint Validation API
+el.validity.valueMissing   // ValidityState flags
+el.checkValidity()         // bool, no UI
+el.reportValidity()        // bool + shows bubble
+el.setCustomValidity(msg)  // "" clears; sets customError</pre>
+<ul>
+<li><code>:user-invalid</code> waits for blur/submit — friendlier than <code>:invalid</code>, which is red on load.</li>
+<li><code>&lt;form novalidate&gt;</code> disables the browser bubbles; you still get the API + CSS states.</li>
+<li><b class="warn">Client validation is UX, not security</b> — always re-validate server-side.</li>
+</ul>
+</div>
+
+<div class="card"><h2>&lt;dialog&gt; (modal) &amp; the Popover API</h2>
+<pre>&lt;dialog id="d"&gt;
+  &lt;form method="dialog"&gt;   &lt;!-- closes, no submit --&gt;
+    &lt;p&gt;Delete this?&lt;/p&gt;
+    &lt;button value="cancel" autofocus&gt;Cancel&lt;/button&gt;
+    &lt;button value="ok"&gt;OK&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/dialog&gt;</pre>
+<pre>d.showModal();  // modal: top layer, bg inert, Esc closes
+d.show();       // non-modal
+d.addEventListener("close", () =&gt; d.returnValue); // "ok"
+dialog::backdrop{ background:rgb(0 0 0 / .5) }</pre>
+<p><b>Popover API</b> — lightweight, non-modal (menus, toasts, tooltips):</p>
+<pre>&lt;button popovertarget="p"&gt;Menu&lt;/button&gt;
+&lt;div id="p" popover&gt;...&lt;/div&gt;   &lt;!-- popover=auto --&gt;
+// or: el.showPopover() / hidePopover() / togglePopover()</pre>
+<ul>
+<li><code>popover="auto"</code> = light dismiss (click outside / Esc) + top layer; <code>manual</code> = you close it; <code>hint</code> = tooltip-like.</li>
+<li><b>dialog vs popover:</b> <code>showModal()</code> traps focus + blocks the page (decisions/forms); popover never blocks (transient UI).</li>
+<li>Both live in the <b>top layer</b> and support <code>::backdrop</code>; <code>&lt;dialog popover&gt;</code> is legal.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Details / summary disclosure</h2>
+<pre>&lt;details&gt;
+  &lt;summary&gt;Show advanced options&lt;/summary&gt;
+  &lt;p&gt;Hidden until toggled open.&lt;/p&gt;
+&lt;/details&gt;
+
+&lt;details open&gt;...&lt;/details&gt;   &lt;!-- start expanded --&gt;</pre>
+<pre>&lt;!-- exclusive accordion: shared name --&gt;
+&lt;details name="faq"&gt;&lt;summary&gt;Q1&lt;/summary&gt;A1&lt;/details&gt;
+&lt;details name="faq"&gt;&lt;summary&gt;Q2&lt;/summary&gt;A2&lt;/details&gt;</pre>
+<pre>summary::marker{ color:var(--accent) } /* the triangle */
+::details-content{ padding:.5em }       /* revealed area */
+el.addEventListener("toggle", e =&gt; el.open);</pre>
+<ul>
+<li><code>open</code> is <b>boolean</b>: <code>open="false"</code> is still open — <b class="warn">remove the attribute</b> to close.</li>
+<li>Same <code>name</code> &rarr; only one open at a time (native accordion, no JS).</li>
+<li>Free keyboard + a11y: <code>&lt;summary&gt;</code> is focusable and exposes expanded state.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Responsive images &amp; lazy loading</h2>
+<pre>&lt;!-- resolution switching: w descriptors + sizes --&gt;
+&lt;img src="p-800.jpg" alt="..."
+  srcset="p-480.jpg 480w, p-800.jpg 800w, p-1200.jpg 1200w"
+  sizes="(width &lt;= 600px) 480px, 800px"&gt;</pre>
+<pre>&lt;!-- density switching (fixed display size) --&gt;
+&lt;img src="logo.png" srcset="logo.png, logo@2x.png 2x"&gt;</pre>
+<pre>&lt;!-- art direction / format fallback --&gt;
+&lt;picture&gt;
+  &lt;source type="image/avif" srcset="h.avif"&gt;
+  &lt;source type="image/webp" srcset="h.webp"&gt;
+  &lt;source media="(width &lt; 800px)" srcset="h-crop.jpg"&gt;
+  &lt;img src="h.jpg" alt="Hero"&gt;   &lt;!-- required fallback --&gt;
+&lt;/picture&gt;</pre>
+<pre>&lt;img ... loading="lazy" decoding="async"&gt;   &lt;!-- offscreen --&gt;
+&lt;img ... fetchpriority="high"&gt;              &lt;!-- LCP hero --&gt;</pre>
+<ul>
+<li><b class="warn"><code>w</code> descriptors require <code>sizes</code></b> so the browser can pick before layout.</li>
+<li><code>&lt;picture&gt;</code> first matching <code>&lt;source&gt;</code> wins; <code>&lt;img&gt;</code> is the mandatory fallback and holds <code>alt</code>.</li>
+<li>Don't <code>loading="lazy"</code> your LCP/above-the-fold image — it delays it. Use <code>fetchpriority="high"</code> there instead.</li>
+</ul>
+</div>
+
+<div class="card"><h2>&lt;template&gt; / &lt;slot&gt; &amp; Web Components</h2>
+<pre>&lt;template id="row"&gt;&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/template&gt;
+const t = document.getElementById("row");
+const node = t.content.cloneNode(true); // inert until cloned
+document.querySelector("tbody").append(node);</pre>
+<pre>class MyCard extends HTMLElement {
+  static observedAttributes = ["label"];
+  connectedCallback(){
+    const s = this.attachShadow({mode:"open"}); // scoped DOM
+    s.innerHTML = `&lt;style&gt;:host{display:block}
+      ::slotted(h2){color:var(--accent)}&lt;/style&gt;
+      &lt;slot name="title"&gt;Untitled&lt;/slot&gt;&lt;slot&gt;&lt;/slot&gt;`;
+  }
+  attributeChangedCallback(name, oldV, newV){ /* react */ }
+}
+customElements.define("my-card", MyCard);</pre>
+<pre>&lt;my-card&gt;&lt;h2 slot="title"&gt;Hi&lt;/h2&gt;&lt;p&gt;Body&lt;/p&gt;&lt;/my-card&gt;</pre>
+<ul>
+<li><code>&lt;template&gt;</code> content is parsed but inert (no render, no fetch) until cloned in.</li>
+<li>Shadow DOM <b>scopes styles</b>; reach the host with <code>:host</code>, light-DOM slotted nodes with <code>::slotted()</code>.</li>
+<li>Named <code>&lt;slot name&gt;</code> matches child <code>slot="..."</code>; an unnamed slot catches the rest; slot text is fallback.</li>
+<li>Custom element tag names <b>must contain a hyphen</b> (<code>my-card</code>).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Accessibility (ARIA landmarks, roles, focus, inert)</h2>
+<p><b>1st rule of ARIA:</b> don't use ARIA if a native element does the job. <code>&lt;button&gt;</code> beats <code>&lt;div role="button" tabindex="0"&gt;</code> — you'd owe keyboard + focus yourself.</p>
+<pre>&lt;!-- native landmarks &rarr; implicit roles, no ARIA needed --&gt;
+header=banner  nav=navigation  main=main
+aside=complementary  footer=contentinfo  &lt;search&gt;=search</pre>
+<pre>&lt;button aria-label="Close"&gt;&times;&lt;/button&gt;  &lt;!-- icon-only --&gt;
+&lt;h2 id="t"&gt;Sales&lt;/h2&gt;&lt;div aria-labelledby="t"&gt;...&lt;/div&gt;
+&lt;input aria-describedby="hint"&gt;&lt;p id="hint"&gt;8+ chars&lt;/p&gt;
+&lt;button aria-expanded="false"&gt;Menu&lt;/button&gt;
+&lt;div aria-live="polite"&gt;&lt;!-- announced on JS update --&gt;&lt;/div&gt;</pre>
+<pre>&lt;main inert&gt;...&lt;/main&gt;  &lt;!-- bg while modal is open --&gt;</pre>
+<ul>
+<li><code>inert</code>: subtree drops out of tab order, clicks, selection, find-in-page, and the a11y tree.</li>
+<li><b class="ok"><code>showModal()</code> makes the rest of the page inert automatically</b> — don't hand-manage it.</li>
+<li><b class="warn">No default styling for <code>inert</code></b> — add your own dimming so sighted users see it's off.</li>
+<li>Prefer a real <code>&lt;label for&gt;</code> over <code>aria-label</code> for inputs (bigger hit target, helps everyone).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Handy modern attributes</h2>
+<pre>&lt;div data-user-id="42" data-role="admin"&gt;
+// el.dataset.userId === "42"  (camelCased)
+
+&lt;div contenteditable="plaintext-only"&gt;Edit me&lt;/div&gt;
+
+&lt;section hidden="until-found"&gt;   &lt;!-- collapsed... --&gt;
+  Revealed by find-in-page / scroll-to-text; fires
+  a "beforematch" event, then scrolls into view.
+&lt;/section&gt;
+
+&lt;fieldset inert&gt;...&lt;/fieldset&gt;   &lt;!-- disable a block --&gt;
+&lt;img loading="lazy" decoding="async"&gt;
+&lt;a href="/x" download&gt; &lt;input enterkeyhint="send"&gt;</pre>
+<ul>
+<li><code>data-*</code>: your own attributes, read/written via <code>element.dataset</code> (kebab &harr; camelCase).</li>
+<li><code>contenteditable</code>: <code>true</code> | <code>false</code> | <code>plaintext-only</code>.</li>
+<li><code>hidden="until-found"</code> stays searchable while collapsed — plain <code>hidden</code> does not.</li>
+<li><code>inert</code> for whole regions; <code>disabled</code> for individual form controls — don't conflate them.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Gotchas (verified on MDN)</h2>
+<ul>
+<li><b>dialog:</b> only <code>showModal()</code> traps focus + makes the backdrop inert + enables Esc. <code>show()</code> and the raw <code>open</code> attribute do none of that. Give every dialog an explicit close control; put <code>autofocus</code> on a safe element.</li>
+<li><b>popover vs dialog:</b> popovers are always non-modal and don't trap focus — wrong for confirmations. Use modal <code>&lt;dialog&gt;</code> when the user must respond.</li>
+<li><b>images:</b> <code>srcset</code> with <code>w</code> is useless without <code>sizes</code>; the browser assumes <code>100vw</code> and over-fetches. <code>&lt;picture&gt;</code> still needs the inner <code>&lt;img&gt;</code>.</li>
+<li><b>lazy hero:</b> <code>loading="lazy"</code> on the LCP image hurts — it's for below-the-fold only.</li>
+<li><b>ARIA:</b> redundant roles (<code>&lt;nav role="navigation"&gt;</code>) add noise; wrong ARIA is worse than none. ARIA changes semantics but adds <b>zero</b> behavior — no keyboard, no focus.</li>
+<li><b>details:</b> <code>open</code> is boolean — you can't half-open it, and <code>open="false"</code> is still open.</li>
+<li><b>inert:</b> invisible by default and easy to strand focus; style it and remember to remove it.</li>
+<li><b>web components:</b> append a <b>clone</b> of <code>template.content</code>, not the live fragment (which empties the template).</li>
+</ul>
+</div>
+
+<div class="card"><h2>References (MDN)</h2>
+<ul>
+<li><b>Content categories / sectioning</b> — semantic elements &amp; the document outline.<br><code>developer.mozilla.org/en-US/docs/Web/HTML/Guides/Content_categories</code></li>
+<li><b>Constraint validation</b> — <code>required/pattern/min</code>, <code>:invalid</code>, ValidityState, <code>reportValidity()</code>.<br><code>developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation</code></li>
+<li><b>&lt;dialog&gt;</b> — <code>showModal/close</code>, <code>method=dialog</code>, <code>::backdrop</code>, auto inert.<br><code>developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog</code></li>
+<li><b>Popover API</b> — <code>popover</code>, <code>popovertarget</code>, light dismiss, vs dialog.<br><code>developer.mozilla.org/en-US/docs/Web/API/Popover_API</code></li>
+<li><b>&lt;details&gt;</b> — disclosure, <code>name</code> accordion, <code>::details-content</code>.<br><code>developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details</code></li>
+<li><b>Responsive images</b> — <code>srcset/sizes</code>, <code>&lt;picture&gt;</code>, <code>loading/decoding/fetchpriority</code>.<br><code>developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images</code></li>
+<li><b>Templates &amp; slots</b> — custom elements, shadow DOM, <code>::slotted</code>, <code>:host</code>.<br><code>developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_templates_and_slots</code></li>
+<li><b>WAI-ARIA basics</b> — landmarks, 1st rule of ARIA, labels &amp; live regions.<br><code>developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/WAI-ARIA_basics</code></li>
+<li><b>inert</b> — non-interactive subtrees; hidden=until-found, contenteditable, data-*.<br><code>developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert</code></li>
+</ul>
+</div>
+
+</div>
+
+<footer style="margin-top:6px;color:#666;font-size:9.5px;border-top:1px solid #e4e4e7;padding-top:5px">
+&larr; 
+</footer>
+</section>

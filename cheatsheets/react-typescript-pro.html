@@ -1,0 +1,198 @@
+<meta charset="utf-8">
+<title>React + TypeScript (Pro) Cheat Sheet</title>
+<style>
+:root{--accent:#4f46e5}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#f5f5ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}.ok{color:#087443}
+table{border-collapse:collapse;width:100%;font-size:9px;margin:3px 0}
+td,th{border:1px solid #e4e4e7;padding:2px 4px;text-align:left;vertical-align:top}
+th{background:#f5f5ff;color:var(--accent)}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>React + TypeScript — Pro Patterns</h1>
+<div class="sub">Industry-standard typing, the modern stack, and the tells that separate pros from beginners &middot; type patterns compiled clean under <code>tsc --strict</code></div>
+
+<div class="cols">
+
+<div class="card key"><h2>Pro vs noob — the tells</h2>
+<table>
+<tr><th>Beginner</th><th>Professional</th></tr>
+<tr><td><code>any</code> everywhere</td><td><code>unknown</code> + type guards; <code>strict</code> on</td></tr>
+<tr><td><code>isLoading</code> + <code>error</code> + <code>data</code> booleans</td><td>one <b>discriminated union</b> state</td></tr>
+<tr><td><code>useEffect</code> + <code>fetch</code> for data</td><td><b>TanStack Query</b> (cache, dedupe, retry)</td></tr>
+<tr><td>trusts API JSON shape</td><td>validates with <b>Zod</b> at the boundary</td></tr>
+<tr><td>manual form state</td><td><b>React Hook Form</b> + zod resolver</td></tr>
+<tr><td><code>React.FC</code></td><td>plain typed function + explicit props</td></tr>
+<tr><td>CRA, no linting</td><td>Vite, ESLint+Prettier, Vitest, CI, hooks</td></tr>
+</table>
+</div>
+
+<div class="card"><h2>Typing the React surface</h2>
+<pre>// props: a `type`, children as React.ReactNode. No React.FC.
+type CardProps = { title: string; onClose?: () =&gt; void; children: React.ReactNode };
+function Card({ title, onClose, children }: CardProps) { /* ... */ }
+
+const [user, setUser] = useState&lt;User | null&gt;(null);   // explicit when it can't infer
+const ref = useRef&lt;HTMLInputElement&gt;(null);            // DOM ref
+
+// events — reach for the specific type
+const onChange = (e: React.ChangeEvent&lt;HTMLInputElement&gt;) =&gt; setName(e.target.value);
+const onSubmit = (e: React.FormEvent&lt;HTMLFormElement&gt;) =&gt; { e.preventDefault(); };</pre>
+<ul>
+<li>Skip <code>React.FC</code>: it forces implicit <code>children</code> and complicates generics — the team convention now is a plain function.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Model state as a union, not booleans</h2>
+<pre>type Async&lt;T&gt; =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "success"; data: T }
+  | { status: "error"; error: string };
+
+switch (s.status) {
+  case "success": return show(s.data);   // data exists ONLY here
+  case "error":   return show(s.error);
+  // ...
+  default: { const _e: never = s; return _e; } // exhaustiveness
+}</pre>
+<p>Impossible states become <b>unrepresentable</b>; the <code>never</code> line makes a missed case a <b>compile error</b>. <span class="ok">verified: tsc --strict</span></p>
+</div>
+
+<div class="card"><h2>Runtime validation with Zod</h2>
+<pre>import { z } from "zod";
+
+export const User = z.object({
+  id: z.string().uuid(),
+  name: z.string().min(1),
+  email: z.string().email(),
+});
+export type User = z.infer&lt;typeof User&gt;;   // type FROM schema</pre>
+<ul>
+<li><b>One source of truth:</b> the schema gives you the <b>type</b> and the <b>runtime check</b>.</li>
+<li>Parse at every boundary (API, forms, <code>localStorage</code>): after <code>User.parse(json)</code> the data is trustworthy AND typed.</li>
+<li>Compile-time types are erased at runtime — Zod is how you actually guard the edges.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Data fetching: TanStack Query</h2>
+<pre>async function getUser(id: string): Promise&lt;User&gt; {
+  const res = await fetch(`/api/users/${id}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return User.parse(await res.json());     // validated
+}
+
+function UserView({ id }: { id: string }) {
+  const q = useQuery({ queryKey: ["user", id], queryFn: () =&gt; getUser(id) });
+  if (q.isPending) return &lt;Spinner /&gt;;
+  if (q.isError)   return &lt;Err msg={q.error.message} /&gt;;
+  return &lt;p&gt;{q.data.name}&lt;/p&gt;;              // q.data: User
+}</pre>
+<p>Caching, dedup, retries, background refetch, stale-while-revalidate — the reasons pros don't hand-roll <code>useEffect</code> fetching.</p>
+</div>
+
+<div class="card"><h2>Forms: React Hook Form + Zod</h2>
+<pre>const Schema = z.object({ name: z.string().min(1), email: z.string().email() });
+type Values = z.infer&lt;typeof Schema&gt;;
+
+const { register, handleSubmit, formState: { errors } } =
+  useForm&lt;Values&gt;({ resolver: zodResolver(Schema) });
+
+&lt;form onSubmit={handleSubmit(save)}&gt;
+  &lt;input {...register("name")} /&gt;
+  {errors.name &amp;&amp; &lt;span&gt;{errors.name.message}&lt;/span&gt;}
+&lt;/form&gt;</pre>
+<p>Uncontrolled inputs (fast), one schema drives <b>types + validation + messages</b>.</p>
+</div>
+
+<div class="card key"><h2>End-to-end (the optimal shape)</h2>
+<pre>Zod schema  ──►  z.infer type        (single source of truth)
+     │
+     ├─► getUser(): fetch + res.ok + Schema.parse()   (typed, validated)
+     │
+     ├─► useQuery(["user", id], getUser)   (cache/retry, typed q.data)
+     │
+     ├─► &lt;UserView/&gt; renders the discriminated Async state
+     │
+     └─► useForm + zodResolver(Schema) → onSubmit(values: Values)</pre>
+<p>Types flow from the <b>edge</b> (schema) inward — validate once, then the compiler carries the shape everywhere. No <code>any</code>, no impossible states, no manual loading flags.</p>
+</div>
+
+<div class="card"><h2>File extensions decoded</h2>
+<table>
+<tr><th>Ext</th><th>What</th></tr>
+<tr><td><code>.js</code></td><td>JS — ESM or CommonJS per package.json <code>"type"</code></td></tr>
+<tr><td><code>.mjs</code></td><td>always <b>ESM</b> (<code>import/export</code>)</td></tr>
+<tr><td><code>.cjs</code></td><td>always <b>CommonJS</b> (<code>require</code>)</td></tr>
+<tr><td><code>.jsx</code></td><td>JS <b>+ JSX</b> (needs a compiler)</td></tr>
+<tr><td><code>.ts</code></td><td>TypeScript, <b>no</b> JSX</td></tr>
+<tr><td><code>.tsx</code></td><td>TypeScript <b>+ JSX</b> — use for any React component</td></tr>
+<tr><td><code>.mts/.cts</code></td><td>TS forced ESM / CommonJS → emits <code>.mjs/.cjs</code></td></tr>
+</table>
+<ul>
+<li>Rule: has JSX? → <code>.jsx</code>/<code>.tsx</code>. TypeScript? → <code>.ts</code>/<code>.tsx</code>.</li>
+<li><b class="warn">Gotcha:</b> in <code>.tsx</code> a bare <code>&lt;T&gt;</code> generic clashes with JSX — write <code>&lt;T,&gt;</code> or <code>&lt;T extends unknown&gt;</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>TS patterns pros lean on</h2>
+<pre>const cfg = { env: "prod", retries: 3 } satisfies Config; // keep literals + check shape
+const ROLES = ["admin","user"] as const;                 // → "admin" | "user"
+type Role = (typeof ROLES)[number];
+function isStr(x: unknown): x is string {                 // guard, never `any`
+  return typeof x === "string";
+}
+type Patch = Partial&lt;Pick&lt;User, "name" | "email"&gt;&gt;;       // derive, don't retype</pre>
+<p><code>satisfies</code>, <code>as const</code>, <code>unknown</code>+guards, utility types, generics. <span class="ok">all verified: tsc --strict</span></p>
+</div>
+
+<div class="card"><h2>Industry-standard toolchain</h2>
+<ul>
+<li><b>Vite</b> (<code>react-ts</code> template) — not CRA.</li>
+<li><b>TypeScript strict</b> — <code>strict:true</code>, <code>noUncheckedIndexedAccess</code>.</li>
+<li><b>ESLint + Prettier</b> — flat config; ESLint for bugs, Prettier for format.</li>
+<li><b>Vitest + React Testing Library</b> — test behavior, not internals.</li>
+<li><b>Husky + lint-staged</b> — pre-commit lint/format/typecheck.</li>
+<li><b>CI</b> (GitHub Actions) — typecheck + lint + test on every PR.</li>
+<li><b>pnpm</b> — fast, disk-efficient; one lockfile committed.</li>
+<li>Path aliases (<code>@/…</code>) via <code>tsconfig.paths</code> + Vite resolve.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Gotchas</h2>
+<ul>
+<li>Types <b>vanish at runtime</b> — validate external data (Zod), don't cast it with <code>as</code>.</li>
+<li><code>as</code> is a <b>claim, not a check</b> — it silences the compiler and can lie. Prefer guards/parsing.</li>
+<li><code>useState</code> often needs an explicit param (<code>useState&lt;X | null&gt;(null)</code>) or it infers too narrow.</li>
+<li><code>strictNullChecks</code>: handle <code>null</code>/<code>undefined</code> — that's the point.</li>
+<li>Don't type props with <code>React.FC</code>; don't reach for <code>enum</code> (use <code>as const</code> unions).</li>
+</ul>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>React + TS</b> — react.dev/learn/typescript</li>
+<li><b>React-TypeScript Cheatsheet</b> — react-typescript-cheatsheet.netlify.app</li>
+<li><b>TanStack Query</b> — tanstack.com/query/latest</li>
+<li><b>Zod</b> — zod.dev</li>
+<li><b>React Hook Form</b> — react-hook-form.com</li>
+<li><b>TS Handbook</b> — typescriptlang.org/docs/handbook</li>
+</ul>
+</div>
+
+</div>
+
+<div class="sub" style="margin-top:6px">← <a href="../index.html">back to index</a></div>

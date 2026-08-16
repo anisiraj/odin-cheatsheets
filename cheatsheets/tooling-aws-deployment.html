@@ -1,0 +1,196 @@
+<meta charset="utf-8">
+<title>AWS Deployment for Devs Cheat Sheet</title>
+<style>
+:root{--accent:#ff9900}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>AWS Deployment for Devs</h1>
+<div class="sub">Ship a static / React (Vite) build to AWS, simplest-first &middot; real commands + mental models + gotchas &middot; grounded in the official docs</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Mental model / TL;DR</h2>
+<ul>
+<li>A Vite/React app is <b>just static files</b>. <code>npm run build</code> emits <code>dist/</code> (HTML + hashed JS/CSS). Deploying = <b>copy that folder to a host</b>. Nothing runs server-side.</li>
+<li>Three AWS on-ramps, easiest first: <b>Amplify Hosting</b> (git-connected CI/CD, one screen) &rarr; <b>S3</b> (raw file host, HTTP only) &rarr; <b>S3 + CloudFront</b> (S3 for storage, CDN for HTTPS + caching + edge).</li>
+<li><b>Amplify = the "just deploy it" button.</b> Reach for S3+CloudFront only when you need full control of the CDN, caching, or an existing AWS setup.</li>
+<li>Two things bite every SPA: <b class="warn">deep-link 404s</b> (routes like <code>/users/5</code> have no real file &rarr; rewrite to <code>index.html</code>) and <b class="warn">stale caches</b> (CDN serves old files &rarr; invalidate on deploy).</li>
+<li>Honest take: for a pure frontend, <b>Vercel/Netlify are faster to set up</b> than S3+CloudFront. Use AWS when you're already in AWS.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Step 0 &mdash; build (always the same)</h2>
+<pre>npm run build      # -&gt; dist/  (Vite default outDir)
+npm run preview    # serve dist/ locally at :4173 to sanity-check</pre>
+<ul>
+<li>Every option below deploys the <b>same <code>dist/</code></b>. Get the build right once, host anywhere.</li>
+<li><code>preview</code> is a local check only &mdash; <b>not</b> a production server.</li>
+<li>Deploying under a subpath (e.g. <code>/app/</code>)? Set <code>base</code> in <code>vite.config.js</code> or assets 404:</li>
+</ul>
+<pre>// vite.config.js
+export default { base: '/app/' }   // '/' (default) for root domain</pre>
+</div>
+
+<div class="card"><h2>Option 1 &mdash; Amplify Hosting (easiest)</h2>
+<p>Git-connected CI/CD: push to a branch, Amplify builds + deploys automatically. HTTPS, CDN, and rollbacks included.</p>
+<p><b>Console path (recommended):</b></p>
+<ul>
+<li>Amplify console &rarr; <b>Create app</b> &rarr; <b>Host web app</b>.</li>
+<li>Connect GitHub/GitLab/Bitbucket/CodeCommit, pick the branch.</li>
+<li>Amplify auto-detects Vite and proposes a build spec &mdash; confirm, then <b>Save and deploy</b>. Every <code>git push</code> redeploys.</li>
+</ul>
+<p><b>Build spec</b> (<code>amplify.yml</code> at repo root, if you want it committed):</p>
+<pre>version: 1
+frontend:
+  phases:
+    preBuild:
+      commands: [ npm ci ]
+    build:
+      commands: [ npm run build ]
+  artifacts:
+    baseDirectory: dist      # Vite output
+    files: [ '**/*' ]
+  cache:
+    paths: [ node_modules/**/* ]</pre>
+</div>
+
+<div class="card"><h2>Amplify &mdash; SPA rewrite + CLI</h2>
+<p><b>SPA deep links:</b> add a rewrite so all app routes serve <code>index.html</code> (App settings &rarr; Rewrites and redirects):</p>
+<pre>Source: &lt;/^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json)$)([^.]+$)/&gt;
+Target: /index.html
+Type:   200 (Rewrite)</pre>
+<p>The regex says "no file extension &rarr; it's a route". Amplify offers this as a one-click SPA preset.</p>
+<p><b>Prefer the CLI / no git?</b> Manual publish with the Amplify CLI:</p>
+<pre>npm i -g @aws-amplify/cli
+amplify configure          # one-time: IAM user
+amplify init
+amplify add hosting        # choose Hosting with Amplify Console
+amplify publish            # builds &amp; uploads dist/</pre>
+</div>
+
+<div class="card"><h2>Option 2 &mdash; S3 static website</h2>
+<p>Cheapest raw host. <b class="warn">HTTP only</b> (no HTTPS) &mdash; fine for a quick demo, add CloudFront for prod.</p>
+<pre>aws s3 mb s3://my-app-bucket --region us-east-1
+
+# enable website hosting; error doc = index.html
+# so unknown routes fall through to the SPA
+aws s3 website s3://my-app-bucket \
+  --index-document index.html \
+  --error-document index.html</pre>
+<p>Turn off Block Public Access, then grant public read (<code>policy.json</code>):</p>
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "PublicReadGetObject",
+    "Effect": "Allow",
+    "Principal": "*",
+    "Action": "s3:GetObject",
+    "Resource": "arn:aws:s3:::my-app-bucket/*"
+  }]
+}</pre>
+<pre>aws s3api put-bucket-policy --bucket my-app-bucket \
+  --policy file://policy.json
+
+aws s3 sync dist/ s3://my-app-bucket --delete   # upload</pre>
+<p>Endpoint: <code>http://my-app-bucket.s3-website-us-east-1.amazonaws.com</code></p>
+</div>
+
+<div class="card"><h2>Option 3 &mdash; add CloudFront (CDN + HTTPS)</h2>
+<p>Fronts S3 with a global CDN, free HTTPS, and edge caching. Console: <b>Create distribution</b> &rarr; single site &rarr; pick your S3 bucket &rarr; recommended origin settings (sets up OAC) &rarr; create. Note the domain: <code>d111111abcdef8.cloudfront.net</code>.</p>
+<ul>
+<li><b>Default root object:</b> set to <code>index.html</code> so the bare domain loads the app.</li>
+<li><b class="warn">SPA routing gotcha:</b> deep links 403/404 at the origin. Add <b>Custom error responses</b>: map <b>403</b> and <b>404</b> &rarr; response page <code>/index.html</code>, <b>response code 200</b>. Now client-side routing works.</li>
+<li><b>OAC caveat:</b> OAC (private S3 origin) can't be combined with an S3 <i>website</i> endpoint. Either use the plain S3 bucket origin + OAC (recommended), or use the S3 website endpoint as a <b>custom origin</b> if you rely on its built-in error-doc rewrite.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Deploy = sync + invalidate</h2>
+<p>CloudFront caches objects at the edge for <b>24h by default</b>. After every upload you must <b>invalidate</b> or users get stale files.</p>
+<pre>npm run build
+aws s3 sync dist/ s3://my-app-bucket --delete
+aws cloudfront create-invalidation \
+  --distribution-id E123ABC456DEF \
+  --paths "/*"</pre>
+<ul>
+<li><code>--delete</code> removes files gone from <code>dist/</code>.</li>
+<li><code>"/*"</code> invalidates everything (first 1,000 paths/month free). Or invalidate <code>/index.html</code> only if assets are content-hashed.</li>
+<li>Best practice: hashed assets (<code>app.4f2b.js</code>) get long <code>Cache-Control: max-age</code>; <code>index.html</code> gets <code>no-cache</code> so new hashes are picked up.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Vercel / Netlify &mdash; the one-liner</h2>
+<p>For a pure frontend, both auto-detect Vite, build on push, serve over a global CDN with HTTPS, and <b>handle SPA rewrites + cache-busting for you</b> &mdash; zero AWS wiring. That's why devs reach for them.</p>
+<pre>npx vercel          # or: npx netlify deploy --prod</pre>
+<p><b>Choose AWS when:</b> you're already in AWS, need fine-grained CDN/caching control, or must keep everything in one account/bill. <b>Choose Vercel/Netlify when:</b> you just want the site live in two minutes.</p>
+</div>
+
+<div class="card"><h2>Gotchas</h2>
+<ul>
+<li><b class="warn">Blank page after deploy:</b> wrong <code>base</code>. Subpath hosting needs <code>base</code> set in <code>vite.config.js</code>, else <code>/assets/*</code> 404s.</li>
+<li><b class="warn">Deep-link 404 / refresh breaks:</b> SPA routes aren't files. Amplify rewrite, S3 <code>error-document=index.html</code>, or CloudFront 403/404&rarr;<code>/index.html</code> (code 200).</li>
+<li><b class="warn">Old version still showing:</b> CloudFront edge cache. You forgot <code>create-invalidation</code>. Browser cache can also mask this &mdash; hard-refresh.</li>
+<li><b class="warn">S3 site has no HTTPS:</b> the S3 website endpoint is HTTP-only. HTTPS requires CloudFront in front.</li>
+<li><b class="warn">403 AccessDenied on S3 site:</b> Block Public Access still on, or bucket policy missing/typo'd <code>Resource</code> ARN (must match bucket + <code>/*</code>).</li>
+<li><b>Don't commit AWS keys.</b> Use <code>aws configure</code> / an IAM user with least privilege; Amplify uses a service role.</li>
+<li><b>Env vars</b> must be inlined at <b>build time</b> (<code>VITE_*</code>) &mdash; there's no server to read them at runtime.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Get up &amp; running</h2>
+<p><b>Fastest (Amplify, git-connected):</b> push repo &rarr; Amplify console &rarr; Host web app &rarr; connect branch &rarr; deploy. Done.</p>
+<p><b>Full S3 + CloudFront from scratch:</b></p>
+<pre># one-time prereq
+aws configure                 # set IAM keys + region
+
+# build
+npm run build
+
+# host on S3
+aws s3 mb s3://my-app-bucket --region us-east-1
+aws s3 website s3://my-app-bucket \
+  --index-document index.html --error-document index.html
+aws s3api put-bucket-policy --bucket my-app-bucket \
+  --policy file://policy.json
+aws s3 sync dist/ s3://my-app-bucket --delete
+
+# put CloudFront in front (console: pick bucket,
+# default root object index.html, 403/404 -&gt; /index.html 200)
+
+# thereafter, every deploy is just:
+npm run build
+aws s3 sync dist/ s3://my-app-bucket --delete
+aws cloudfront create-invalidation \
+  --distribution-id E123ABC456DEF --paths "/*"</pre>
+<p>Wrap the last three lines in a <code>deploy</code> npm script.</p>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>Vite</b> &mdash; <code>npm run build</code> &rarr; <code>dist/</code>; deploy that folder anywhere; <code>preview</code> is local-only.<br><a href="https://vite.dev/guide/static-deploy.html">vite.dev/guide/static-deploy.html</a></li>
+<li><b>Amplify Hosting</b> &mdash; connect a git branch and Amplify builds + deploys on every push (CI/CD + HTTPS + CDN).<br><a href="https://docs.aws.amazon.com/amplify/latest/userguide/getting-started.html">docs.aws.amazon.com/amplify/latest/userguide/getting-started.html</a></li>
+<li><b>S3 static website</b> &mdash; enable website hosting, disable Block Public Access, add a public-read bucket policy, set index/error docs.<br><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/HostingWebsiteOnS3Setup.html">docs.aws.amazon.com/AmazonS3/latest/userguide/HostingWebsiteOnS3Setup.html</a></li>
+<li><b>CloudFront</b> &mdash; create a distribution over an S3 origin (OAC) for HTTPS + edge caching; set default root object; invalidate to refresh.<br><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/GettingStarted.SimpleDistribution.html">docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/GettingStarted.SimpleDistribution.html</a></li>
+</ul>
+</div>
+
+<div class="card"><h2>Back</h2>
+<p><a href="../index.html">&larr; All cheatsheets</a></p>
+</div>
+
+</div>

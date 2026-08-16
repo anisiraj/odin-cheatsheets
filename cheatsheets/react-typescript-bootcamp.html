@@ -1,0 +1,305 @@
+<meta charset="utf-8">
+<title>React + TypeScript Bootcamp</title>
+<style>
+:root{--accent:#7c3aed}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>React + TypeScript Bootcamp — Confident in a Day</h1>
+<div class="sub">A focused ~6-hour path to confidence &middot; exercises included</div>
+
+<div class="cols">
+
+<div class="card key"><h2>How to use this</h2>
+<ul>
+<li><b>Do the exercises</b> — don't just read. Each block has one small build with acceptance criteria so you can self-check before moving on.</li>
+<li><b>Strict mode on, day one.</b> <code>"strict": true</code> in <code>tsconfig</code>. Fighting the red squiggles now is the whole point — they're the lesson.</li>
+<li><b>Type as you go.</b> Let inference do the easy work; annotate the boundaries (props, state, fetch results, context). Never reach for <code>any</code> — use <code>unknown</code> + narrowing.</li>
+<li><b>Time-box each hour.</b> If you're stuck &gt;10 min, ship the ugly version, note the gap, keep moving. Confidence comes from finishing, not polishing.</li>
+<li>Keep the <a href="https://react-typescript-cheatsheet.netlify.app/">react-typescript-cheatsheet</a> open in a tab as your lookup.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Hour 0 — Setup (15 min)</h2>
+<p>Scaffold a strict, linted Vite app and get it running.</p>
+<pre>npm create vite@latest my-app -- --template react-ts
+cd my-app &amp;&amp; npm install
+npm run dev            # http://localhost:5173</pre>
+<p>Tighten <code>tsconfig.json</code> (Vite's template is already strict — add the extras):</p>
+<pre>{
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "jsx": "react-jsx"
+  }
+}</pre>
+<pre>npm i -D prettier          # ESLint ships with the template
+npx prettier --write .</pre>
+<p><b>Exercise:</b> replace <code>App</code> with a typed <code>Hello</code>.</p>
+<pre>type HelloProps = { name: string };
+
+function Hello({ name }: HelloProps) {
+  return &lt;h1&gt;Hello, {name}!&lt;/h1&gt;;
+}
+// &lt;Hello name="Ada" /&gt;</pre>
+<p><b class="ok">Accept when:</b> page renders "Hello, Ada!"; deleting the <code>name</code> prop is a <b>compile error</b>; <code>npm run build</code> passes with zero TS errors.</p>
+</div>
+
+<div class="card"><h2>Hour 1 — Components &amp; props</h2>
+<ul>
+<li>Type props with a <code>type</code> alias. <b class="warn">Skip <code>React.FC</code></b> — it complicates generics and used to force an implicit <code>children</code>.</li>
+<li><code>children</code> is <code>React.ReactNode</code> (accepts everything renderable).</li>
+<li>Optional props with <code>?</code>; give defaults via destructuring.</li>
+<li>Lists need a stable <code>key</code> — not the array index if items reorder.</li>
+</ul>
+<pre>type CardProps = {
+  title: string;
+  footer?: React.ReactNode;   // optional
+  children: React.ReactNode;
+};
+
+function Card({ title, footer, children }: CardProps) {
+  return (
+    &lt;section&gt;
+      &lt;h3&gt;{title}&lt;/h3&gt;
+      {children}
+      {footer}
+    &lt;/section&gt;
+  );
+}</pre>
+<pre>type User = { id: number; name: string };
+
+function UserList({ users }: { users: User[] }) {
+  return (
+    &lt;ul&gt;
+      {users.map((u) =&gt; (
+        &lt;li key={u.id}&gt;{u.name}&lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</pre>
+<p><b>Exercise:</b> build <code>&lt;Card&gt;</code> and render a list of 3 users through it.</p>
+<p><b class="ok">Accept when:</b> passing a <code>number</code> as <code>title</code> errors; omitting a <code>key</code> warns in the console; <code>footer</code> can be omitted with no error.</p>
+</div>
+
+<div class="card"><h2>Hour 2 — State &amp; events</h2>
+<ul>
+<li><code>useState</code> infers from the initial value; annotate when it can't: <code>useState&lt;Todo[]&gt;([])</code>, <code>useState&lt;User | null&gt;(null)</code>.</li>
+<li>Controlled input = <code>value</code> + <code>onChange</code> both bound to state.</li>
+<li>Type handlers with React's event types: <code>React.ChangeEvent&lt;HTMLInputElement&gt;</code>, <code>React.MouseEvent&lt;HTMLButtonElement&gt;</code>.</li>
+<li>Update immutably (<code>map</code>/<code>filter</code>/spread) so React sees a new reference.</li>
+</ul>
+<pre>const [text, setText] = useState("");
+
+function onChange(e: React.ChangeEvent&lt;HTMLInputElement&gt;) {
+  setText(e.target.value);
+}
+// &lt;input value={text} onChange={onChange} /&gt;</pre>
+<p><b>Exercise:</b> a fully-typed Todo list (add / remove / toggle).</p>
+<pre>type Todo = { id: string; text: string; done: boolean };
+
+const [todos, setTodos] = useState&lt;Todo[]&gt;([]);
+
+const add = (text: string) =&gt;
+  setTodos((ts) =&gt; [...ts, { id: crypto.randomUUID(), text, done: false }]);
+
+const toggle = (id: string) =&gt;
+  setTodos((ts) =&gt;
+    ts.map((t) =&gt; (t.id === id ? { ...t, done: !t.done } : t)));
+
+const remove = (id: string) =&gt;
+  setTodos((ts) =&gt; ts.filter((t) =&gt; t.id !== id));</pre>
+<p><b class="ok">Accept when:</b> no <code>any</code> anywhere; add/remove/toggle all work; toggling flips a strikethrough; state updates use the functional <code>setTodos((ts) =&gt; ...)</code> form.</p>
+</div>
+
+<div class="card"><h2>Hour 3 — Effects &amp; data</h2>
+<ul>
+<li><b>Rule of thumb:</b> for server data, reach for <b>TanStack Query</b>, not raw <code>useEffect</code> — you get caching, retries, and <code>isPending/isError</code> for free.</li>
+<li>Use <code>useEffect</code> only for real side-effects (subscriptions, non-React widgets), and always clean up.</li>
+<li>Validate untrusted JSON with <b>Zod</b> at the boundary; then downstream types are guaranteed.</li>
+<li>Model async as a <b>discriminated union</b> so impossible states (loading + data) can't exist.</li>
+</ul>
+<pre>const UserSchema = z.object({ id: z.number(), name: z.string() });
+type User = z.infer&lt;typeof UserSchema&gt;;
+
+async function getUsers(): Promise&lt;User[]&gt; {
+  const res = await fetch("/api/users");
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return z.array(UserSchema).parse(await res.json());
+}</pre>
+<pre>const queryClient = new QueryClient();
+// wrap app once: &lt;QueryClientProvider client={queryClient}&gt;
+
+function Users() {
+  const { isPending, isError, error, data } = useQuery({
+    queryKey: ["users"],
+    queryFn: getUsers,
+  });
+  if (isPending) return &lt;p&gt;Loading…&lt;/p&gt;;
+  if (isError) return &lt;p&gt;{error.message}&lt;/p&gt;;
+  return &lt;ul&gt;{data.map((u) =&gt; &lt;li key={u.id}&gt;{u.name}&lt;/li&gt;)}&lt;/ul&gt;;
+}</pre>
+<p>Prefer this over a hand-rolled union, but know the shape:</p>
+<pre>type Async&lt;T&gt; =
+  | { status: "loading" }
+  | { status: "error"; error: string }
+  | { status: "success"; data: T };</pre>
+<p><b>Exercise:</b> fetch + display users. <b class="ok">Accept when:</b> a network 500 shows the error branch; a malformed payload (wrong field type) is caught by Zod, not rendered; <code>data</code> is non-null inside the success branch <b>without</b> a <code>!</code> assertion.</p>
+</div>
+
+<div class="card"><h2>Hour 4 — Forms</h2>
+<ul>
+<li><b>React Hook Form</b> for state/perf, <b>Zod</b> for the rules, <code>zodResolver</code> to bridge them — one schema is your source of truth.</li>
+<li><code>z.infer</code> gives the form's value type; RHF types <code>register</code>, <code>errors</code>, and the submit handler from it.</li>
+<li>Use <code>valueAsNumber</code> for numeric inputs; error messages come straight from the schema.</li>
+</ul>
+<pre>npm i react-hook-form zod @hookform/resolvers</pre>
+<pre>const Schema = z.object({
+  email: z.email(),
+  password: z.string().min(8, "Min 8 characters"),
+  age: z.number().min(18, "Must be 18+"),
+});
+type FormValues = z.infer&lt;typeof Schema&gt;;</pre>
+<pre>const {
+  register,
+  handleSubmit,
+  formState: { errors, isSubmitting },
+} = useForm&lt;FormValues&gt;({ resolver: zodResolver(Schema) });
+
+const onSubmit = (data: FormValues) =&gt; console.log(data);
+
+return (
+  &lt;form onSubmit={handleSubmit(onSubmit)}&gt;
+    &lt;input {...register("email")} /&gt;
+    {errors.email &amp;&amp; &lt;p&gt;{errors.email.message}&lt;/p&gt;}
+
+    &lt;input type="number" {...register("age", { valueAsNumber: true })} /&gt;
+    {errors.age &amp;&amp; &lt;p&gt;{errors.age.message}&lt;/p&gt;}
+
+    &lt;button disabled={isSubmitting}&gt;Sign up&lt;/button&gt;
+  &lt;/form&gt;
+);</pre>
+<p><b>Exercise:</b> a validated signup form. <b class="ok">Accept when:</b> submitting an invalid email shows the message and blocks submit; <code>onSubmit</code>'s <code>data</code> param is typed as <code>FormValues</code>; typing <code>register("emial")</code> is a compile error (keys are checked).</p>
+</div>
+
+<div class="card"><h2>Hour 5 — Custom hooks &amp; context</h2>
+<ul>
+<li>A custom hook is just a function calling other hooks. Make it <b>generic</b> to keep it reusable and typed.</li>
+<li>Return a tuple with <code>as const</code> so <code>[value, setValue]</code> destructures with correct types.</li>
+<li>Type context as <code>T | null</code>, then wrap access in a hook that throws if used outside its provider — callers get a non-null type.</li>
+</ul>
+<pre>function useLocalStorage&lt;T&gt;(key: string, initial: T) {
+  const [value, setValue] = useState&lt;T&gt;(() =&gt; {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : initial;
+  });
+  useEffect(() =&gt; {
+    localStorage.setItem(key, JSON.stringify(value));
+  }, [key, value]);
+  return [value, setValue] as const;
+}</pre>
+<pre>type Theme = "light" | "dark";
+type ThemeCtx = { theme: Theme; toggle: () =&gt; void };
+
+const ThemeContext = createContext&lt;ThemeCtx | null&gt;(null);
+
+export function useTheme() {
+  const ctx = useContext(ThemeContext);
+  if (!ctx) throw new Error("useTheme must be inside ThemeProvider");
+  return ctx;               // narrowed: ThemeCtx, never null
+}</pre>
+<p><b>Exercise:</b> build <code>ThemeProvider</code> backed by <code>useLocalStorage&lt;Theme&gt;</code>, plus a toggle button using <code>useTheme()</code>.</p>
+<p><b class="ok">Accept when:</b> the theme survives a page refresh; calling <code>useTheme()</code> outside the provider throws; <code>useLocalStorage("n", 0)</code> infers <code>number</code>, <code>useLocalStorage("s", "")</code> infers <code>string</code>.</p>
+</div>
+
+<div class="card"><h2>Hour 6 — Capstone</h2>
+<p>Wire the pieces into one small typed app — e.g. a "Contacts" manager.</p>
+<ul>
+<li><b>Router:</b> <code>react-router-dom</code> with a list route <code>/</code> and a detail route <code>/contacts/:id</code>.</li>
+<li><b>Read:</b> <code>useQuery</code> for the list + a per-id detail query (Zod-validated).</li>
+<li><b>Write:</b> a Zod + RHF form to add a contact via <code>useMutation</code>, then <code>invalidateQueries</code>.</li>
+<li><b>Global:</b> the <code>ThemeProvider</code> from Hour 5 wrapping it all.</li>
+</ul>
+<pre>const mutation = useMutation({
+  mutationFn: createContact,
+  onSuccess: () =&gt;
+    queryClient.invalidateQueries({ queryKey: ["contacts"] }),
+});
+// mutation.mutate(values)</pre>
+<pre>const { id } = useParams();   // string | undefined — narrow it
+const nav = useNavigate();</pre>
+<p><b class="ok">Acceptance checklist:</b></p>
+<ul>
+<li>Zero TS errors on <code>npm run build</code>; no <code>any</code>, no non-null <code>!</code>.</li>
+<li>List loads via Query with a real loading + error UI.</li>
+<li>Adding a contact validates, mutates, and the list refetches automatically.</li>
+<li>Deep-linking to <code>/contacts/:id</code> works; a bad id shows a not-found branch.</li>
+<li>Theme toggles and persists across reloads.</li>
+</ul>
+</div>
+
+<div class="card"><h2>When to use Next.js (vs a Vite SPA)</h2>
+<p><b>Reach for Next.js when you need:</b></p>
+<ul>
+<li><b>SEO / social previews</b> — SSR &amp; SSG render real HTML with metadata for crawlers.</li>
+<li><b>File-based routing</b> — the App Router maps folders to routes (dynamic, nested, parallel) with no config.</li>
+<li><b>Server Components / Server Actions</b> — fetch and mutate on the server, ship less JS to the browser.</li>
+<li><b>Full-stack in one repo</b> — Route Handlers (<code>route.ts</code>) give you API endpoints beside the UI.</li>
+<li><b>Built-in image/font optimization</b> — the <code>&lt;Image&gt;</code> component + automatic font loading.</li>
+</ul>
+<p><b>Stay on a Vite SPA when:</b></p>
+<ul>
+<li>It's a <b>dashboard, internal tool, or app behind auth</b> where <b>SEO doesn't matter</b>.</li>
+<li>You want the <b>simplest</b> client-only build and a fast dev loop with no server runtime.</li>
+</ul>
+<p class="ok">Skills transfer: components, hooks, TanStack Query, RHF+Zod all work identically in Next. Only the routing/data-fetching shell changes.</p>
+</div>
+
+<div class="card key"><h2>Confidence checklist</h2>
+<p>From memory, can you…</p>
+<ul>
+<li>Type a component's props (incl. <code>children</code>) without reaching for <code>React.FC</code>?</li>
+<li>Explain why <code>useState&lt;User | null&gt;(null)</code> needs the annotation but <code>useState(0)</code> doesn't?</li>
+<li>Type an <code>onChange</code> handler with the right <code>React.ChangeEvent&lt;…&gt;</code>?</li>
+<li>Update array/object state immutably with <code>map</code>/<code>filter</code>/spread?</li>
+<li>Fetch data with <code>useQuery</code> and render loading/error/success safely?</li>
+<li>Validate a JSON response with Zod and derive its type via <code>z.infer</code>?</li>
+<li>Model async state as a discriminated union?</li>
+<li>Build a validated form with RHF + <code>zodResolver</code> and one schema?</li>
+<li>Write a generic custom hook returning a typed <code>as const</code> tuple?</li>
+<li>Create a typed context with a hook that throws outside its provider?</li>
+<li>Say when Next.js earns its complexity over a Vite SPA?</li>
+</ul>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>react.dev/learn</b> — the canonical mental model: components, state, effects, refs, custom hooks. <a href="https://react.dev/learn">react.dev/learn</a></li>
+<li><b>react.dev — TypeScript</b> — typing props, hooks, events, context the official way. <a href="https://react.dev/learn/typescript">react.dev/learn/typescript</a></li>
+<li><b>React-TypeScript Cheatsheet</b> — the "how do I type this?" lookup; the anti-<code>React.FC</code> case. <a href="https://react-typescript-cheatsheet.netlify.app/">react-typescript-cheatsheet.netlify.app</a></li>
+<li><b>TanStack Query</b> — server-state: caching, refetch, mutations; stop hand-rolling <code>useEffect</code> fetches. <a href="https://tanstack.com/query/latest">tanstack.com/query</a></li>
+<li><b>React Hook Form</b> — performant, minimally-rerendering forms with a tiny API. <a href="https://react-hook-form.com/">react-hook-form.com</a></li>
+<li><b>Zod</b> — schema-first validation; one schema, inferred types via <code>z.infer</code>. <a href="https://zod.dev/">zod.dev</a></li>
+<li><b>Next.js</b> — the React framework for SSR/SSG, routing, and full-stack. <a href="https://nextjs.org/docs">nextjs.org/docs</a></li>
+</ul>
+</div>
+
+</div>
+
+<p class="sub" style="margin-top:6px">&larr; <a href="../index.html">Back to all cheatsheets</a></p>

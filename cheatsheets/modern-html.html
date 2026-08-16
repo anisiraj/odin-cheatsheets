@@ -1,0 +1,251 @@
+<meta charset="utf-8">
+<title>Modern HTML Cheat Sheet</title>
+<style>
+:root{--accent:#e34f26}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>Modern HTML</h1>
+<div class="sub">HTML5+ that pros actually ship &middot; semantics, native UI, a11y &middot; less JS &middot; every element grounded in MDN</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what modern HTML gives you</h2>
+<ul>
+<li><b>Semantics</b> over <code>&lt;div&gt;</code> soup: <code>header/nav/main/article/section/aside/footer</code> give structure, SEO, and a document outline for free.</li>
+<li><b>Native UI</b> the platform used to make you build by hand: <code>&lt;dialog&gt;</code> modals, the Popover API, <code>&lt;details&gt;</code> disclosure, form validation, lazy images.</li>
+<li><b>Accessibility built in</b>: native elements ship roles, focus, and keyboard behavior. ARIA is the <b>fallback</b>, not the default.</li>
+<li><b>Less JS</b>: validation, top-layer stacking, light-dismiss, focus trapping, and inert backgrounds are declarative now.</li>
+<li>Rule of thumb: <b class="ok">reach for a native element before a library or a <code>div</code>+JS reimplementation</b>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Semantic structure &amp; landmarks</h2>
+<pre>&lt;body&gt;
+  &lt;header&gt;        &lt;!-- role=banner (if page-level) --&gt;
+    &lt;nav&gt;...&lt;/nav&gt;    &lt;!-- role=navigation --&gt;
+  &lt;/header&gt;
+  &lt;main&gt;          &lt;!-- role=main, ONE per page --&gt;
+    &lt;article&gt;     &lt;!-- self-contained, syndicatable --&gt;
+      &lt;h2&gt;Title&lt;/h2&gt;
+      &lt;section&gt;&lt;h3&gt;Part&lt;/h3&gt;...&lt;/section&gt;
+      &lt;footer&gt;By Ada&lt;/footer&gt;
+    &lt;/article&gt;
+    &lt;aside&gt;...&lt;/aside&gt;   &lt;!-- role=complementary --&gt;
+  &lt;/main&gt;
+  &lt;footer&gt;&copy; 2026&lt;/footer&gt; &lt;!-- role=contentinfo --&gt;
+&lt;/body&gt;</pre>
+<ul>
+<li><b>Exactly one <code>&lt;main&gt;</code></b>; never nest it inside sectioning content.</li>
+<li><code>&lt;article&gt;</code> = independently distributable (post, comment, card); can nest (comments in a post).</li>
+<li><b class="warn"><code>&lt;section&gt;</code> needs a heading</b> to name it — else use <code>&lt;div&gt;</code> for pure layout.</li>
+<li><code>&lt;header&gt;/&lt;footer&gt;</code> aren't sectioning; they attach to nearest section/article. Multiple allowed.</li>
+<li><code>&lt;nav&gt;</code> is for <b>major</b> nav blocks only, not every list of links.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Forms &amp; native validation</h2>
+<pre>&lt;form&gt;
+  &lt;label for="e"&gt;Email&lt;/label&gt;
+  &lt;input id="e" type="email" required&gt;
+  &lt;input type="password" minlength="8"&gt;
+  &lt;input type="text" pattern="[A-Z]{3}"
+         title="Three uppercase letters"&gt;
+  &lt;input type="number" min="1" max="10" step="1"&gt;
+  &lt;button&gt;Submit&lt;/button&gt;
+&lt;/form&gt;</pre>
+<p>Constraints &rarr; violations: <code>required</code>=valueMissing, <code>type</code>=typeMismatch, <code>pattern</code>=patternMismatch, <code>min/max</code>=range*, <code>minlength/maxlength</code>=too*, <code>step</code>=stepMismatch.</p>
+<pre>/* style by state */
+input:required{}     input:invalid{border:red}
+input:user-invalid{} /* only after interaction */</pre>
+<pre>// Constraint Validation API
+el.validity.valueMissing   // ValidityState flags
+el.checkValidity()         // bool, no UI
+el.reportValidity()        // bool + shows bubble
+el.setCustomValidity(msg)  // "" clears; sets customError</pre>
+<ul>
+<li><code>:user-invalid</code> waits for blur/submit — friendlier than <code>:invalid</code>, which is red on load.</li>
+<li><code>&lt;form novalidate&gt;</code> disables the browser bubbles; you still get the API + CSS states.</li>
+<li><b class="warn">Client validation is UX, not security</b> — always re-validate server-side.</li>
+</ul>
+</div>
+
+<div class="card"><h2>&lt;dialog&gt; (modal) &amp; the Popover API</h2>
+<pre>&lt;dialog id="d"&gt;
+  &lt;form method="dialog"&gt;   &lt;!-- closes, no submit --&gt;
+    &lt;p&gt;Delete this?&lt;/p&gt;
+    &lt;button value="cancel" autofocus&gt;Cancel&lt;/button&gt;
+    &lt;button value="ok"&gt;OK&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/dialog&gt;</pre>
+<pre>d.showModal();  // modal: top layer, bg inert, Esc closes
+d.show();       // non-modal
+d.addEventListener("close", () =&gt; d.returnValue); // "ok"
+dialog::backdrop{ background:rgb(0 0 0 / .5) }</pre>
+<p><b>Popover API</b> — lightweight, non-modal (menus, toasts, tooltips):</p>
+<pre>&lt;button popovertarget="p"&gt;Menu&lt;/button&gt;
+&lt;div id="p" popover&gt;...&lt;/div&gt;   &lt;!-- popover=auto --&gt;
+// or: el.showPopover() / hidePopover() / togglePopover()</pre>
+<ul>
+<li><code>popover="auto"</code> = light dismiss (click outside / Esc) + top layer; <code>manual</code> = you close it; <code>hint</code> = tooltip-like.</li>
+<li><b>dialog vs popover:</b> <code>showModal()</code> traps focus + blocks the page (decisions/forms); popover never blocks (transient UI).</li>
+<li>Both live in the <b>top layer</b> and support <code>::backdrop</code>; <code>&lt;dialog popover&gt;</code> is legal.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Details / summary disclosure</h2>
+<pre>&lt;details&gt;
+  &lt;summary&gt;Show advanced options&lt;/summary&gt;
+  &lt;p&gt;Hidden until toggled open.&lt;/p&gt;
+&lt;/details&gt;
+
+&lt;details open&gt;...&lt;/details&gt;   &lt;!-- start expanded --&gt;</pre>
+<pre>&lt;!-- exclusive accordion: shared name --&gt;
+&lt;details name="faq"&gt;&lt;summary&gt;Q1&lt;/summary&gt;A1&lt;/details&gt;
+&lt;details name="faq"&gt;&lt;summary&gt;Q2&lt;/summary&gt;A2&lt;/details&gt;</pre>
+<pre>summary::marker{ color:var(--accent) } /* the triangle */
+::details-content{ padding:.5em }       /* revealed area */
+el.addEventListener("toggle", e =&gt; el.open);</pre>
+<ul>
+<li><code>open</code> is <b>boolean</b>: <code>open="false"</code> is still open — <b class="warn">remove the attribute</b> to close.</li>
+<li>Same <code>name</code> &rarr; only one open at a time (native accordion, no JS).</li>
+<li>Free keyboard + a11y: <code>&lt;summary&gt;</code> is focusable and exposes expanded state.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Responsive images &amp; lazy loading</h2>
+<pre>&lt;!-- resolution switching: w descriptors + sizes --&gt;
+&lt;img src="p-800.jpg" alt="..."
+  srcset="p-480.jpg 480w, p-800.jpg 800w, p-1200.jpg 1200w"
+  sizes="(width &lt;= 600px) 480px, 800px"&gt;</pre>
+<pre>&lt;!-- density switching (fixed display size) --&gt;
+&lt;img src="logo.png" srcset="logo.png, logo@2x.png 2x"&gt;</pre>
+<pre>&lt;!-- art direction / format fallback --&gt;
+&lt;picture&gt;
+  &lt;source type="image/avif" srcset="h.avif"&gt;
+  &lt;source type="image/webp" srcset="h.webp"&gt;
+  &lt;source media="(width &lt; 800px)" srcset="h-crop.jpg"&gt;
+  &lt;img src="h.jpg" alt="Hero"&gt;   &lt;!-- required fallback --&gt;
+&lt;/picture&gt;</pre>
+<pre>&lt;img ... loading="lazy" decoding="async"&gt;   &lt;!-- offscreen --&gt;
+&lt;img ... fetchpriority="high"&gt;              &lt;!-- LCP hero --&gt;</pre>
+<ul>
+<li><b class="warn"><code>w</code> descriptors require <code>sizes</code></b> so the browser can pick before layout.</li>
+<li><code>&lt;picture&gt;</code> first matching <code>&lt;source&gt;</code> wins; <code>&lt;img&gt;</code> is the mandatory fallback and holds <code>alt</code>.</li>
+<li>Don't <code>loading="lazy"</code> your LCP/above-the-fold image — it delays it. Use <code>fetchpriority="high"</code> there instead.</li>
+</ul>
+</div>
+
+<div class="card"><h2>&lt;template&gt; / &lt;slot&gt; &amp; Web Components</h2>
+<pre>&lt;template id="row"&gt;&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/template&gt;
+const t = document.getElementById("row");
+const node = t.content.cloneNode(true); // inert until cloned
+document.querySelector("tbody").append(node);</pre>
+<pre>class MyCard extends HTMLElement {
+  static observedAttributes = ["label"];
+  connectedCallback(){
+    const s = this.attachShadow({mode:"open"}); // scoped DOM
+    s.innerHTML = `&lt;style&gt;:host{display:block}
+      ::slotted(h2){color:var(--accent)}&lt;/style&gt;
+      &lt;slot name="title"&gt;Untitled&lt;/slot&gt;&lt;slot&gt;&lt;/slot&gt;`;
+  }
+  attributeChangedCallback(name, oldV, newV){ /* react */ }
+}
+customElements.define("my-card", MyCard);</pre>
+<pre>&lt;my-card&gt;&lt;h2 slot="title"&gt;Hi&lt;/h2&gt;&lt;p&gt;Body&lt;/p&gt;&lt;/my-card&gt;</pre>
+<ul>
+<li><code>&lt;template&gt;</code> content is parsed but inert (no render, no fetch) until cloned in.</li>
+<li>Shadow DOM <b>scopes styles</b>; reach the host with <code>:host</code>, light-DOM slotted nodes with <code>::slotted()</code>.</li>
+<li>Named <code>&lt;slot name&gt;</code> matches child <code>slot="..."</code>; an unnamed slot catches the rest; slot text is fallback.</li>
+<li>Custom element tag names <b>must contain a hyphen</b> (<code>my-card</code>).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Accessibility (ARIA landmarks, roles, focus, inert)</h2>
+<p><b>1st rule of ARIA:</b> don't use ARIA if a native element does the job. <code>&lt;button&gt;</code> beats <code>&lt;div role="button" tabindex="0"&gt;</code> — you'd owe keyboard + focus yourself.</p>
+<pre>&lt;!-- native landmarks &rarr; implicit roles, no ARIA needed --&gt;
+header=banner  nav=navigation  main=main
+aside=complementary  footer=contentinfo  &lt;search&gt;=search</pre>
+<pre>&lt;button aria-label="Close"&gt;&times;&lt;/button&gt;  &lt;!-- icon-only --&gt;
+&lt;h2 id="t"&gt;Sales&lt;/h2&gt;&lt;div aria-labelledby="t"&gt;...&lt;/div&gt;
+&lt;input aria-describedby="hint"&gt;&lt;p id="hint"&gt;8+ chars&lt;/p&gt;
+&lt;button aria-expanded="false"&gt;Menu&lt;/button&gt;
+&lt;div aria-live="polite"&gt;&lt;!-- announced on JS update --&gt;&lt;/div&gt;</pre>
+<pre>&lt;main inert&gt;...&lt;/main&gt;  &lt;!-- bg while modal is open --&gt;</pre>
+<ul>
+<li><code>inert</code>: subtree drops out of tab order, clicks, selection, find-in-page, and the a11y tree.</li>
+<li><b class="ok"><code>showModal()</code> makes the rest of the page inert automatically</b> — don't hand-manage it.</li>
+<li><b class="warn">No default styling for <code>inert</code></b> — add your own dimming so sighted users see it's off.</li>
+<li>Prefer a real <code>&lt;label for&gt;</code> over <code>aria-label</code> for inputs (bigger hit target, helps everyone).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Handy modern attributes</h2>
+<pre>&lt;div data-user-id="42" data-role="admin"&gt;
+// el.dataset.userId === "42"  (camelCased)
+
+&lt;div contenteditable="plaintext-only"&gt;Edit me&lt;/div&gt;
+
+&lt;section hidden="until-found"&gt;   &lt;!-- collapsed... --&gt;
+  Revealed by find-in-page / scroll-to-text; fires
+  a "beforematch" event, then scrolls into view.
+&lt;/section&gt;
+
+&lt;fieldset inert&gt;...&lt;/fieldset&gt;   &lt;!-- disable a block --&gt;
+&lt;img loading="lazy" decoding="async"&gt;
+&lt;a href="/x" download&gt; &lt;input enterkeyhint="send"&gt;</pre>
+<ul>
+<li><code>data-*</code>: your own attributes, read/written via <code>element.dataset</code> (kebab &harr; camelCase).</li>
+<li><code>contenteditable</code>: <code>true</code> | <code>false</code> | <code>plaintext-only</code>.</li>
+<li><code>hidden="until-found"</code> stays searchable while collapsed — plain <code>hidden</code> does not.</li>
+<li><code>inert</code> for whole regions; <code>disabled</code> for individual form controls — don't conflate them.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Gotchas (verified on MDN)</h2>
+<ul>
+<li><b>dialog:</b> only <code>showModal()</code> traps focus + makes the backdrop inert + enables Esc. <code>show()</code> and the raw <code>open</code> attribute do none of that. Give every dialog an explicit close control; put <code>autofocus</code> on a safe element.</li>
+<li><b>popover vs dialog:</b> popovers are always non-modal and don't trap focus — wrong for confirmations. Use modal <code>&lt;dialog&gt;</code> when the user must respond.</li>
+<li><b>images:</b> <code>srcset</code> with <code>w</code> is useless without <code>sizes</code>; the browser assumes <code>100vw</code> and over-fetches. <code>&lt;picture&gt;</code> still needs the inner <code>&lt;img&gt;</code>.</li>
+<li><b>lazy hero:</b> <code>loading="lazy"</code> on the LCP image hurts — it's for below-the-fold only.</li>
+<li><b>ARIA:</b> redundant roles (<code>&lt;nav role="navigation"&gt;</code>) add noise; wrong ARIA is worse than none. ARIA changes semantics but adds <b>zero</b> behavior — no keyboard, no focus.</li>
+<li><b>details:</b> <code>open</code> is boolean — you can't half-open it, and <code>open="false"</code> is still open.</li>
+<li><b>inert:</b> invisible by default and easy to strand focus; style it and remember to remove it.</li>
+<li><b>web components:</b> append a <b>clone</b> of <code>template.content</code>, not the live fragment (which empties the template).</li>
+</ul>
+</div>
+
+<div class="card"><h2>References (MDN)</h2>
+<ul>
+<li><b>Content categories / sectioning</b> — semantic elements &amp; the document outline.<br><code>developer.mozilla.org/en-US/docs/Web/HTML/Guides/Content_categories</code></li>
+<li><b>Constraint validation</b> — <code>required/pattern/min</code>, <code>:invalid</code>, ValidityState, <code>reportValidity()</code>.<br><code>developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation</code></li>
+<li><b>&lt;dialog&gt;</b> — <code>showModal/close</code>, <code>method=dialog</code>, <code>::backdrop</code>, auto inert.<br><code>developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog</code></li>
+<li><b>Popover API</b> — <code>popover</code>, <code>popovertarget</code>, light dismiss, vs dialog.<br><code>developer.mozilla.org/en-US/docs/Web/API/Popover_API</code></li>
+<li><b>&lt;details&gt;</b> — disclosure, <code>name</code> accordion, <code>::details-content</code>.<br><code>developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details</code></li>
+<li><b>Responsive images</b> — <code>srcset/sizes</code>, <code>&lt;picture&gt;</code>, <code>loading/decoding/fetchpriority</code>.<br><code>developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images</code></li>
+<li><b>Templates &amp; slots</b> — custom elements, shadow DOM, <code>::slotted</code>, <code>:host</code>.<br><code>developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_templates_and_slots</code></li>
+<li><b>WAI-ARIA basics</b> — landmarks, 1st rule of ARIA, labels &amp; live regions.<br><code>developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/WAI-ARIA_basics</code></li>
+<li><b>inert</b> — non-interactive subtrees; hidden=until-found, contenteditable, data-*.<br><code>developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert</code></li>
+</ul>
+</div>
+
+</div>
+
+<footer style="margin-top:6px;color:#666;font-size:9.5px;border-top:1px solid #e4e4e7;padding-top:5px">
+&larr; <a href="../index.html" style="color:var(--accent)">Back to all cheatsheets</a>
+</footer>

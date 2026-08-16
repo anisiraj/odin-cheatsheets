@@ -1,0 +1,234 @@
+<meta charset="utf-8">
+<title>TypeScript — Up & Running Fast</title>
+<style>
+:root{--accent:#3178c6}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>TypeScript — Up &amp; Running Fast</h1>
+<div class="sub">For devs fluent elsewhere but lost in the JS tool chain &middot; tsc / tsx / Vite &middot; grounded in the official handbook + tsconfig reference</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Mental model / TL;DR</h2>
+<ul>
+<li>TS is <b>JavaScript + a compile-time type layer</b>. Types are <b>checked, then erased</b> — the thing that runs is plain JS. No types survive to runtime.</li>
+<li><code>tsc</code> does two independent jobs: <b>type-check</b> and <b>emit .js</b>. You can do either alone (<code>--noEmit</code> = check only).</li>
+<li>Most modern setups <b>don't type-check at build time</b>: bundlers (Vite/esbuild/swc) and <code>tsx</code> just <b>strip</b> the types and run. <code>tsc --noEmit</code> is your separate "did it type-check?" gate.</li>
+<li>Types are <b>structural</b>: compatibility is by shape, not by name or declared class.</li>
+<li>The compiler is only as strict as <code>tsconfig.json</code>. Turn on <code>"strict": true</code> and never look back.</li>
+<li>Rule of thumb: annotate <b>boundaries</b> (params, returns, public APIs); let inference handle the middle.</li>
+</ul>
+</div>
+
+<div class="card key"><h2>Get up &amp; running</h2>
+<pre># fastest: run a .ts file, no tsconfig, no build
+npm i -D tsx typescript
+npx tsx hello.ts            # runs instantly (esbuild strips types)
+
+# full project scaffold
+mkdir app &amp;&amp; cd app
+npm init -y
+npm i -D typescript
+npx tsc --init              # writes tsconfig.json
+# ...write src/index.ts...
+npx tsc --noEmit           # type-check only (CI gate)
+npx tsc                     # emit .js per tsconfig
+
+# no-install-of-tsc web app (Vite owns the toolchain)
+npm create vite@latest app -- --template vanilla-ts
+cd app &amp;&amp; npm i &amp;&amp; npm run dev
+
+# modern Node (>=22.6) can run TS directly, types just stripped
+node hello.ts               # NOT type-checked — erase only</pre>
+<p><b>Pick one:</b> <code>tsx</code> for scripts/servers, <b>Vite</b> for front-end, <b>tsc</b> for libraries you publish.</p>
+</div>
+
+<div class="card"><h2>Running &amp; compiling</h2>
+<ul>
+<li><b><code>tsc</code></b> — the official compiler. <code>tsc app.ts</code> &rarr; <code>app.js</code>. <code>tsc</code> (no args) obeys <code>tsconfig.json</code>. <code>tsc -w</code> watches.</li>
+<li><b><code>tsx</code></b> — run <code>.ts</code>/<code>.tsx</code> directly via esbuild. Fast, ESM+CJS, <b>no type-checking</b>. Modern replacement for <code>ts-node</code>.</li>
+<li><b><code>ts-node</code></b> — older REPL/runner; <b>does</b> type-check by default (slower). Fine, but <code>tsx</code> is the default now.</li>
+<li><b>Vite / esbuild / swc / Babel</b> — bundlers that <b>transpile-only</b> (strip types). Keep a separate <code>tsc --noEmit</code> for real checking.</li>
+</ul>
+<p class="warn">Key idea: running ≠ type-checking. A file with type errors will happily run under tsx/Vite/node.</p>
+</div>
+
+<div class="card"><h2>Minimal tsconfig that matters</h2>
+<pre>{
+  "compilerOptions": {
+    "target": "ES2022",       // JS features to emit
+    "module": "nodenext",     // output module system
+    "moduleResolution": "nodenext",
+    "strict": true,           // the one that matters
+    "esModuleInterop": true,  // clean CJS default imports
+    "skipLibCheck": true,     // don't check node_modules .d.ts
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": ["src"]
+}</pre>
+<ul>
+<li><b>strict</b> — turns on the whole family: <code>noImplicitAny</code>, <code>strictNullChecks</code>, <code>strictFunctionTypes</code>, <code>strictPropertyInitialization</code>, <code>noImplicitThis</code>, more. <b>Always on.</b></li>
+<li><b>target</b> — ES version of emitted JS (down-levels newer syntax). Default <code>ES5</code> is too old; use <code>ES2022</code>.</li>
+<li><b>module</b> / <b>moduleResolution</b> — <code>nodenext</code> for Node, <code>bundler</code> when Vite/webpack owns resolution.</li>
+<li><b>noEmit: true</b> — type-check only; use when a bundler/tsx does the emit. Drop it (and set <code>outDir</code>) when <code>tsc</code> emits.</li>
+<li><b>lib</b> — global APIs available (<code>["ES2022","DOM"]</code> for browser). Defaults track <code>target</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Everyday types</h2>
+<pre>let s: string; let n: number; let b: boolean;
+let xs: number[];            // or Array&lt;number&gt;
+let pair: [string, number];  // tuple
+
+// functions: annotate params + return
+function greet(name: string): string { return `hi ${name}`; }
+const add = (a: number, b: number) =&gt; a + b; // return inferred
+
+// object type + optional prop
+function pt(p: { x: number; y?: number }) {}
+
+// union + literal types
+type Dir = "left" | "right" | "up" | "down";
+let id: string | number;
+
+// let inference vs explicit
+let msg = "hi";          // inferred string (annotate only at edges)
+const req = { m: "GET" } as const;  // props become literals</pre>
+<p>Lowercase primitives (<code>string</code> not <code>String</code>). One numeric type: <code>number</code>. Annotate boundaries, trust inference elsewhere.</p>
+</div>
+
+<div class="card"><h2>interface vs type</h2>
+<pre>interface User { id: number; name: string; }
+interface Admin extends User { role: string; } // extends
+
+type UserT = { id: number; name: string; };
+type AdminT = UserT &amp; { role: string; };        // &amp; = intersection
+
+// ONLY interfaces auto-merge (declaration merging)
+interface Window { myGlobal: number; }  // augments existing</pre>
+<ul>
+<li>Objects/classes &rarr; reach for <b>interface</b> (better errors, <code>extends</code>, merging).</li>
+<li><b>type</b> when you need unions, tuples, primitives, mapped/conditional types, or <code>ReturnType&lt;...&gt;</code>.</li>
+<li>Interfaces <b>re-open</b> (merge); type aliases are <b>closed</b> once defined.</li>
+<li>They're mostly interchangeable for plain object shapes — don't agonize.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Unions &amp; narrowing</h2>
+<pre>function fmt(x: string | number) {
+  if (typeof x === "number") return x.toFixed(2); // x: number
+  return x.trim();                                 // x: string
+}</pre>
+<p>The compiler <b>narrows</b> a union inside guards via control-flow analysis:</p>
+<ul>
+<li><b>typeof</b> — primitives.</li>
+<li><b>truthiness</b> — <code>if (x)</code> drops <code>null</code>/<code>undefined</code>/<code>""</code>/<code>0</code>.</li>
+<li><b>in</b> — <code>"swim" in animal</code>.</li>
+<li><b>instanceof</b> — classes / <code>Date</code>.</li>
+<li><b>equality</b> — <code>if (x === "circle")</code>.</li>
+</ul>
+<pre>// user-defined guard: return type is a predicate
+function isFish(p: Fish | Bird): p is Fish {
+  return (p as Fish).swim !== undefined;
+}</pre>
+</div>
+
+<div class="card"><h2>Discriminated unions + never</h2>
+<pre>type Shape =
+  | { kind: "circle"; r: number }
+  | { kind: "square"; side: number };
+
+function area(s: Shape): number {
+  switch (s.kind) {                 // the discriminant
+    case "circle": return Math.PI * s.r ** 2;
+    case "square": return s.side ** 2;
+    default:
+      const _x: never = s;          // exhaustiveness check
+      return _x;                    // errors if a case is missed
+  }
+}</pre>
+<p>A shared literal <b>tag</b> (<code>kind</code>) lets TS pick the exact member per branch. The <code>never</code> default is a <b class="ok">compile-time guarantee</b> you handled every case — add a variant and it breaks the build.</p>
+</div>
+
+<div class="card"><h2>Generics basics</h2>
+<pre>// type var flows in and back out
+function first&lt;T&gt;(xs: T[]): T | undefined { return xs[0]; }
+first([1,2,3]);          // T inferred as number
+
+// constrain what T can be
+function len&lt;T extends { length: number }&gt;(x: T) {
+  return x.length;       // .length is safe now
+}
+
+// generic type alias / interface
+type Box&lt;T&gt; = { value: T };
+interface ApiResult&lt;T&gt; { data: T; error?: string; }
+
+// default type parameter
+type List&lt;T = string&gt; = T[];</pre>
+<p>Generics = type-level parameters: write a function/type <b>once</b>, keep exact types instead of collapsing to <code>any</code>. Prefer inference — pass <code>&lt;T&gt;</code> explicitly only when it can't be inferred.</p>
+</div>
+
+<div class="card"><h2>Key utility types</h2>
+<pre>interface Todo { id: number; title: string; done: boolean; }
+
+Partial&lt;Todo&gt;   // all props optional  { id?; title?; done? }
+Required&lt;Todo&gt;  // all props required
+Readonly&lt;Todo&gt;  // all props readonly
+
+Pick&lt;Todo, "id" | "title"&gt;   // keep only these
+Omit&lt;Todo, "done"&gt;           // drop these
+
+Record&lt;string, Todo&gt;         // { [k: string]: Todo }
+Record&lt;"a" | "b", number&gt;    // { a: number; b: number }
+
+// pull types back out of functions
+function make() { return { id: 1, ok: true }; }
+type Made = ReturnType&lt;typeof make&gt;;   // { id: number; ok: boolean }
+type Args = Parameters&lt;typeof make&gt;;   // []
+type P    = Awaited&lt;Promise&lt;number&gt;&gt;;  // number</pre>
+<p>These are built-in — no import. <b>Derive</b> types from existing ones instead of hand-copying shapes.</p>
+</div>
+
+<div class="card"><h2 class="warn">Gotchas</h2>
+<ul>
+<li><b>Types vanish at runtime.</b> No reflection: you can't <code>instanceof</code> an interface, switch on a <code>type</code>, or read a type from a value. Check real fields (<code>"kind" in x</code>) instead.</li>
+<li><b>Structural typing.</b> An object matches a type if its <b>shape</b> fits — no <code>implements</code> needed. Two unrelated classes with the same shape are interchangeable.</li>
+<li><b class="warn">any</b> disables checking and is <b>infectious</b> — it spreads through every expression it touches. Prefer <b class="ok">unknown</b>: the safe top type you <b>must narrow</b> before use.</li>
+<li><b>Non-null <code>!</code></b> (<code>x!.foo</code>) is a <b>compile-time promise</b>, not a runtime check. If you're wrong it crashes with the very error TS was preventing. Prefer a real guard.</li>
+<li><b>Type assertions</b> (<code>x as T</code>) also erase — no runtime cast/validation. <code>as unknown as T</code> is a red flag.</li>
+<li><b>Emit vs check are separate.</b> tsx/Vite/esbuild strip types and run <b>even with errors</b>. Gate CI with <code>tsc --noEmit</code>.</li>
+<li><b>tsconfig target ES5</b> is the old default — down-levels silently and hides modern APIs. Set it to <code>ES2022</code>.</li>
+<li><b><code>import type</code></b> is fully erased; use it for type-only imports so bundlers never keep the module.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>Everyday Types</b> — the core annotations (primitives, arrays, unions, objects, literals, assertions, <code>!</code>).<br>typescriptlang.org/docs/handbook/2/everyday-types.html</li>
+<li><b>Narrowing</b> — how guards refine unions; predicates, discriminated unions, <code>never</code> exhaustiveness.<br>typescriptlang.org/docs/handbook/2/narrowing.html</li>
+<li><b>Utility Types</b> — built-in type transforms: Partial/Pick/Omit/Record/ReturnType and friends.<br>typescriptlang.org/docs/handbook/utility-types.html</li>
+<li><b>TSConfig Reference</b> — every compilerOption, incl. what <code>strict</code> bundles and module/target defaults.<br>typescriptlang.org/tsconfig/</li>
+</ul>
+</div>
+
+</div>
+
+<div class="sub" style="margin-top:6px">&larr; <a href="../index.html">Back to index</a></div>

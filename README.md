@@ -8,6 +8,9 @@ Courses covered: **Foundations**, **JavaScript**, **React**.
 
 🔗 **Live site:** https://anisiraj.github.io/odin-cheatsheets/
 
+📘 **[Full handbook](handbook.html)** — all 32 chapters compiled into one page.
+✅ **Reproducible code** in [`examples/`](examples/): `cd examples && npm install && npm run verify` runs the JS behaviours in Node **and** type-checks every TypeScript example (incl. the Zod + TanStack Query + React Hook Form end-to-end) under `tsc --strict`.
+
 ## What this is
 
 - One self-contained, printable HTML cheatsheet per course **section** (chapter).
@@ -101,6 +104,16 @@ Open [`index.html`](index.html) for the browsable hub. 24 sections across three 
 - [The React Ecosystem](cheatsheets/react-the-react-ecosystem.html) — Router, tooling, common libraries
 - [More React Concepts](cheatsheets/react-more-react-concepts.html) — Context API, useReducer, memoization nuances
 - [Conclusion](cheatsheets/react-conclusion.html) — next steps: metaframeworks, RSC, patterns
+
+### Dev Tooling, TypeScript & Modern Web
+- [The JS Toolchain](cheatsheets/tooling-toolchain.html) — npm/npx/yarn/pnpm/nvm one-stop clarifier
+- [TypeScript — Up & Running](cheatsheets/tooling-typescript.html) — tsc/tsx, strict tsconfig, everyday types, generics, utility types
+- [Vite](cheatsheets/tooling-vite.html) — scaffold, ESM/HMR, config, env, build; vs webpack
+- [React + TypeScript](cheatsheets/tooling-react-typescript.html) — typing props/state/events/refs, react-ts scaffold
+- [React + TS — Pro Patterns](cheatsheets/react-typescript-pro.html) — Zod + TanStack Query + RHF, discriminated-union state, file-extension decoder
+- [React + TS Bootcamp](cheatsheets/react-typescript-bootcamp.html) — ~6-hour confidence path with exercises; when to use Next.js
+- [AWS Deployment for Devs](cheatsheets/tooling-aws-deployment.html) — Amplify → S3+CloudFront → Vercel/Netlify
+- [Modern HTML](cheatsheets/modern-html.html) — semantic structure, native validation, dialog/popover, responsive images, web components, a11y
 
 ## Credits & license
 

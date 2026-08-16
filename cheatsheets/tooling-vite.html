@@ -1,0 +1,184 @@
+<meta charset="utf-8">
+<title>Vite — Modern Build Tool</title>
+<style>
+:root{--accent:#646cff}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>Vite &mdash; Modern Build Tool</h1>
+<div class="sub">Get up &amp; running fast &middot; native-ESM dev server + Rollup build &middot; grounded in the official docs (vite.dev)</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Mental model / TL;DR</h2>
+<ul>
+<li>Vite is <b>two tools in one</b>: a <b>dev server</b> (instant, native ESM, fast HMR) + a <b>build command</b> (bundles with Rollup* for optimized static output).</li>
+<li><b>Dev = no bundle.</b> The browser loads your source as ES modules; Vite only transforms files <b>on demand</b> as they're requested. Cold start &amp; HMR stay fast no matter how big the app grows.</li>
+<li><b>Prod = real bundle.</b> Shipping hundreds of unbundled requests is slow, so <code>vite build</code> bundles/tree-shakes/hashes into <code>dist/</code>.</li>
+<li>It replaces <b>webpack + a dev server + a bundler config</b>. You mostly write <b>zero config</b>; <code>vite.config.js</code> is opt-in.</li>
+<li>Client code reads env via <code>import.meta.env</code> (not <code>process.env</code>), and only <code>VITE_</code>-prefixed vars are exposed.</li>
+</ul>
+<p style="color:#666">*newer versions default to <b>Rolldown</b>, a drop-in Rust rewrite of Rollup.</p>
+</div>
+
+<div class="card"><h2>Scaffold a project</h2>
+<pre>npm create vite@latest              # interactive wizard
+npm create vite@latest my-app       # name it
+npm create vite@latest my-app -- --template react-ts</pre>
+<p>Other package managers (no <code>--</code> needed):</p>
+<pre>pnpm create vite my-app --template vue
+yarn create vite my-app --template svelte
+bun  create vite my-app --template solid</pre>
+<p><b>Templates:</b> <code>vanilla</code>, <code>vue</code>, <code>react</code>, <code>preact</code>, <code>lit</code>, <code>svelte</code>, <code>solid</code>, <code>qwik</code> &mdash; each with a <code>-ts</code> variant (<code>react-ts</code>, <code>vue-ts</code>&hellip;).</p>
+<p><b class="warn">Needs Node 20.19+ / 22.12+.</b></p>
+</div>
+
+<div class="card"><h2>Dev server &amp; why it's fast</h2>
+<pre>npm run dev      # vite  -> http://localhost:5173</pre>
+<ul>
+<li><b>Native ESM, no dev bundle.</b> Server sends source files straight to the browser as ES modules; each <code>import</code> is a request Vite transforms <b>on demand</b>. Nothing is bundled up-front.</li>
+<li><b>Dependency pre-bundling with esbuild</b> (Go, 10&ndash;100&times; faster than JS bundlers): converts CJS/UMD deps to ESM and collapses deep dep trees (e.g. <code>lodash-es</code>&rsquo;s 600 files &rarr; 1 request) so the browser isn't flooded. Cached in <code>node_modules/.vite</code>.</li>
+<li><b>HMR over native ESM:</b> an edit invalidates only that module &amp; its boundary, not the whole graph &mdash; app state is preserved and speed doesn't decay as the app grows.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Vite vs webpack &mdash; mental model</h2>
+<ul>
+<li><b>webpack (bundle-based):</b> builds a bundle of your <b>entire</b> module graph <b>before</b> it can serve. Cold start &amp; rebuilds scale with app size &mdash; big apps = slow dev server.</li>
+<li><b>Vite (unbundled ESM):</b> the <b>browser is the bundler</b> in dev. Vite serves &amp; transforms only what's requested, on demand &mdash; startup is near-instant regardless of size.</li>
+<li>Both still <b>bundle for production</b>; Vite just doesn't pay that cost during development.</li>
+<li><b>Config:</b> webpack needs loaders/plugins for CSS, TS, assets. Vite handles TS/JSX/CSS/PostCSS/assets out of the box.</li>
+</ul>
+</div>
+
+<div class="card"><h2>index.html is the entry point</h2>
+<pre>&lt;!-- index.html at project ROOT (not public/) --&gt;
+&lt;script type="module" src="/src/main.js"&gt;&lt;/script&gt;</pre>
+<ul>
+<li><code>index.html</code> lives at the <b>root</b> and is the entry &mdash; treated as source, not a static asset.</li>
+<li>Reference JS via <code>&lt;script type="module"&gt;</code>; Vite processes it, rewrites URLs, and injects assets on build.</li>
+</ul>
+</div>
+
+<div class="card"><h2>vite.config.js</h2>
+<pre>import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+  base: '/',                          // public path
+  resolve: { alias: { '@': '/src' } },
+  server: {
+    port: 3000,
+    proxy: { '/api': 'http://localhost:8080' },
+  },
+  build: { outDir: 'dist', sourcemap: true },
+})</pre>
+<p><b>Per-command / per-mode</b> config &mdash; use the function form:</p>
+<pre>export default defineConfig(({ command, mode }) =&gt; {
+  // command: 'serve' (dev) | 'build'
+  return { base: command === 'build' ? '/app/' : '/' }
+})</pre>
+<p><code>defineConfig</code> is just for autocomplete; <code>vite.config.ts</code> works too. Editing it <b>auto-restarts</b> the dev server.</p>
+</div>
+
+<div class="card"><h2>Env vars &amp; modes</h2>
+<pre># .env
+VITE_API_URL=https://api.example.com
+DB_PASSWORD=secret        # NOT exposed to client</pre>
+<pre>// client code — import.meta.env, NOT process.env
+import.meta.env.VITE_API_URL   // "https://api.example.com"
+import.meta.env.DB_PASSWORD    // undefined (no VITE_ prefix)
+import.meta.env.MODE           // "development" | "production"
+import.meta.env.PROD           // boolean
+import.meta.env.DEV            // boolean
+import.meta.env.BASE_URL       // from `base` option</pre>
+<p><b>.env load order</b> (later wins; local files should be gitignored):</p>
+<pre>.env                # always loaded
+.env.local          # always, gitignore
+.env.[mode]         # only that mode
+.env.[mode].local   # that mode, gitignore</pre>
+<p><b>Mode:</b> dev &rarr; <code>development</code>, build &rarr; <code>production</code>. Override: <code>vite build --mode staging</code> (loads <code>.env.staging</code>).</p>
+</div>
+
+<div class="card"><h2>public/ dir vs imported assets</h2>
+<pre>public/logo.png                    // copied AS-IS to dist/ root
+  -&gt; &lt;img src="/logo.png"&gt;          //    reference by absolute URL, no hash
+
+src/assets/logo.png                // imported = processed
+  import logo from './assets/logo.png'
+  -&gt; &lt;img src={logo}&gt;               //    hashed + optimized for caching</pre>
+<ul>
+<li><b>public/</b>: served at root during dev, copied verbatim to <code>dist/</code> on build. No hashing, no transform. Use for <code>robots.txt</code>, favicons, files needing a stable URL.</li>
+<li><b>Imported assets</b>: get a content hash (cache-busting) and can be inlined/optimized. <b>Prefer imports</b> unless you truly need the raw path.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Build output &amp; preview</h2>
+<pre>npm run build      # vite build   -> dist/
+npm run preview    # vite preview -> serves dist/ locally</pre>
+<ul>
+<li>Bundles from <code>index.html</code> &rarr; tree-shaken, minified, hashed static files in <code>dist/</code> &mdash; drop onto any static host / CDN.</li>
+<li><code>preview</code> is a <b class="warn">smoke-test only, NOT a production server.</b> It just serves the built <code>dist/</code> so you can verify the prod build locally.</li>
+<li><b>Subpath deploy</b> (GitHub Pages etc.): set <code>base</code> or <code>vite build --base=/repo/</code>, else assets 404. Use <code>base: './'</code> if the path is unknown at build time.</li>
+<li>Default browser target: Baseline widely-available (~Chrome 111 / Safari 16.4). Change via <code>build.target</code> (min realistic <code>es2015</code>).</li>
+</ul>
+</div>
+
+<div class="card"><h2 class="warn">Gotchas</h2>
+<ul>
+<li><code>vite preview</code> is <b>not</b> a production server &mdash; use real hosting to deploy.</li>
+<li>In client code use <code>import.meta.env</code>, <b>not</b> <code>process.env</code>.</li>
+<li><b class="warn">Only <code>VITE_</code> vars reach the client</b> &mdash; and they're <b>inlined into the bundle</b> (public!). Never put API keys/secrets in <code>VITE_</code>; keep them server-side.</li>
+<li>Adding/changing <code>.env</code> vars? <b>Restart</b> the dev server.</li>
+<li><code>public/</code> files are referenced by absolute path (<code>/foo.png</code>) &mdash; never <code>import</code> them, and never use a relative path.</li>
+<li>Deploying to a subpath without setting <code>base</code> &rarr; blank page / 404 assets.</li>
+<li>Env vars are <b>not</b> auto-loaded inside <code>vite.config</code> &mdash; use <code>loadEnv(mode, process.cwd())</code>.</li>
+<li>Dev serves native ESM to modern browsers; prod is bundled &mdash; rare dev-vs-prod behavior gaps exist, so test the build.</li>
+</ul>
+</div>
+
+<div class="card"><h2 class="ok">Get up &amp; running</h2>
+<pre># 1. scaffold (pick a template)
+npm create vite@latest my-app -- --template react-ts
+
+# 2. install + run
+cd my-app
+npm install
+npm run dev          # http://localhost:5173
+
+# 3. ship
+npm run build        # -> dist/
+npm run preview      # verify the build locally</pre>
+<p>Add an env var: create <code>.env</code>, add <code>VITE_API_URL=...</code>, restart dev, read <code>import.meta.env.VITE_API_URL</code>.</p>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>Guide:</b> Vite = native-ESM dev server + Rollup build; scaffold via <code>npm create vite@latest</code>.<br><span style="color:#666">vite.dev/guide/</span></li>
+<li><b>Config:</b> <code>vite.config.js</code> with <code>defineConfig</code>; function form for per-command/mode settings.<br><span style="color:#666">vite.dev/config/</span></li>
+<li><b>Env &amp; Mode:</b> <code>import.meta.env</code> + <code>VITE_</code> prefix; <code>.env</code> load order; modes.<br><span style="color:#666">vite.dev/guide/env-and-mode.html</span></li>
+<li><b>Build:</b> <code>vite build</code> &rarr; <code>dist/</code>; <code>vite preview</code> (not a prod server); <code>base</code>; <code>public/</code>.<br><span style="color:#666">vite.dev/guide/build.html</span></li>
+</ul>
+</div>
+
+<div class="card" style="text-align:center;color:#666">
+&larr; <a href="../index.html" style="color:var(--accent)">Back to all cheatsheets</a>
+</div>
+
+</div>

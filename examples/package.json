@@ -1,0 +1,23 @@
+{
+  "name": "odin-cheatsheets-examples",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reproducible, verified code behind the cheatsheets. Run `npm run verify`.",
+  "scripts": {
+    "verify:js": "node js/behaviors.mjs",
+    "verify:ts": "tsc --noEmit",
+    "verify": "npm run verify:js && npm run verify:ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "zod": "^3.23.0",
+    "@tanstack/react-query": "^5.59.0",
+    "react-hook-form": "^7.53.0",
+    "@hookform/resolvers": "^3.9.0"
+  }
+}

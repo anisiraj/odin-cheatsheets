@@ -1,0 +1,238 @@
+<meta charset="utf-8">
+<title>React + TypeScript Cheat Sheet</title>
+<style>
+:root{--accent:#0a7ea4}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>React + TypeScript</h1>
+<div class="sub">Typing the everyday React surface, fast &middot; for devs fighting the JS tooling chain &middot; grounded in the official docs</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Mental model / TL;DR</h2>
+<ul>
+<li>TS doesn't change React — it <b>annotates</b> it. You write the same JSX, then describe the <b>shape of props, state, and events</b>.</li>
+<li>The compiler + <code>@types/react</code> already know every DOM element and event. Your job is mostly <b>naming a prop type</b> and <b>letting inference do the rest</b>.</li>
+<li>Files with JSX must end in <code>.tsx</code> (plain logic in <code>.ts</code>).</li>
+<li>Reach for a type <b>only when inference fails</b>: empty <code>useState([])</code>, a <code>null</code> ref, a context default. Everything else infers.</li>
+<li>Default to a <b>plain typed function</b> for components. Skip <code>React.FC</code>.</li>
+<li>Everyday toolbox: <code>interface Props</code>, <code>React.ReactNode</code>, <code>useState&lt;T&gt;</code>, <code>useRef&lt;HTMLInputElement&gt;(null)</code>, <code>React.ChangeEvent&lt;T&gt;</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Get up &amp; running</h2>
+<pre># scaffold a Vite SPA (React + TS)
+npm create vite@latest my-app -- --template react-ts
+cd my-app
+npm install
+npm run dev</pre>
+<ul>
+<li>The <code>react-ts</code> template wires up <b>Vite + tsconfig + <code>@types/react</code> &amp; <code>@types/react-dom</code></b> — no manual type installs.</li>
+<li>Frameworks bring their own: <code>npx create-next-app@latest --ts</code>, <code>npm init gatsby --ts</code>.</li>
+<li>Type-check without bundling: <code>npx tsc --noEmit</code>. Vite does <b>not</b> type-check on its own — it strips types and runs.</li>
+<li>Editor squiggles = the type-checker. The dev server may still run with type errors.</li>
+</ul>
+</div>
+
+<div class="card"><h2>tsconfig essentials</h2>
+<pre>{
+  "compilerOptions": {
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "jsx": "react-jsx",   // no more import React
+    "strict": true,        // turn this ON
+    "moduleResolution": "bundler"
+  }
+}</pre>
+<ul>
+<li><code>"dom"</code> in <code>lib</code> gives you <code>HTMLInputElement</code> &amp; friends; <code>jsx</code> must be set. The template does both.</li>
+<li><b class="ok">Keep <code>strict: true</code></b> — it's what makes null-checks on refs and events actually catch bugs.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Typing props</h2>
+<pre>// inline for one or two fields
+function MyButton({ title }: { title: string }) {
+  return &lt;button&gt;{title}&lt;/button&gt;;
+}
+
+// interface for anything real
+interface MyButtonProps {
+  title: string;
+  disabled: boolean;
+  count?: number;              // optional
+  status: "idle" | "done";    // union
+  onClick: () =&gt; void;         // handler
+  onChange: (id: number) =&gt; void;
+  style?: React.CSSProperties;
+}
+function MyButton({ title, disabled }: MyButtonProps) {
+  return &lt;button disabled={disabled}&gt;{title}&lt;/button&gt;;
+}</pre>
+<p>Docs' rule of thumb: <b>use <code>interface</code> until you need <code>type</code></b> (unions, mapped types) — pick one and be consistent.</p>
+</div>
+
+<div class="card"><h2>Children &amp; extending native props</h2>
+<pre>interface CardProps {
+  title: string;
+  children: React.ReactNode;   // anything renderable
+}</pre>
+<ul>
+<li><code>React.ReactNode</code> = the broad one: strings, numbers, elements, arrays, <code>null</code>. <b>Use this for <code>children</code>.</b></li>
+<li><code>React.ReactElement</code> / <code>JSX.Element</code> = only a JSX element — narrower, rarely what you want for children.</li>
+</ul>
+<pre>// inherit every real &lt;button&gt; prop + your own
+type Props = { variant: string }
+  &amp; React.ComponentPropsWithoutRef&lt;"button"&gt;;
+// now onClick, disabled, type... all typed for free</pre>
+</div>
+
+<div class="card"><h2>Component: function vs <code>React.FC</code></h2>
+<pre>// preferred: plain typed function
+function Greeting({ name }: { name: string }) {
+  return &lt;h1&gt;Hi {name}&lt;/h1&gt;;
+}
+
+// React.FC — usually skip it
+const Greeting: React.FC&lt;{ name: string }&gt; = ({ name }) =&gt;
+  &lt;h1&gt;Hi {name}&lt;/h1&gt;;</pre>
+<ul>
+<li><code>React.FC</code> types the return value for you, but is <b>awkward with generics</b> and <code>defaultProps</code>.</li>
+<li>Its old freebie — implicit <code>children</code> — was <b>removed in React 18 types</b>, so it no longer even saves you that.</li>
+<li><b class="ok">Community default:</b> plain function, declare <code>children</code> explicitly when needed.</li>
+</ul>
+</div>
+
+<div class="card"><h2><code>useState</code> — inference first</h2>
+<pre>// inferred — don't annotate
+const [enabled, setEnabled] = useState(false); // boolean
+
+// annotate when the initial value is too narrow
+const [status, setStatus] =
+  useState&lt;"idle" | "loading" | "error"&gt;("idle");
+
+// annotate empty collections (else it's never[])
+const [todos, setTodos] = useState&lt;Todo[]&gt;([]);
+
+// value that's absent at first
+const [user, setUser] = useState&lt;User | null&gt;(null);</pre>
+<ul>
+<li>Give <code>&lt;T&gt;</code> when the initial value can't reveal the full type: <code>[]</code>, <code>null</code>, a narrow literal.</li>
+<li>The setter is typed <code>React.Dispatch&lt;React.SetStateAction&lt;T&gt;&gt;</code> — the type to use when passing a setter as a prop.</li>
+</ul>
+</div>
+
+<div class="card"><h2><code>useRef</code></h2>
+<pre>// DOM ref — pass null, use in the ref attribute
+const inputRef = useRef&lt;HTMLInputElement&gt;(null);
+inputRef.current?.focus();       // current: T | null
+
+&lt;input ref={inputRef} /&gt;
+
+// mutable value you own (timers, previous value)
+const id = useRef&lt;number | null&gt;(null);
+id.current = setInterval(...);   // freely writable</pre>
+<ul>
+<li>DOM node: type the element, init <code>null</code>. React fills <code>current</code> after mount, so it's <code>T | null</code> — <b>always guard with <code>?.</code></b>.</li>
+<li>Instance value: init with a real value and you get a writable ref.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Event handlers</h2>
+<pre>// input / textarea / select change
+function onChange(e: React.ChangeEvent&lt;HTMLInputElement&gt;) {
+  setValue(e.currentTarget.value);
+}
+
+// form submit
+function onSubmit(e: React.FormEvent&lt;HTMLFormElement&gt;) {
+  e.preventDefault();
+}
+
+// button click
+function onClick(e: React.MouseEvent&lt;HTMLButtonElement&gt;) {}
+
+// inline: the type is inferred from the JSX attribute
+&lt;input onChange={(e) =&gt; setValue(e.currentTarget.value)} /&gt;</pre>
+<ul>
+<li>Pattern: <code>React.XEvent&lt;HTMLYElement&gt;</code>. The element type makes <code>.currentTarget</code> specific.</li>
+<li>Prefer <code>e.currentTarget</code> (typed to your element) over <code>e.target</code> (generic <code>EventTarget</code>).</li>
+<li>Handler-shaped alternative: <code>React.ChangeEventHandler&lt;HTMLInputElement&gt;</code> as the <b>variable</b> type instead of typing the event param.</li>
+</ul>
+</div>
+
+<div class="card"><h2><code>useReducer</code></h2>
+<pre>interface State { count: number }
+
+type Action =
+  | { type: "reset" }
+  | { type: "setCount"; value: number };
+
+function reducer(state: State, action: Action): State {
+  switch (action.type) {
+    case "reset":    return { count: 0 };
+    case "setCount": return { ...state, count: action.value };
+    default: throw new Error("unknown action");
+  }
+}
+
+const [state, dispatch] = useReducer(reducer, { count: 0 });
+dispatch({ type: "setCount", value: 5 });  // checked</pre>
+<p>Make <code>Action</code> a <b>discriminated union</b> on <code>type</code>. Then the <code>switch</code> narrows each case and <code>dispatch</code> rejects bad payloads.</p>
+</div>
+
+<div class="card"><h2>Context</h2>
+<pre>type Theme = "light" | "dark";
+const ThemeContext = createContext&lt;Theme&gt;("light");
+const theme = useContext(ThemeContext);   // Theme
+
+// object context with no sensible default:
+const Ctx = createContext&lt;Store | null&gt;(null);
+
+function useStore() {
+  const store = useContext(Ctx);
+  if (!store) throw new Error("useStore needs a Provider");
+  return store;   // narrowed to Store, no more null
+}</pre>
+<p>A simple default value types itself. For objects, default to <code>null</code> and wrap <code>useContext</code> in a hook that <b>throws + narrows</b> — callers never see <code>null</code>.</p>
+</div>
+
+<div class="card"><h2>Gotchas</h2>
+<ul>
+<li><b class="warn">JSX needs <code>.tsx</code>.</b> A <code>.ts</code> file with JSX won't compile.</li>
+<li><b class="warn"><code>useState([])</code> infers <code>never[]</code></b> — you can never push. Write <code>useState&lt;Todo[]&gt;([])</code>.</li>
+<li><b class="warn"><code>useState()</code> with no arg</b> is <code>T | undefined</code>. Pass an initial value or the type.</li>
+<li><b>Ref <code>current</code> is nullable.</b> Guard with <code>ref.current?.</code> — strict mode enforces it.</li>
+<li><b><code>e.target</code> is loosely typed;</b> use <code>e.currentTarget</code> for the element's real type.</li>
+<li><b>Vite/esbuild don't type-check.</b> Green dev server &ne; type-safe. Run <code>tsc --noEmit</code> in CI.</li>
+<li><b>Import types with <code>import type</code></b> to avoid pulling runtime code: <code>import type { ReactNode } from "react"</code>.</li>
+<li><b>Don't over-annotate.</b> If inference works, adding <code>&lt;T&gt;</code> is noise that can drift out of sync.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>Props, hooks, events straight from React.</b><br><code>react.dev/learn/typescript</code></li>
+<li><b>Scaffold + tooling (Vite <code>react-ts</code>).</b><br><code>react-typescript-cheatsheet.netlify.app/docs/basic/setup</code></li>
+<li><b>The full prop-type &amp; component-type reference.</b><br><code>react-typescript-cheatsheet.netlify.app/docs/basic/getting-started/basic_type_example</code></li>
+</ul>
+</div>
+
+</div>
+
+<div class="sub" style="margin-top:6px">&larr; <a href="../index.html">Back to index</a></div>

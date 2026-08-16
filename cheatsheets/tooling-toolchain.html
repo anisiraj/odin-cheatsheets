@@ -1,0 +1,178 @@
+<meta charset="utf-8">
+<title>The JS Toolchain: npm / npx / yarn / pnpm / nvm</title>
+<style>
+:root{--accent:#d97706}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+<style>
+.span{column-span:all;-webkit-column-span:all}
+.eq{width:100%;border-collapse:collapse;font-size:9px;margin:3px 0}
+.eq th,.eq td{border:1px solid #e4e4e7;padding:2px 6px;text-align:left;vertical-align:top}
+.eq th{background:#f6f8fa;color:#111;font-weight:600}
+.eq td:first-child{color:#555;white-space:nowrap}
+.eq code{background:none;padding:0;white-space:nowrap}
+footer{margin-top:6px;color:#666;font-size:9.5px}
+footer a{color:var(--accent)}
+</style>
+
+<h1>The JS Toolchain: npm / npx / yarn / pnpm / nvm</h1>
+<div class="sub">One-stop clarifier for the confused &middot; nvm runs Node, package managers run your deps, npx runs a binary once &middot; grounded in the official docs</div>
+
+<div class="cols">
+
+<div class="card key span"><h2>Mental model / TL;DR</h2>
+<ul>
+<li><b>nvm</b> = which <b>Node</b> you run. It installs &amp; switches Node versions per shell. Not a package manager. (Optional but great.)</li>
+<li><b>npm / yarn / pnpm</b> = the <b>package managers</b>. They read <code>package.json</code>, resolve deps, write a <b>lockfile</b> + <code>node_modules</code>. They are <b>interchangeable rivals</b> — pick <b>ONE per project</b>.</li>
+<li><b>npx</b> = "run this package's <b>binary once</b>" without a global install. It ships <i>with</i> npm; it is not a rival. Yarn's is <code>yarn dlx</code>, pnpm's is <code>pnpm dlx</code>.</li>
+<li>The confusion is that all four sit at the same prompt. But they answer different questions: <b>nvm</b> = "what Node?", <b>pm</b> = "what deps?", <b>npx</b> = "run a tool now".</li>
+<li>They all speak the <b>same</b> <code>package.json</code>. Only the <b>lockfile</b> is manager-specific.</li>
+</ul>
+</div>
+
+<div class="card span"><h2>Equivalence table — same job, three managers</h2>
+<table class="eq">
+<tr><th>Task</th><th>npm</th><th>yarn (berry)</th><th>pnpm</th></tr>
+<tr><td>Install all deps</td><td><code>npm install</code> / <code>npm i</code></td><td><code>yarn</code></td><td><code>pnpm install</code> / <code>pnpm i</code></td></tr>
+<tr><td>Reproducible CI install</td><td><code>npm ci</code></td><td><code>yarn install --immutable</code></td><td><code>pnpm i --frozen-lockfile</code></td></tr>
+<tr><td>Add a dependency</td><td><code>npm i pkg</code></td><td><code>yarn add pkg</code></td><td><code>pnpm add pkg</code></td></tr>
+<tr><td>Add a dev dependency</td><td><code>npm i -D pkg</code></td><td><code>yarn add -D pkg</code></td><td><code>pnpm add -D pkg</code></td></tr>
+<tr><td>Add global tool</td><td><code>npm i -g pkg</code></td><td><i>use dlx / v1 only</i></td><td><code>pnpm add -g pkg</code></td></tr>
+<tr><td>Remove a dependency</td><td><code>npm rm pkg</code></td><td><code>yarn remove pkg</code></td><td><code>pnpm rm pkg</code></td></tr>
+<tr><td>Update (within range)</td><td><code>npm update</code></td><td><code>yarn up pkg</code></td><td><code>pnpm up</code></td></tr>
+<tr><td>Run script "dev"</td><td><code>npm run dev</code></td><td><code>yarn dev</code></td><td><code>pnpm dev</code></td></tr>
+<tr><td>Run a binary once</td><td><code>npx pkg</code></td><td><code>yarn dlx pkg</code></td><td><code>pnpm dlx pkg</code></td></tr>
+<tr><td>Init a project</td><td><code>npm init -y</code></td><td><code>yarn init -y</code></td><td><code>pnpm init</code></td></tr>
+<tr><td>Lockfile written</td><td><code>package-lock.json</code></td><td><code>yarn.lock</code></td><td><code>pnpm-lock.yaml</code></td></tr>
+</table>
+<p><b>Note:</b> <code>npm</code> needs the literal <code>run</code> (<code>npm dev</code> fails); yarn/pnpm let you drop it. Only <code>start</code>/<code>test</code>/<code>stop</code>/<code>restart</code> are npm shortcuts.</p>
+</div>
+
+<div class="card key"><h2>Which do I use? (blunt answer)</h2>
+<ul>
+<li><b>Pick exactly ONE package manager per project</b> — that means <b>one lockfile</b>. Mixing them is the root of most "works on my machine" pain.</li>
+<li><b class="ok">pnpm</b> — best default for <b>new</b> projects. Fastest, least disk, strict deps that catch bugs. What most greenfield teams reach for.</li>
+<li><b class="ok">npm</b> — the <b>safe, zero-setup</b> choice. Ships with Node, universal docs, nothing to install. Fine for anything.</li>
+<li><b class="ok">yarn</b> — use it <b>if the repo already uses it</b> (a <code>yarn.lock</code> is present). Don't add it to a fresh project just because.</li>
+<li>Decision: <b>existing lockfile wins</b> → match it. No lockfile → pnpm if you want speed, npm if you want boring-and-safe.</li>
+<li>You can't half-switch: to change manager, delete the old lockfile + <code>node_modules</code>, then install with the new one.</li>
+</ul>
+</div>
+
+<div class="card"><h2>npx — run a binary, don't install it</h2>
+<pre>npx create-vite my-app     # scaffold, no global install
+npx eslint .               # run project's local eslint
+npx cowsay@latest hi       # fetch to cache, run, forget</pre>
+<ul>
+<li>Resolves a binary from <b>local</b> <code>node_modules/.bin</code> first; if missing, <b>fetches to a cache</b>, runs it, and it's gone from your global env.</li>
+<li>Kills the old "install a CLI globally just to run it once" habit — no version drift, no <code>-g</code> clutter.</li>
+<li><b>npx vs npm:</b> <code>npm</code> installs deps &amp; runs your <i>package.json scripts</i>; <code>npx</code> executes a <i>package's binary</i> (it's sugar over <code>npm exec</code>).</li>
+<li>Flags: <code>-y</code> skip the download prompt, <code>--no</code> refuse to fetch, <code>-p pkg</code> pick the source package when it differs from the command.</li>
+</ul>
+</div>
+
+<div class="card"><h2>nvm — switch Node versions</h2>
+<pre>nvm install --lts      # install latest LTS
+nvm install 20         # install a specific major
+nvm use 20             # switch THIS shell to 20
+nvm ls                 # list installed
+nvm alias default 20   # default for new shells</pre>
+<p><b>.nvmrc</b> pins a project's Node — one version string, e.g. <code>lts/*</code> or <code>20</code>:</p>
+<pre>echo "lts/*" &gt; .nvmrc
+nvm use                # reads .nvmrc, no arg needed
+nvm install            # install what .nvmrc asks for</pre>
+<ul>
+<li>Installed <b>per-user, invoked per-shell</b>. It edits your shell profile, not the system.</li>
+<li>Bash/zsh only. On Windows use <b>nvm-windows</b> (separate project) or <code>fnm</code>/Volta.</li>
+</ul>
+</div>
+
+<div class="card"><h2>package.json / lockfile / node_modules</h2>
+<ul>
+<li><b>package.json</b> — your <b>intent</b>: declared deps with <b>ranges</b> (<code>^</code>/<code>~</code>), <code>scripts</code>, metadata. Hand-editable. <b>Commit it.</b></li>
+<li><b>lockfile</b> — the <b>resolved reality</b>: exact version of <i>every</i> dep in the tree, so installs are reproducible. Machine-written. <b>Commit it.</b> One per manager.</li>
+<li><b>node_modules</b> — the <b>installed files</b>. Big, regenerable, <b>never commit</b> (gitignore it).</li>
+<li>Flow: <code>package.json (ranges)</code> → resolve → <code>lockfile (exact)</code> → install → <code>node_modules</code>.</li>
+<li><b class="ok">Reproducible builds</b> come from committing the lockfile + using <code>npm ci</code> / <code>--frozen-lockfile</code>, which install <b>exactly</b> the lock and error on drift.</li>
+<li><b>pnpm's</b> <code>node_modules</code> is non-flat (symlinks to a global store) — only <i>declared</i> deps are reachable, which catches "phantom dependency" bugs.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Semver ranges (<code>^</code> <code>~</code>) — the gotchas</h2>
+<pre>version = MAJOR.MINOR.PATCH   e.g. 2.4.1
+
+^1.2.3  → &gt;=1.2.3 &lt;2.0.0   # minor+patch (npm default)
+~1.2.3  → &gt;=1.2.3 &lt;1.3.0   # patch only
+ 1.2.3  → exactly 1.2.3     # pinned
+ *      → anything          # don't</pre>
+<ul>
+<li><b class="warn">0.x trap:</b> <code>^0.2.3</code> → <code>&gt;=0.2.3 &lt;0.3.0</code>. Under <code>0.x</code>, <code>^</code> treats <b>minor</b> as breaking, so it behaves like <code>~</code>. Many libs sit on 0.x.</li>
+<li>Ranges only bite on a <b>fresh resolve or update</b>. With a committed lockfile, a plain install reuses the locked exact version — it won't silently jump.</li>
+<li><code>npm update</code> / <code>yarn up</code> bump <b>within</b> the range and rewrite the lock. To cross a major, change the range in <code>package.json</code> yourself.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Gotchas</h2>
+<ul>
+<li><b class="warn">Never mix managers</b> in one repo. Two lockfiles = two sources of truth = drift. Delete all but one.</li>
+<li><b>Don't <code>npm i -g yarn</code>.</b> Modern yarn &amp; pnpm ship via <b>Corepack</b>: <code>corepack enable</code>, pinned by <code>packageManager</code> in <code>package.json</code>.</li>
+<li><b class="warn">npx typosquatting:</b> a misspelled name can <b>fetch &amp; run</b> a hostile package. Watch the download prompt; use <code>--no</code> to forbid remote fetch.</li>
+<li><b>nvm globals are per Node version.</b> Switch Node and your <code>-g</code> installs "disappear" — they live under the old version.</li>
+<li><b>nvm is per-shell.</b> A new terminal reverts to <code>default</code>; a project's <code>.nvmrc</code> isn't auto-applied unless you add a shell hook.</li>
+<li><code>npm dev</code> fails — you need <code>npm run dev</code>. yarn/pnpm forgive the missing <code>run</code>.</li>
+<li>pnpm's strict tree can break a package relying on an undeclared dep → declare it, or set <code>node-linker=hoisted</code>.</li>
+<li>Commit the lockfile. Deleting it "to fix things" throws away reproducibility.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Get up &amp; running</h2>
+<pre># 1. Node, via nvm
+nvm install --lts
+nvm use --lts
+echo "lts/*" &gt; .nvmrc        # pin Node per project
+
+# 2. Enable modern managers (no global installs)
+corepack enable              # provides yarn + pnpm shims
+
+# 3. Pick ONE manager (pnpm shown)
+pnpm init
+pnpm add react               # runtime dep
+pnpm add -D vite typescript  # dev deps
+pnpm dev                     # run the "dev" script
+
+# 4. Run a one-off tool without installing it
+pnpm dlx degit user/repo app # (npx equiv: npx degit ...)
+
+# 5. Reproducible install (CI / teammates)
+pnpm i --frozen-lockfile     # npm: npm ci</pre>
+<p>Commit <code>package.json</code> + the lockfile + <code>.nvmrc</code>; gitignore <code>node_modules</code>.</p>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>npm CLI</b> — the default manager: installs deps, writes <code>package-lock.json</code>, runs scripts; <code>npm ci</code> for exact reproducible installs. <br>docs.npmjs.com/cli/v10/commands/npm</li>
+<li><b>npx</b> — run a package's binary (local or fetched-to-cache) without a global install; sugar over <code>npm exec</code>. <br>docs.npmjs.com/cli/v10/commands/npx</li>
+<li><b>pnpm</b> — content-addressable store + symlinks: fast, disk-thrifty, strict non-flat <code>node_modules</code>. <br>pnpm.io/motivation</li>
+<li><b>Yarn</b> — reimplements every command; enabled via Corepack; <code>yarn.lock</code>, workspaces, <code>yarn dlx</code>. <br>yarnpkg.com/getting-started</li>
+<li><b>nvm</b> — per-user, per-shell Node version switcher; <code>.nvmrc</code> pins a project's version. <br>github.com/nvm-sh/nvm</li>
+</ul>
+</div>
+
+</div>
+
+<footer>&larr; Back to <a href="../index.html">all cheatsheets</a></footer>
