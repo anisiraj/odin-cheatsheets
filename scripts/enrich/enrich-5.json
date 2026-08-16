@@ -1,0 +1,10 @@
+{
+  "modern-html": {
+    "intro": "Modern HTML is about writing semantic markup that describes the meaning of content rather than just its appearance, using elements like header, nav, main, article, section, and footer to give a page a meaningful structure. This matters because semantic markup is what assistive technologies, search engines, and other developers rely on to understand a document, so accessibility and SEO largely follow from getting the HTML right rather than being bolted on later. The core mental model is that HTML is the content and structure layer of the web, kept separate from CSS (presentation) and JavaScript (behavior), and each element you choose should be the one whose meaning best matches the content it wraps.",
+    "exercises": [
+      "Rebuild a plain div-based page layout using semantic landmark elements (header, nav, main, article, footer) and confirm with a screen reader or the browser accessibility tree that each region is announced by its correct role.",
+      "Build an accessible form that uses label elements correctly associated to inputs, appropriate input types (email, tel, date), and the required and pattern attributes, then verify native validation triggers before any JavaScript runs.",
+      "Add a responsive image using the picture element with multiple source entries and meaningful alt text, and confirm the browser loads a different image file as you resize the viewport."
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "tooling-toolchain": {
+    "intro": "The JS toolchain is the set of command-line tools that install, run, and manage the dependencies your project depends on. npm is the default package manager bundled with Node; npx runs a package binary without a global install; yarn and pnpm are faster alternatives with the same job, and pnpm in particular saves disk by hard-linking a global content-addressable store. nvm sits underneath all of them, letting you install and switch between Node versions per project so a codebase built for Node 18 doesn't break on Node 22. The mental model: a lockfile pins the exact dependency tree so every machine resolves identical versions, and the package manager is just the tool that reads package.json and reconciles it against that lockfile.",
+    "exercises": [
+      "Use nvm to install two different Node versions, switch between them with nvm use, and confirm each with node --version.",
+      "Initialize a fresh project, install one runtime dependency and one devDependency, then open package.json and the lockfile to verify each landed in the correct section.",
+      "Run a package binary such as a project scaffolder with npx without globally installing it, then explain in one line how npx differs from npm install -g."
+    ]
+  },
+  "tooling-typescript": {
+    "intro": "TypeScript is a typed superset of JavaScript that adds static types checked at compile time and then erased, producing plain JavaScript that runs anywhere JS runs. It matters because the compiler catches whole classes of bugs (typos, wrong argument shapes, null access) before code ever runs, and the types double as always-accurate documentation that powers editor autocomplete and safe refactoring. The core mental model is that types are a design-time contract with zero runtime cost: you describe the shape of your data and functions, the compiler proves your code honors those shapes, and none of it survives into the emitted bundle.",
+    "exercises": [
+      "Define an interface for a User object with a required id and an optional email, write a function that accepts it, and confirm the compiler rejects a call missing id.",
+      "Take a small existing JavaScript function, rename it to .ts, and add explicit parameter and return types until strict mode reports no errors.",
+      "Write a discriminated union type for two message kinds and a function that narrows on the discriminant field, verifying the compiler flags any unhandled case."
+    ]
+  },
+  "tooling-vite": {
+    "intro": "Vite is a modern build tool and dev server that serves your source over native ES modules during development, so the dev server starts almost instantly and only transforms the files the browser actually requests. It matters because older bundlers rebuilt the whole app on every change, and that startup and rebuild cost grew painful as projects got large; Vite keeps development fast by skipping the up-front bundle and using esbuild for dependency pre-bundling. The mental model: in dev, Vite is an on-demand module server with hot module replacement, while for production it hands off to Rollup to produce an optimized, bundled build.",
+    "exercises": [
+      "Scaffold a new Vite project with a framework template, start the dev server, and edit a component to confirm hot module replacement updates the page without a full reload.",
+      "Add an environment variable prefixed with VITE_ and read it via import.meta.env in your code, verifying it appears in the browser but an unprefixed variable does not.",
+      "Run the production build and preview it locally, then inspect the dist output to see the hashed, bundled asset filenames."
+    ]
+  },
+  "tooling-react-typescript": {
+    "intro": "React with TypeScript means writing components, props, state, and event handlers with static types so the compiler enforces that data flows through your UI correctly. It matters because props are the primary contract between components, and typing them turns a whole category of runtime mistakes (missing props, wrong shapes, misused callbacks) into immediate editor errors. The mental model: a component is a typed function from props to UI, hooks like useState and useRef carry generic type parameters that describe the values they hold, and once your props are typed the editor guides every call site.",
+    "exercises": [
+      "Write a Button component that types its props including an onClick handler and a required label, and confirm the compiler errors when a parent omits label.",
+      "Use useState with an explicit generic type for a value that starts as null and later holds an object, handling the null case in the render.",
+      "Type an onChange handler for a text input using the correct React event type and read event.target.value without a type error."
+    ]
+  },
+  "react-typescript-pro": {
+    "intro": "Pro patterns are the idioms that keep a typed React codebase maintainable as it grows: generic components, discriminated-union props for mutually exclusive states, precise typing of children and refs, and deriving types from a single source of truth instead of hand-writing them twice. They matter because naive typing tends to drift or leak `any`, quietly losing the safety TypeScript was meant to provide. The mental model is to let types be inferred and derived wherever possible, model impossible states as unrepresentable, and reserve explicit annotations for the true public contracts of a component or hook.",
+    "exercises": [
+      "Write a generic List component parameterized over its item type so the renderItem callback receives a fully typed item at every call site.",
+      "Model a component that is either in a loading, error, or loaded state using a discriminated union of props, and prove the compiler forbids passing error data while loading.",
+      "Create a custom hook that returns a typed tuple with `as const` and consume it, confirming each returned element keeps its precise type."
+    ]
+  },
+  "react-typescript-bootcamp": {
+    "intro": "The bootcamp is a capstone chapter where the toolchain, TypeScript, Vite, and React come together to build a complete, typed application end to end rather than in isolated snippets. It matters because real fluency comes from wiring the pieces up: typed data fetching, shared component contracts, routing, and forms all interacting under one strict compiler configuration. The mental model is that a whole app is a graph of typed contracts, and your job is to keep every boundary, from an API response to a form submission, honestly typed so refactors stay safe.",
+    "exercises": [
+      "Build a small typed app that fetches a list from an API, defining an interface for the response and rendering it with no `any` in the data path.",
+      "Add a typed form with controlled inputs and client-side validation, ensuring the submit handler receives a fully typed values object.",
+      "Enable strict mode across the project and resolve every resulting type error without disabling checks or casting to any."
+    ]
+  },
+  "tooling-aws-deployment": {
+    "intro": "AWS deployment is the step of publishing your built application to Amazon's cloud so real users can reach it over the internet. For a typical static frontend, the pattern is to upload the production build to an S3 bucket and serve it globally through a CloudFront CDN with HTTPS, while dynamic backends run on services like EC2, Lambda, or containers. It matters because a build on your laptop helps no one, and understanding the storage, CDN, and DNS layers lets you ship reliably and control cost. The mental model: S3 holds the static files, CloudFront caches and distributes them at edge locations, and a DNS record points your domain at that distribution.",
+    "exercises": [
+      "Create an S3 bucket, upload a production build, and serve it through a CloudFront distribution, then load the site over the CloudFront HTTPS URL.",
+      "Configure CloudFront to route unknown paths back to index.html so a single-page app's client-side routes resolve on direct load and refresh.",
+      "Set up an IAM policy scoped to only the deployment bucket and use those credentials to push a build, confirming access outside the bucket is denied."
+    ]
+  }
+}

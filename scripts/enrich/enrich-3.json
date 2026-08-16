@@ -1,0 +1,66 @@
+{
+  "react-introduction": {
+    "intro": "React is a JavaScript library for building user interfaces out of small, reusable pieces called components. It matters because it lets you describe what the UI should look like for a given state and then keeps the DOM in sync as that state changes, so you stop writing manual, error-prone DOM updates. The core mental model is declarative: you express UI as a function of state, and React handles the how of applying changes efficiently.",
+    "exercises": [
+      "Write a one-paragraph comparison in your own words of imperative DOM manipulation versus React's declarative approach, naming one concrete pain point React removes.",
+      "Sketch a simple page (for example a todo list) and break it into a tree of named components, labeling which data each component owns.",
+      "List three problems React was designed to solve and match each to a feature you expect to use later (components, state, reconciliation)."
+    ]
+  },
+  "react-getting-started-with-react": {
+    "intro": "Getting started with React means scaffolding a project with a build tool such as Vite and understanding JSX, the syntax that lets you write markup-like expressions inside JavaScript. This matters because JSX and the component/props model are the foundation everything else builds on, and a correct project setup removes friction early. The mental model is that a component is just a function returning JSX, and props are the read-only inputs a parent passes down to configure a child.",
+    "exercises": [
+      "Scaffold a new React app with Vite, delete the boilerplate, and render a single component that displays your name and today's date.",
+      "Build a Greeting component that takes a name prop and renders a personalized message, then render it three times with different names from a parent.",
+      "Create a component that receives an array prop and uses map to render a list, giving each item a stable key and verifying no key warning appears in the console."
+    ]
+  },
+  "react-states-and-effects": {
+    "intro": "State is the data a component owns and can change over time, managed with the useState hook, while effects (useEffect) let a component synchronize with things outside React such as network requests, timers, or subscriptions. This matters because interactivity and data loading are what make apps useful, and misusing them causes stale values or infinite loops. The mental model is that a state update triggers a re-render, and an effect runs after render, re-running only when the values in its dependency array change.",
+    "exercises": [
+      "Build a counter with useState that has increment, decrement, and reset buttons, and confirm updates never mutate state directly.",
+      "Write a component that fetches data from a public API inside useEffect on mount, showing loading, error, and loaded states, with a cleanup that avoids setting state after unmount.",
+      "Create a controlled text input whose value lives in state, then add a second element that derives and displays its character count to prove the single source of truth."
+    ]
+  },
+  "react-class-components": {
+    "intro": "Class components are the older way of writing stateful React components, using an ES6 class with a render method, a this.state object, and lifecycle methods like componentDidMount. This matters because you will still encounter them in existing codebases and tutorials, and understanding lifecycle methods clarifies what hooks replaced. The mental model is that lifecycle methods map to phases (mounting, updating, unmounting) that useState and useEffect now cover in function components.",
+    "exercises": [
+      "Rewrite a small function component with useState as an equivalent class component using this.state and this.setState, and confirm identical behavior.",
+      "Map the lifecycle methods componentDidMount, componentDidUpdate, and componentWillUnmount to the useEffect patterns that replace them in a short written note.",
+      "Take a class component that fetches data in componentDidMount and convert it to a function component with useEffect, keeping the loading and error handling intact."
+    ]
+  },
+  "react-react-testing": {
+    "intro": "React testing uses tools like Jest or Vitest together with React Testing Library to verify components behave correctly from the user's point of view rather than testing implementation details. This matters because tests catch regressions and let you refactor with confidence, and Testing Library's user-centric queries push you toward accessible markup. The mental model is to render a component, query for what a user would see, simulate interaction, and assert on the resulting output.",
+    "exercises": [
+      "Write a test that renders a component and asserts expected text is present using a role- or text-based query rather than a CSS selector.",
+      "Test a button that toggles a message by simulating a click with userEvent and asserting the message appears and then disappears.",
+      "Write a test for a component that fetches data, mocking the network call and asserting the loading state gives way to the rendered result."
+    ]
+  },
+  "react-the-react-ecosystem": {
+    "intro": "The React ecosystem is the surrounding set of libraries you compose with React for routing, state management, styling, and data fetching, since React itself is deliberately minimal. This matters because real apps need navigation and shared state, and knowing the common choices (React Router, Redux or Zustand, TanStack Query) helps you pick the right tool instead of reinventing it. The mental model is that React is the core rendering layer and the ecosystem fills specific gaps around it.",
+    "exercises": [
+      "Add React Router to an app with at least two pages and a navigation bar, and confirm the URL changes without a full page reload.",
+      "Introduce a route parameter (for example a detail page by id) and read that parameter inside the target component to display matching content.",
+      "Write a short comparison of when you would reach for local state, React Context, or a dedicated state library, giving one concrete scenario for each."
+    ]
+  },
+  "react-more-react-concepts": {
+    "intro": "This chapter covers the intermediate concepts that make larger apps maintainable: Context for passing data without prop drilling, refs for reaching imperative DOM handles, memoization with useMemo, useCallback, and React.memo, and custom hooks for extracting reusable logic. It matters because these tools solve real scaling problems around performance and code reuse once components multiply. The mental model is that each is a targeted escape hatch or optimization, used when the default prop-and-state flow becomes awkward, not by default.",
+    "exercises": [
+      "Refactor a component tree that passes a prop through three levels to use Context instead, and verify the intermediate components no longer receive that prop.",
+      "Extract repeated stateful logic (for example form input handling) into a custom hook and reuse it in two different components.",
+      "Use a ref to focus a text input automatically when a component mounts, confirming the cursor lands in the field."
+    ]
+  },
+  "react-conclusion": {
+    "intro": "The conclusion consolidates what you have learned across the React path and points you toward building complete projects and continued study. It matters because React skills solidify through applied practice, not passive reading, and a portfolio project is the clearest proof of understanding. The mental model is that you now have the core primitives (components, props, state, effects) and the ecosystem knowledge to assemble them into real applications.",
+    "exercises": [
+      "Plan and build a small complete app (such as a weather dashboard or a shopping list) that combines components, state, effects, and routing.",
+      "Review one earlier exercise and refactor it applying at least one concept from later chapters, noting what improved.",
+      "Write a short retrospective listing three React topics you feel solid on and two you want to revisit, with a next step for each weak spot."
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "react-introduction": [
+    "React – The library for web and native user interfaces — https://react.dev/",
+    "Quick Start — https://react.dev/learn",
+    "Thinking in React — https://react.dev/learn/thinking-in-react"
+  ],
+  "react-getting-started-with-react": [
+    "Your First Component — https://react.dev/learn/your-first-component",
+    "Writing Markup with JSX — https://react.dev/learn/writing-markup-with-jsx",
+    "createRoot — https://react.dev/reference/react-dom/client/createRoot",
+    "Creating a React App — https://react.dev/learn/creating-a-react-app"
+  ],
+  "react-states-and-effects": [
+    "State: A Component's Memory — https://react.dev/learn/state-a-components-memory",
+    "useState — https://react.dev/reference/react/useState",
+    "Synchronizing with Effects — https://react.dev/learn/synchronizing-with-effects",
+    "useEffect — https://react.dev/reference/react/useEffect"
+  ],
+  "react-class-components": [
+    "Component (class API reference) — https://react.dev/reference/react/Component",
+    "setState — https://react.dev/reference/react/Component#setstate",
+    "React.Component (legacy docs) — https://legacy.reactjs.org/docs/react-component.html",
+    "State and Lifecycle (legacy docs) — https://legacy.reactjs.org/docs/state-and-lifecycle.html"
+  ],
+  "react-react-testing": [
+    "React Testing Library — https://testing-library.com/docs/react-testing-library/intro/",
+    "Vitest — https://vitest.dev/",
+    "Jest — https://jestjs.io/",
+    "jest-dom custom matchers — https://github.com/testing-library/jest-dom"
+  ],
+  "react-the-react-ecosystem": [
+    "React Router — https://reactrouter.com/",
+    "Vite — https://vite.dev/",
+    "Redux Toolkit — https://redux-toolkit.js.org/",
+    "React Frameworks — https://react.dev/learn/creating-a-react-app"
+  ],
+  "react-more-react-concepts": [
+    "Passing Data Deeply with Context — https://react.dev/learn/passing-data-deeply-with-context",
+    "useContext — https://react.dev/reference/react/useContext",
+    "useReducer — https://react.dev/reference/react/useReducer",
+    "memo — https://react.dev/reference/react/memo"
+  ],
+  "react-conclusion": [
+    "React Server Components — https://react.dev/reference/rsc/server-components",
+    "Build a React App from Scratch — https://react.dev/learn/build-a-react-app-from-scratch",
+    "Next.js Documentation — https://nextjs.org/docs"
+  ]
+}

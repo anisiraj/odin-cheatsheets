@@ -1,0 +1,50 @@
+{
+  "foundations-introduction": [
+    "The Odin Project — Introduction to Web Development — https://www.theodinproject.com/lessons/foundations-introduction-to-web-development",
+    "MDN — How the web works — https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works",
+    "MDN — What is a web server? — https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_web_server",
+    "MDN — What is a URL? — https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_URL"
+  ],
+  "foundations-prerequisites": [
+    "The Odin Project — Foundations Course — https://www.theodinproject.com/paths/foundations/courses/foundations",
+    "MDN — Installing basic software — https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup/Installing_software",
+    "MDN — Command line crash course — https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Environment_setup/Command_line",
+    "Visual Studio Code — Documentation — https://code.visualstudio.com/docs"
+  ],
+  "foundations-git-basics": [
+    "Pro Git (official book) — https://git-scm.com/book/en/v2",
+    "Git — Reference documentation — https://git-scm.com/docs",
+    "GitHub Docs — Get started — https://docs.github.com/en/get-started",
+    "GitHub Docs — About Git — https://docs.github.com/en/get-started/using-git/about-git"
+  ],
+  "foundations-html-foundations": [
+    "MDN — Structuring content with HTML — https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content",
+    "MDN — HTML: HyperText Markup Language — https://developer.mozilla.org/en-US/docs/Web/HTML",
+    "MDN — HTML element reference — https://developer.mozilla.org/en-US/docs/Web/HTML/Element",
+    "MDN — Web forms — https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms"
+  ],
+  "foundations-css-foundations": [
+    "MDN — CSS: Cascading Style Sheets — https://developer.mozilla.org/en-US/docs/Web/CSS",
+    "MDN — CSS selectors — https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_selectors",
+    "MDN — Introduction to the CSS box model — https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_box_model/Introduction_to_the_CSS_box_model",
+    "MDN — Introducing the CSS cascade — https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_cascade/Cascade"
+  ],
+  "foundations-flexbox": [
+    "MDN — Flexbox — https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Flexbox",
+    "MDN — Basic concepts of flexbox — https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout/Basic_concepts_of_flexbox",
+    "CSS-Tricks — A Complete Guide to Flexbox — https://css-tricks.com/snippets/css/a-guide-to-flexbox/",
+    "W3C — CSS Flexible Box Layout Module Level 1 — https://www.w3.org/TR/css-flexbox-1/"
+  ],
+  "foundations-javascript-basics": [
+    "MDN — Dynamic scripting with JavaScript — https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting",
+    "MDN — JavaScript Guide — https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+    "MDN — Introduction to the DOM — https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Introduction",
+    "MDN — Introduction to events — https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events"
+  ],
+  "foundations-conclusion": [
+    "The Odin Project — Introduction to Web Development (career paths) — https://www.theodinproject.com/lessons/foundations-introduction-to-web-development",
+    "The Odin Project — Foundations Course — https://www.theodinproject.com/paths/foundations/courses/foundations",
+    "roadmap.sh — Full Stack Developer Roadmap — https://roadmap.sh/full-stack",
+    "roadmap.sh — Frontend Developer Roadmap — https://roadmap.sh/frontend"
+  ]
+}

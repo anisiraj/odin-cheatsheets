@@ -1,0 +1,38 @@
+{
+  "tooling-toolchain": [
+    "npm Docs — https://docs.npmjs.com/",
+    "npx | npm Docs — https://docs.npmjs.com/cli/v10/commands/npx",
+    "pnpm — https://pnpm.io/",
+    "nvm (Node Version Manager) — https://github.com/nvm-sh/nvm"
+  ],
+  "tooling-typescript": [
+    "The TypeScript Handbook — https://www.typescriptlang.org/docs/handbook/intro.html",
+    "tsconfig Reference — https://www.typescriptlang.org/tsconfig",
+    "TSConfig Bases — https://github.com/tsconfig/bases"
+  ],
+  "tooling-vite": [
+    "Vite Guide — https://vite.dev/guide/",
+    "Configuring Vite — https://vite.dev/config/",
+    "Vite Features — https://vite.dev/guide/features.html"
+  ],
+  "tooling-react-typescript": [
+    "Using TypeScript – React — https://react.dev/learn/typescript",
+    "React TypeScript Cheatsheet — https://react-typescript-cheatsheet.netlify.app/",
+    "TypeScript & JSX Docs — https://www.typescriptlang.org/docs/handbook/jsx.html"
+  ],
+  "react-typescript-pro": [
+    "Zod — https://zod.dev/",
+    "TanStack Query — https://tanstack.com/query/latest",
+    "React Hook Form — https://react-hook-form.com/"
+  ],
+  "react-typescript-bootcamp": [
+    "React Documentation — https://react.dev/",
+    "Next.js Documentation — https://nextjs.org/docs",
+    "Using TypeScript – React — https://react.dev/learn/typescript"
+  ],
+  "tooling-aws-deployment": [
+    "AWS Amplify Hosting Documentation — https://docs.amplify.aws/",
+    "Hosting a static website using Amazon S3 — https://docs.aws.amazon.com/AmazonS3/latest/userguide/WebsiteHosting.html",
+    "What is Amazon CloudFront? — https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+  ]
+}

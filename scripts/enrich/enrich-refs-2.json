@@ -1,0 +1,47 @@
+{
+  "javascript-introduction": [
+    "JavaScript | The Odin Project — https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript",
+    "MDN JavaScript Guide — https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+    "The Modern JavaScript Tutorial (javascript.info) — https://javascript.info/",
+    "MDN Dynamic scripting with JavaScript — https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting"
+  ],
+  "javascript-organizing-your-javascript-code": [
+    "MDN Object prototypes — https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Advanced_JavaScript_objects/Object_prototypes",
+    "MDN Inheritance and the prototype chain — https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Inheritance_and_the_prototype_chain",
+    "MDN Classes — https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes",
+    "MDN JavaScript modules — https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules"
+  ],
+  "javascript-javascript-in-the-real-world": [
+    "ESLint — Getting Started — https://eslint.org/docs/latest/use/getting-started",
+    "Prettier — https://prettier.io/docs/",
+    "MDN Client-side form validation — https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation",
+    "MDN Using HTML form validation and the Constraint Validation API — https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation"
+  ],
+  "javascript-asynchronous-javascript-and-apis": [
+    "MDN Using promises — https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises",
+    "MDN async function — https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function",
+    "MDN Using the Fetch API — https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+    "javascript.info Event loop: microtasks and macrotasks — https://javascript.info/event-loop"
+  ],
+  "javascript-testing-javascript": [
+    "Jest — Getting Started — https://jestjs.io/docs/getting-started",
+    "Jest — Using Matchers — https://jestjs.io/docs/using-matchers",
+    "Jest — Expect API reference — https://jestjs.io/docs/expect"
+  ],
+  "javascript-a-bit-of-computer-science": [
+    "MDN Recursion (Functions guide) — https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions#recursion",
+    "javascript.info Recursion and stack — https://javascript.info/recursion",
+    "Big-O Cheat Sheet — https://www.bigocheatsheet.com/"
+  ],
+  "javascript-intermediate-git": [
+    "Pro Git — Rewriting History — https://git-scm.com/book/en/v2/Git-Tools-Rewriting-History",
+    "git-rebase Documentation — https://git-scm.com/docs/git-rebase",
+    "git-reset Documentation — https://git-scm.com/docs/git-reset",
+    "git-reflog Documentation — https://git-scm.com/docs/git-reflog"
+  ],
+  "javascript-finishing-up-with-javascript": [
+    "Project: Battleship | The Odin Project — https://www.theodinproject.com/lessons/node-path-javascript-battleship",
+    "Jest — Getting Started — https://jestjs.io/docs/getting-started",
+    "Jest — Setup and Teardown — https://jestjs.io/docs/setup-teardown"
+  ]
+}

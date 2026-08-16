@@ -1,0 +1,66 @@
+{
+  "javascript-introduction": {
+    "intro": "This chapter reintroduces JavaScript as the language of the browser and, increasingly, the server, revisiting the fundamentals of variables, data types, functions, and control flow. It matters because everything that follows builds on a solid grasp of how values behave and how code executes, so shaky fundamentals compound into hard-to-debug problems later. The core mental model is that JavaScript runs single-threaded, top to bottom, evaluating expressions and calling functions while the runtime manages an execution context around your code.",
+    "exercises": [
+      "Write a function that takes a temperature in Celsius and returns it in Fahrenheit, then log the results for -40, 0, and 100 and confirm the outputs are -40, 32, and 212.",
+      "Predict the output of a snippet mixing let, const, and var declarations in and out of a block scope, then run it and reconcile any surprises with your prediction.",
+      "Implement a small calculator object with add, subtract, multiply, and divide methods, and verify each returns the correct number and that divide by zero returns Infinity."
+    ]
+  },
+  "javascript-organizing-your-javascript-code": {
+    "intro": "This chapter covers structuring code with objects, factory functions, the module pattern, and ES6 modules so that a growing program stays readable and maintainable. It matters because unstructured scripts quickly become tangled, and good organization lets you hide implementation details, avoid naming collisions, and reuse logic. The core mental model is encapsulation through closures and modules: expose a small public interface while keeping internal state and helpers private.",
+    "exercises": [
+      "Refactor a set of loosely related functions and global variables into a single factory function that returns an object exposing only the intended public methods.",
+      "Convert a module-pattern IIFE into two separate ES6 module files using import and export, and confirm the app still runs when loaded with type=module.",
+      "Build a counter using the module pattern that exposes increment, decrement, and value methods while keeping the count variable inaccessible from outside."
+    ]
+  },
+  "javascript-javascript-in-the-real-world": {
+    "intro": "This chapter connects the language to professional practice, covering topics like linters, formatters, package managers, and the general expectations of writing JavaScript that others will read and maintain. It matters because real-world code lives in teams and toolchains, where consistency and tooling catch mistakes before they ship. The core mental model is that your editor, linter, and build tools form a feedback loop that enforces conventions and surfaces errors early, freeing you to focus on logic.",
+    "exercises": [
+      "Add ESLint and Prettier to an existing project, fix every reported issue, and confirm a clean run with no warnings or errors.",
+      "Install a package from npm, import one of its functions into your code, and verify it works while inspecting how it appears in package.json and node_modules.",
+      "Configure an npm script that runs your linter, then intentionally introduce a style violation and confirm the script fails."
+    ]
+  },
+  "javascript-asynchronous-javascript-and-apis": {
+    "intro": "This chapter explains how JavaScript handles operations that take time, moving from callbacks to promises to async/await, and how to fetch data from web APIs. It matters because network requests, timers, and user interactions cannot block the single thread, so asynchronous code keeps the interface responsive. The core mental model is the event loop: long-running work is handed off and its result is queued as a callback or a resolved promise, running later once the call stack is clear.",
+    "exercises": [
+      "Use fetch to request data from a public JSON API, then log a specific nested field from the response, handling both success and network failure paths.",
+      "Rewrite a promise chain that uses .then and .catch into an equivalent async function using await and try/catch, and confirm identical behavior.",
+      "Build a small page that fetches and displays a random image or fact from an API on button click, showing a loading state while the request is in flight."
+    ]
+  },
+  "javascript-testing-javascript": {
+    "intro": "This chapter introduces automated testing with a framework such as Jest, covering how to write unit tests, run them, and think about testable code. It matters because tests document intended behavior, catch regressions as code changes, and give you the confidence to refactor. The core mental model is arrange-act-assert: set up inputs, run the code under test, and assert that the output matches expectations, with pure functions being the easiest things to test.",
+    "exercises": [
+      "Write a suite of Jest tests for a pure function like a string capitalizer or array sum, covering a typical case, an empty input, and an edge case.",
+      "Take a function that mixes logic with DOM manipulation, extract the pure logic into its own function, and write passing tests for it in isolation.",
+      "Introduce a deliberate bug into tested code, watch the relevant test fail with a clear message, then fix it and confirm the suite goes green."
+    ]
+  },
+  "javascript-a-bit-of-computer-science": {
+    "intro": "This chapter dips into core computer science concepts such as recursion, common data structures, and algorithmic thinking, including notions of time and space efficiency. It matters because these ideas underpin problem-solving in interviews and in real systems where choosing the right approach affects performance. The core mental model is that a problem can often be broken into smaller self-similar subproblems, and that different solutions carry different costs which Big O notation lets you compare.",
+    "exercises": [
+      "Implement a factorial or Fibonacci function both recursively and iteratively, then compare their behavior on large inputs and note where recursion hits limits.",
+      "Write a recursive function that sums all numbers in an arbitrarily nested array, and verify it against several inputs with varying depth.",
+      "Implement a merge sort or binary search and describe its Big O time complexity, confirming correctness with a set of test arrays."
+    ]
+  },
+  "javascript-intermediate-git": {
+    "intro": "This chapter goes beyond basic commits into branching, merging, rebasing, and cleaning up history, along with collaboration workflows using remotes and pull requests. It matters because version control is how developers work together without overwriting each other and how they recover from mistakes. The core mental model is that Git is a graph of commits, and branches are just movable pointers into that graph, so most operations are really about moving or rewriting those pointers safely.",
+    "exercises": [
+      "Create a feature branch, make several commits, then use interactive rebase to squash them into one clean commit before merging into main.",
+      "Deliberately create a merge conflict between two branches, resolve it by hand, and complete the merge with a commit that keeps both changes.",
+      "Amend the message of your most recent commit and undo a commit with git reset, verifying with git log that history reflects each change."
+    ]
+  },
+  "javascript-finishing-up-with-javascript": {
+    "intro": "This capstone chapter ties the course together, revisiting the OOP principles, SOLID-style design ideas, and patterns that separate throwaway scripts from maintainable applications. It matters because knowing syntax is not the same as designing software, and the habits formed here shape the quality of everything you build next. The core mental model is single responsibility and loose coupling: each piece of code should do one thing well and depend on abstractions rather than concrete details.",
+    "exercises": [
+      "Refactor a monolithic function into several smaller functions or classes, each with a single clear responsibility, and confirm the app still behaves identically.",
+      "Take an existing project and separate its data logic from its DOM rendering so the core logic could run without a browser.",
+      "Review a past project against the single responsibility principle, identify one class or module doing too much, and split it into cohesive parts."
+    ]
+  }
+}

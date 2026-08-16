@@ -1,0 +1,66 @@
+{
+  "foundations-introduction": {
+    "intro": "The Introduction orients you to how the course works and what a web developer actually does: writing the HTML, CSS, and JavaScript that browsers turn into pages and apps. It matters because setting the right expectations early — that progress comes from building projects and getting stuck, not from watching passively — is the single biggest predictor of finishing. The core mental model is that you are learning a craft through deliberate practice, so treat every lesson as scaffolding for something you build yourself.",
+    "exercises": [
+      "Write a one-paragraph statement of why you are learning web development and what you want to have built in six months, then save it where you will see it weekly.",
+      "Skim the full list of Foundations lessons and estimate a realistic weekly time budget, producing a simple schedule you can actually keep.",
+      "Explain out loud, in under a minute, the difference between what HTML, CSS, and JavaScript each do, and check yourself against a reliable source."
+    ]
+  },
+  "foundations-prerequisites": {
+    "intro": "Prerequisites cover the tooling and environment you need before writing code: a proper operating system setup, a code editor like VS Code, a modern browser with developer tools, and a working command line. This matters because a broken or improvised environment produces confusing errors that have nothing to do with the code you are trying to learn. The mental model is that your machine is a workshop — get the tools installed and configured once, correctly, so friction never distracts from the actual learning.",
+    "exercises": [
+      "Install VS Code and a modern browser, then open an HTML file from the editor and confirm it renders in the browser you opened it with.",
+      "Open your browser's developer tools, find the Console and Elements tabs, and change one piece of text on a live page to confirm the tools work.",
+      "Using the terminal, create a projects directory, make a subfolder inside it, and list its contents to verify your navigation commands work."
+    ]
+  },
+  "foundations-git-basics": {
+    "intro": "Git is a version control system that records snapshots of your project over time, and GitHub is a service for hosting those snapshots remotely and sharing them. It matters because version control is how professional developers save work safely, undo mistakes, and collaborate without overwriting each other; it is also how you will submit and showcase every project you build. The core mental model is a timeline of commits you author locally, then push to a remote — each commit a checkpoint you can return to.",
+    "exercises": [
+      "Create a new GitHub repository, clone it locally, add a file, then stage, commit, and push it, and confirm the file appears on GitHub.",
+      "Make two separate commits with clear messages, then run the log command to view the history and describe what each commit changed.",
+      "Intentionally edit a file, then use Git to discard the change and restore the file to its last committed state without deleting it manually."
+    ]
+  },
+  "foundations-html-foundations": {
+    "intro": "HTML is the markup language that defines the structure and meaning of a web page — headings, paragraphs, lists, links, images, and the containers that group them. It matters because HTML is the skeleton every site is built on, and using semantically correct elements makes pages accessible to screen readers and understandable to search engines. The mental model is a nested tree of elements: each tag wraps content and can contain other tags, forming the document that the browser reads top to bottom.",
+    "exercises": [
+      "Build a single page with a boilerplate document structure containing a heading, two paragraphs, an image with alt text, and a link that opens in a new tab.",
+      "Create a page that uses an ordered list, an unordered list, and a nested list, and verify the nesting renders with correct indentation in the browser.",
+      "Mark up a short recipe using semantic elements for its title, ingredients, and steps, then validate the HTML against a validator with zero errors."
+    ]
+  },
+  "foundations-css-foundations": {
+    "intro": "CSS is the language that controls how HTML looks — colors, fonts, spacing, sizing, and layout — by matching selectors to elements and applying declarations. It matters because separating presentation from structure keeps code maintainable, and understanding how the cascade, specificity, and inheritance resolve competing rules is what turns guesswork into control. The core mental model is that every rule targets elements via a selector and that when rules conflict, the browser picks a winner by specificity and source order, with each element sitting inside a box of content, padding, border, and margin.",
+    "exercises": [
+      "Style a paragraph three ways — using an element selector, a class, and an ID — then predict which declaration wins before checking in the browser.",
+      "Give a box explicit width, padding, border, and margin, then use dev tools to confirm its total rendered size matches the box model you expect.",
+      "Recreate a simple two-color card with rounded corners and readable spacing using only external CSS, keeping all styles out of the HTML file."
+    ]
+  },
+  "foundations-flexbox": {
+    "intro": "Flexbox is a CSS layout model for arranging items in a single row or column and distributing space among them along that axis. It matters because it replaces older hacks with a predictable system for alignment, spacing, and responsive behavior, and it is the workhorse for most component-level layouts you will build. The mental model is a flex container with a main axis and a cross axis: you set direction, then control how children grow, shrink, and align relative to those two axes.",
+    "exercises": [
+      "Build a horizontal navigation bar of four links using flex, spacing them evenly and vertically centering them within the bar.",
+      "Create three cards that share a row and stretch to equal height, then make them wrap to a new line when the viewport gets narrow.",
+      "Center a single box both horizontally and vertically inside a full-height container using only flex properties, with no margins for positioning."
+    ]
+  },
+  "foundations-javascript-basics": {
+    "intro": "JavaScript is the programming language that makes pages interactive: it runs in the browser and can read and change the page, respond to events, and compute results. It matters because HTML and CSS are static, so any behavior — a button that reacts, a form that validates, content that updates — comes from JavaScript. The core mental model is variables holding values, functions packaging reusable logic, and the DOM as a live object representing the page that your code manipulates in response to user events.",
+    "exercises": [
+      "Write a function that takes two numbers and an operator string and returns the result, then test it against all four basic arithmetic operations.",
+      "Link a script to a page and use it to change a heading's text and background color when a button is clicked, verifying the change on click.",
+      "Loop over an array of names and, for each, add a new list item to the page, confirming every name appears in order in the rendered list."
+    ]
+  },
+  "foundations-conclusion": {
+    "intro": "The Conclusion consolidates the Foundations: you can now structure pages with HTML, style and lay them out with CSS and Flexbox, add behavior with JavaScript, and track everything in Git. It matters because this is the checkpoint where scattered lessons become a coherent skill set and where you prove it by building something end to end rather than following steps. The mental model going forward is that every future topic layers onto these fundamentals, so a solid grasp here makes everything after it faster to learn.",
+    "exercises": [
+      "Build and deploy one small multi-section page that uses semantic HTML, external CSS with a flex layout, and at least one JavaScript interaction.",
+      "Push that project to GitHub with a clear commit history and a short README describing what it does and how to run it.",
+      "List three Foundations concepts you still find shaky and write one sentence each on how you will practice them before moving on."
+    ]
+  }
+}
