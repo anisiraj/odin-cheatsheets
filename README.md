@@ -6,6 +6,8 @@ and web-platform **nuances and gotchas** — not beginner hand-holding.
 
 Courses covered: **Foundations**, **JavaScript**, **React**.
 
+🔗 **Live site:** https://anisiraj.github.io/odin-cheatsheets/
+
 ## What this is
 
 - One self-contained, printable HTML cheatsheet per course **section** (chapter).
@@ -99,3 +101,10 @@ Open [`index.html`](index.html) for the browsable hub. 24 sections across three 
 - [The React Ecosystem](cheatsheets/react-the-react-ecosystem.html) — Router, tooling, common libraries
 - [More React Concepts](cheatsheets/react-more-react-concepts.html) — Context API, useReducer, memoization nuances
 - [Conclusion](cheatsheets/react-conclusion.html) — next steps: metaframeworks, RSC, patterns
+
+## Credits & license
+
+These are original summary notes that **reference** [The Odin Project](https://www.theodinproject.com/)
+curriculum and the docs each lesson assigns (MDN, javascript.info, react.dev). All curriculum
+credit goes to The Odin Project and those sources. No license file yet — add one (MIT for the code,
+or CC BY for the notes) before reuse.
