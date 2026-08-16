@@ -1,0 +1,172 @@
+<meta charset="utf-8">
+<title>JavaScript in the Real World Cheat Sheet</title>
+<style>
+:root{--accent:#8250df}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>JavaScript in the Real World</h1>
+<div class="sub">JavaScript &middot; grounded, verified</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li>You <b>ship source to browsers you don't control</b>. So you write modern JS, then <b>transpile down</b> (Babel) + <b>polyfill</b> missing APIs. There's no single target runtime like a compiled language.</li>
+<li>The language name and <b>the spec are separate</b>: JS <i>conforms to</i> <b>ECMAScript</b> (Ecma-262), steered by <b>TC39</b>. Yearly releases; features arrive through numbered <b>stages</b>.</li>
+<li>Tooling is <b>not built in</b>. Linting (<b>ESLint</b>) and formatting (<b>Prettier</b>) are separate npm dev-deps + config files in the repo — not a bundled <code>gofmt</code>/<code>rustfmt</code>. Editor plugins are convenience, <b class="warn">not the source of truth</b>.</li>
+<li>The browser ships a whole <b>Constraint Validation API</b> (HTML attributes + JS) for forms — but it's <b class="warn">UX only, never a security boundary</b>. Always re-validate on the server.</li>
+<li><code>:invalid</code> paints a <b>pristine field red on load</b>; use <code>:user-invalid</code> to wait for interaction.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Linting: ESLint vs Prettier</h2>
+<pre># dev deps, committed to the repo (not just an IDE plugin)
+npm install --save-dev eslint prettier
+npm init @eslint/config@latest   # scaffolds eslint.config.js
+npx eslint .        # lint   (add --fix to auto-fix)
+npx prettier --write .   # format files in place</pre>
+<ul>
+<li><b>ESLint = linter</b>: static analysis for <b>bugs + code-quality</b> rules (unused vars, <code>no-undef</code>, bad patterns). Can auto-fix some.</li>
+<li><b>Prettier = formatter</b>: rewrites <b>layout only</b> (indent, quotes, wrapping). Opinionated, few options <b>by design</b> — kills bikeshedding.</li>
+<li>Use <b>both</b>. ESLint's <code>recommended</code> set doesn't clash with Prettier defaults; hand formatting decisions to Prettier and keep ESLint for logic.</li>
+<li>Config <b>lives in the project</b> so CI + teammates get identical results. Extensions just surface it.</li>
+</ul>
+</div>
+
+<div class="card"><h2>ESLint config gotcha (not in lesson)</h2>
+<ul>
+<li>ESLint 9 defaults to <b>flat config</b>: a single <code>eslint.config.js</code> exporting an array. The old <code>.eslintrc.*</code> + <code>extends</code> string format is <b>legacy</b>.</li>
+<li>Copying an old tutorial's <code>.eslintrc.json</code> into ESLint 9 can silently do nothing — check which format your version expects.</li>
+<li>If ESLint <i>and</i> Prettier both format, disable ESLint's stylistic rules (historically <code>eslint-config-prettier</code>) so they don't fight.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Form validation: HTML built-ins</h2>
+<pre>&lt;form novalidate&gt;
+  &lt;input type="email" required minlength="8" /&gt;
+  &lt;input type="text" pattern="\d{5}" title="ZIP" /&gt;
+  &lt;input type="number" min="0" max="10" step="1" /&gt;
+&lt;/form&gt;</pre>
+<ul>
+<li>Attributes: <code>required</code>, <code>minlength</code>/<code>maxlength</code>, <code>min</code>/<code>max</code>, <code>step</code>, <code>type</code> (email/url/number), <code>pattern</code>.</li>
+<li><b class="warn"><code>pattern</code> is full-string anchored</b> — implicitly <code>^(?:...)$</code>. A partial match won't pass.</li>
+<li>An <b>empty non-required</b> field is <b>valid</b>. <code>type="number"</code> with junk typed in → <code>badInput</code>.</li>
+<li><code>maxlength</code> blocks extra typing; <code>minlength</code>/length flags only report against <b>user</b> input, not values you set in JS.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Constraint Validation API (JS)</h2>
+<pre>el.checkValidity()   // bool; fires 'invalid' event, no UI
+el.reportValidity()  // bool; shows native error bubble
+el.setCustomValidity("msg") // non-empty =&gt; invalid; "" clears
+el.validationMessage // localized text ("" if valid)
+el.willValidate      // is this element validated?
+el.validity          // ValidityState (read-only flags)</pre>
+<ul>
+<li><code>validity</code> flags: <code>valueMissing</code>, <code>typeMismatch</code>, <code>patternMismatch</code>, <code>tooShort</code>/<code>tooLong</code>, <code>rangeUnderflow</code>/<code>rangeOverflow</code>, <code>stepMismatch</code>, <code>badInput</code>, <code>customError</code>, <code>valid</code>.</li>
+<li><b class="warn">Reset trap:</b> <code>setCustomValidity("")</code> must run <b>before</b> re-checking every time — a stale non-empty message keeps the field stuck invalid forever.</li>
+<li>Available on <code>input</code>, <code>select</code>, <code>textarea</code>, <code>button</code>, <code>fieldset</code>, <code>output</code>, and the <code>form</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Live validation + <code>novalidate</code></h2>
+<pre>input.addEventListener("input", () =&gt; {
+  input.setCustomValidity("");        // RESET first
+  if (input.validity.valueMissing)
+    input.setCustomValidity("Required");
+  msg.textContent = input.validationMessage;
+});
+form.addEventListener("submit", (e) =&gt; {
+  if (!form.checkValidity()) e.preventDefault();
+});</pre>
+<ul>
+<li>Odin's brief: put <code>novalidate</code> on the <code>&lt;form&gt;</code> so <b>all</b> validation runs in your JS (no native bubbles), and validate <b>as you type</b>, not only on submit.</li>
+<li>Still call <code>preventDefault()</code> to block a bad submit.</li>
+<li>Wire error text to an <code>aria-live="polite"</code> region for screen readers.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Validation CSS: <code>:user-invalid</code></h2>
+<pre>input:invalid       { border:2px solid red; } /* on load too */
+input:user-invalid  { border:2px solid red; } /* after use  */
+input:user-valid    { border:2px solid green; }</pre>
+<ul>
+<li><code>:valid</code>/<code>:invalid</code> match <b>immediately</b> — a required field is red before the user types anything.</li>
+<li><code>:user-valid</code>/<code>:user-invalid</code> apply only <b>after interaction</b> (blur / submit attempt), so pristine forms look clean. <span class="ok">Baseline since Nov 2023.</span></li>
+<li>Related: <code>:required</code>, <code>:in-range</code>/<code>:out-of-range</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>ECMAScript &amp; transpilation</h2>
+<pre>// JS conforms to ECMAScript (Ecma-262), run by TC39.
+// ES6 == ES2015; annual since: ES2016, ES2017, ...
+// proposals move stage 0 -&gt; 4  (4 = in the spec)</pre>
+<ul>
+<li>New <b>syntax</b> won't parse in old browsers → <b>Babel transpiles</b> it to equivalent older syntax.</li>
+<li>New <b>built-ins/APIs</b> (e.g. <code>Array.prototype.at</code>, <code>Promise.allSettled</code>) aren't syntax → they need a <b>polyfill</b> (<code>core-js</code>) at runtime, not transpiling.</li>
+<li>Check real support on <b>caniuse</b>; ES2015+ is now near-universal, but the workflow matters for newer features.</li>
+</ul>
+<pre>[10,20,30].at(-1)          // 30            ES2022
+Object.hasOwn(o, "x")      //               ES2022
+"a-a".replaceAll("a","b")  // "b-b"         ES2021
+obj?.a ?? fallback         //               ES2020</pre>
+</div>
+
+<div class="card"><h2>Gotchas (verified in Node)</h2>
+<pre>/^(?:\d{5})$/.test("abc12345")  // false: pattern is
+                                //  full-string anchored
+0 ?? "d"   // 0        |  0 || "d"    // "d"
+"" ?? "d"  // ""       |  "" || "d"   // "d"</pre>
+<ul>
+<li><b><code>??</code> vs <code>||</code></b>: <code>0</code> and <code>""</code> are falsy but <b>not nullish</b> — <code>||</code> wrongly overrides a real <code>0</code>; <code>??</code> only falls back on <code>null</code>/<code>undefined</code>.</li>
+<li><b><code>isNaN</code> coerces</b>: <code>isNaN("abc")</code>→<code>true</code> but <code>Number.isNaN("abc")</code>→<code>false</code>. Worse, <code>isNaN("   ")</code>→<code>false</code> (spaces → 0).</li>
+<li><b>Parsing for validation:</b> <code>parseInt("123abc")</code>→<code>123</code> and <code>parseInt("0x10")</code>→<code>16</code> (lenient); <code>Number("123abc")</code>→<code>NaN</code> but <code>Number("")</code>→<code>0</code> (empty passes a numeric check!).</li>
+<li><b><code>required</code> + whitespace:</b> <code>"   ".length</code> is <code>3</code>, so a spaces-only value <b>passes</b> <code>required</code> — <code>trim()</code> before you check.</li>
+</ul>
+<p>Browser caveats (from MDN, not Node): the <code>setCustomValidity("")</code> reset, and length flags reporting only on user input.</p>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>Linting</b> — ESLint finds bugs/quality issues, Prettier owns layout; keep both configured in-repo, plugins are convenience only. <br><code>theodinproject.com/lessons/node-path-javascript-linting</code></li>
+<li><b>Form Validation w/ JS</b> — drive it all through the Constraint Validation API on a <code>novalidate</code> form, live as you type. <br><code>theodinproject.com/lessons/node-path-javascript-form-validation-with-javascript</code></li>
+<li><b>ECMAScript</b> — JS conforms to the yearly Ecma-262 standard (TC39); transpile/polyfill to reach old browsers. <br><code>theodinproject.com/lessons/node-path-javascript-ecmascript</code></li>
+<li><b>MDN</b> — Client-side form validation &amp; the ValidityState reference. <br><code>developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation</code></li>
+<li><b>MDN</b> — <code>:user-valid</code> / <code>:user-invalid</code>. <br><code>developer.mozilla.org/en-US/docs/Web/CSS/:user-valid</code></li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Main project — sign-up form.</b> Fields: Email, Country, Postal Code, Password, Confirm. Live inline validation, red on invalid, guiding messages, a "high five" on success.</p>
+<pre>mkdir signup-form &amp;&amp; cd signup-form
+npm init -y
+npm install --save-dev eslint prettier
+npm init @eslint/config@latest   # pick browser env
+npx prettier --write .
+# then index.html + &lt;form novalidate&gt; + validation.js</pre>
+<p><b>Follow-up.</b> Retrofit validation onto your earlier <b>Library</b> project on a branch:</p>
+<pre>cd library
+git checkout -b form-validation
+# add novalidate + Constraint Validation API, then merge</pre>
+<p><b>ECMAScript</b> is reading-only: skim the ES6 feature list and the Ecma-262 release timeline.</p>
+</div>
+
+</div>
+
+<p class="sub" style="margin-top:6px">&larr; <a href="../index.html">Back to index</a></p>

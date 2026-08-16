@@ -1,0 +1,167 @@
+<meta charset="utf-8">
+<title>Foundations: Introduction Cheat Sheet</title>
+<style>
+:root{--accent:#0a7c4a}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>Introduction</h1>
+<div class="sub">Foundations - grounded, verified &middot; orientation section for a rusty pro &middot; every technical claim confirmed in Node</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li>This section is <b>not a JS tutorial</b> — it's orientation. No build project ships here; the first code project comes <b>after</b> the Prerequisites/installation section.</li>
+<li>TOP is a <b>curated aggregator</b>, not a self-contained course: a lesson frames a topic, then sends you to external docs/articles. Skimming defeats it — <i>"Reading the documentation is the best way to learn any tooling."</i></li>
+<li><b class="warn">Counterintuitive for a pro:</b> TOP explicitly says <b>avoid ChatGPT/Copilot while learning</b> — it robs you of the research &amp; problem-solving skill that interviews actually test.</li>
+<li><b>JS ≠ the browser.</b> <code>window</code>/<code>document</code> are <b>host globals</b>, not the language (verified <code>undefined</code> in Node). You'll write JS for the <b>front end</b> (browser) <i>and</i> <b>back end</b> (Node).</li>
+<li>Asking for help is a <b>taught, graded skill</b> with etiquette: "don't ask to ask", the XY problem, share code — never <i>"how do I do step 5?"</i></li>
+<li><b>"DO NOT SKIP ANYTHING."</b> Sequential/snowball; projects are practice, <i>"not tests of what you have memorized."</i></li>
+</ul>
+</div>
+
+<div class="card"><h2>How the course works</h2>
+<ul>
+<li><b>Lesson shape:</b> intro/context → external resources → reflection questions → some lessons add exercises/projects.</li>
+<li><b>Snowball model:</b> knowledge accumulates; you're <i>expected</i> to forget and lean on Google + the community during projects — that's the intended workflow, not cheating.</li>
+<li>Goal is <b>transferable problem-solving</b>, not memorized syntax — it reshapes <i>why</i>, applicable across languages.</li>
+<li><b>Notes = research prompts</b>, not a transcript. Over-note-taking is flagged as <i>"false productivity."</i></li>
+<li>Non-native English speakers: budget extra time — syntax, docs, and community all run in English.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Front end · back end · full-stack</h2>
+<ul>
+<li><b>Front end</b> = what runs in the browser: HTML (structure), CSS (presentation), JS (behavior/UI).</li>
+<li><b>Back end</b> = server-side "guts": stores &amp; serves data. Languages: Java, Python, Ruby, <b>JavaScript (Node)</b>.</li>
+<li><b>Full-stack</b> = comfortable across both — what TOP trains.</li>
+<li><b class="ok">Key nuance (verified):</b> the <i>same</i> language (JS) spans both ends. Front-end JS gets a DOM; back-end JS (Node) does <b>not</b>.</li>
+</ul>
+<pre>// front end (browser)      // back end (Node)
+document.querySelector      fs.readFile / http.get
+// DOM present              // NO window / document</pre>
+<p>Daily tools: browser, search engine, text editor, <b>CLI</b>, Stack Overflow, <b>Git</b>, <b>GitHub</b>.</p>
+</div>
+
+<div class="card"><h2>What happens when you visit a site <span class="ok">(verified)</span></h2>
+<pre>1. type URL
+2. DNS resolves name -> IP address
+3. browser sends HTTP(S) request
+4. server responds: status + content
+5. browser parses &amp; renders HTML/CSS/JS</pre>
+<ul>
+<li>Confirmed in Node: <code>dns.lookup("example.com")</code> → an IP; <code>https.get</code> → <b>200</b>, <code>text/html</code>.</li>
+<li>The page is <b>three separate layers</b>: HTML = structure, CSS = presentation, JS = behavior. They load independently.</li>
+<li>A URL is a <i>name</i>; DNS is the phone book that turns it into a routable address.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Motivation &amp; mindset</h2>
+<ul>
+<li><b>Focus vs diffuse mode:</b> attack the problem hard, <i>then</i> take a break — the subconscious cracks it (dishes, walk, sleep).</li>
+<li>Solidify by: <i>"understand it, practice it, and finally teach it."</i></li>
+<li><b>Consistency &gt; marathons.</b> Mental focus fatigues like a muscle; daily beats weekly cramming. Stress does not help you learn.</li>
+<li><b>Pomodoro:</b> 25 min on / 5 off, longer break after 4. Set <b>process goals</b> ("5 pomodoros this week"), not product goals.</li>
+<li><i>"Only compare yourself to your past self."</i> Stay out of rabbit holes; stick to the path.</li>
+<li><b class="warn">Repeat warning:</b> no AI assistants while learning — build the research muscle instead.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Getting unstuck (do this first)</h2>
+<pre>rubber-duck  -> break problem into small pieces
+search       -> Google the error / concept
+re-read      -> revisit prior lessons
+THEN ask     -> Discord, with evidence of effort</pre>
+<ul>
+<li>Rubber-duck = explain it out loud, line by line; the bug often surfaces mid-sentence.</li>
+<li>Only reach for the community <b>after</b> the first three steps — and show what you tried.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Asking a good question</h2>
+<pre>WHAT I'm building / expected result:
+WHAT actually happens (error + terminal output):
+MY hypothesis about the cause:
+WHAT I already tried:
+CODE (runnable, via GitHub/CodePen):</pre>
+<ul>
+<li>Ask about the <b>problem, not the solution</b>: <i>"syntax error on line 12, here's the code"</i> — not <i>"how do I finish step 5?"</i></li>
+<li>Beware the <b>XY problem</b> (asking about your attempted fix, not the real goal): <code>xyproblem.info</code>.</li>
+<li><b>Don't ask to ask</b> — just ask: <code>dontasktoask.com</code>.</li>
+<li>Don't take <i>"give me more info"</i> personally — experts know more failure modes and need the context.</li>
+<li>Screenshots are fine for <b>output/errors</b>, but share <b>runnable code</b> (helpers can't run a picture). Format with <code>`backticks`</code> / triple-backticks + language.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Community &amp; etiquette</h2>
+<ul>
+<li><b>Onboarding:</b> join Discord, introduce yourself, read rules/FAQ in <code>TOP META</code>, optionally link GitHub.</li>
+<li><b>Conduct:</b> be kind (human behind the username); ping only with purpose; no <b>chat-bombing</b>; stay available after posting a question; lurk before diving in.</li>
+<li><b>Helping others:</b> guide, don't hand over the answer (except typos); help only when confident; solve <i>their</i> stated question first; point to the debugger / a break / earlier lessons; admit your limits honestly.</li>
+<li>Sharing finished projects for feedback is encouraged — and reviewing others deepens your own understanding.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Gotchas (verified in Node)</h2>
+<pre>typeof window   === "undefined"  // in Node
+typeof document === "undefined"  // in Node
+typeof globalThis === "object"   // portable global
+// DNS example.com -> 2606:4700:...  (an IP)
+// GET https://example.com -> 200, text/html</pre>
+<ul>
+<li><b class="warn">Front-end DOM code crashes under Node.</b> <code>window</code>/<code>document</code> are <b>browser host globals</b>, not JS the language — confirmed <code>undefined</code> in Node.</li>
+<li><code>globalThis</code> is the one global object that works in every environment (browser, Node, workers).</li>
+<li>The <b>request/response lifecycle is real and observable</b>: a Node script resolved DNS and got an HTTP <b>200</b> back — the same steps your browser runs.</li>
+<li>That script ran <b>JS server-side with zero DOM</b> → proof JS is a back-end language (Node), not browser-only.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References (assigned reading → takeaway)</h2>
+<ul>
+<li><b>How This Course Will Work</b> — TOP is a curated aggregator; do not skip; read the docs. <br><code>theodinproject.com/lessons/foundations-how-this-course-will-work</code></li>
+<li><b>Introduction to Web Development</b> — front/back/full-stack &amp; the daily toolset; also links Trautman's <i>"Why Learning to Code is So Damn Hard"</i> and Udacity's dev-types post. <br><code>theodinproject.com/lessons/foundations-introduction-to-web-development</code></li>
+<li><b>Motivation and Mindset</b> — focus/diffuse, Pomodoro, no AI while learning. <br><code>theodinproject.com/lessons/foundations-motivation-and-mindset</code></li>
+<li><b>Asking For Help</b> — ask about the problem; avoid the XY problem. <br><code>theodinproject.com/lessons/foundations-asking-for-help</code> &middot; <code>xyproblem.info</code> &middot; <code>dontasktoask.com</code></li>
+<li><b>Join the Odin Community</b> — try-first, then ask with context; conduct rules. <br><code>theodinproject.com/lessons/foundations-join-the-odin-community</code></li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>No coding project in this section</b> — its assignments are account setup; the first build comes after Prerequisites.</p>
+<p><b>Section assignments:</b></p>
+<ul>
+<li>Create a free <b>GitHub</b> account.</li>
+<li>Join <b>Discord</b>; introduce yourself in the introductions room.</li>
+<li>Read the server rules &amp; FAQ in <code>TOP META</code>; optionally link GitHub to Discord.</li>
+<li>Run one <b>Pomodoro</b> (25/5) to start the habit.</li>
+</ul>
+<p><b>Environment sanity checks</b> (dev bootstrap, not required by the lesson):</p>
+<pre>git --version
+node --version
+git config --global user.name  "Your Name"
+git config --global user.email "you@example.com"
+
+# serve a static page locally to poke at it:
+python3 -m http.server 8080   # then open localhost:8080
+# or:  npx serve .</pre>
+</div>
+
+</div>
+
+<div class="sub" style="margin-top:6px">← <a href="../index.html">back to index</a></div>

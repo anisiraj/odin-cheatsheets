@@ -1,0 +1,192 @@
+<meta charset="utf-8">
+<title>React Introduction Cheat Sheet</title>
+<style>
+:root{--accent:#087ea4}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>Introduction</h1>
+<div class="sub">React &mdash; grounded, verified &middot; orientation for the Odin Project React course &middot; setup commands + JSX behavior confirmed in Node v25 / Vite 8</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation &mdash; what's different</h2>
+<ul>
+<li>React is a <b>library, not a framework</b>. It ships a rendering engine and hooks &mdash; <b>not</b> a router, data layer, or folder convention. You assemble the stack. Surprises anyone from Angular/Rails/Django.</li>
+<li><b>Declarative</b>: you write UI as a <b>function of state</b> and let React reconcile the DOM. You <b>stop</b> hand-writing <code>querySelector</code>/<code>appendChild</code> (imperative). Biggest mental shift from jQuery/vanilla.</li>
+<li><b>JSX is JavaScript</b>, not a template language. <code>&lt;h1&gt;hi&lt;/h1&gt;</code> compiles to a function call &mdash; so browsers/Node <b>can't run it raw</b>; a build step (Vite) is mandatory (verified).</li>
+<li>A <b>component is just a function</b> returning JSX. Must be <b class="warn">Capitalized</b> or React treats it as a DOM tag.</li>
+<li>Because JSX is JS: <code>className</code> not <code>class</code>, <code>htmlFor</code> not <code>for</code>, events are camelCase (<code>onClick</code>).</li>
+<li>&ldquo;React <i>is</i> vanilla JavaScript.&rdquo; The course <b>requires the JS path first</b>; rusty JS = rusty React.</li>
+<li>You run a <b>dev server</b> (<code>npm run dev</code>) with hot reload &mdash; not a static <code>.html</code> you double-click.</li>
+<li><b>Create React App is dead</b> (deprecated 2023). Old tutorials using <code>create-react-app</code> are stale &mdash; use Vite.</li>
+</ul>
+</div>
+
+<div class="card"><h2>How this course works</h2>
+<ul>
+<li><b>Prerequisite:</b> finish Odin's JavaScript course. &ldquo;React is vanilla JavaScript, so being able to navigate JavaScript is paramount.&rdquo;</li>
+<li>Format: reading &rarr; assignment, with <b>embedded CodeSandbox</b> examples you can edit live.</li>
+<li>Expect the &ldquo;<b>why do I even need React?</b>&rdquo; phase &mdash; the payoff shows once projects grow (they cite rebuilding the Todo List far faster in React).</li>
+<li>Progressive: fundamentals &rarr; advanced &rarr; <b>portfolio projects</b> for employers.</li>
+<li>Frustration is framed as the <b>normal path</b>, not failure. Persist.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Library vs framework <span class="ok">(the real distinction)</span></h2>
+<p>The lesson punts to the FreeCodeCamp article; the load-bearing idea is <b>inversion of control</b>:</p>
+<ul>
+<li><b>Library</b> = <b>you call it</b>. Your code is in charge; you pull in functions when you want them (React, lodash).</li>
+<li><b>Framework</b> = <b>it calls you</b> (&ldquo;don't call us, we'll call you&rdquo;). It owns the flow and slots your code into its lifecycle (Angular, Rails).</li>
+<li>React is technically a <b>library</b>: you invoke <code>createRoot(...).render(...)</code> and compose components. It's <b>unopinionated</b> about everything else.</li>
+<li>Trade-off: freedom, but <b>you</b> choose router/state/build &mdash; more decisions up front.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Why React / advantages</h2>
+<ul>
+<li><b>Reusable components</b> &mdash; compose UI from small functions; less duplicate code.</li>
+<li><b>Declarative + virtual DOM</b> &mdash; you describe the target UI; React diffs and applies the minimal real-DOM changes.</li>
+<li><b>Unidirectional data flow</b> &mdash; data flows parent&rarr;child via props; predictable, easier to debug than two-way binding.</li>
+<li><b>Huge ecosystem &amp; community</b> &mdash; widespread adoption &rarr; libraries, jobs, answers.</li>
+<li><b>Not opinionated</b> &mdash; freedom in patterns and structure.</li>
+<li>Backed by <b>Meta</b> (though this intro lesson doesn't dwell on history).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Components &amp; JSX <span class="ok">(preview)</span></h2>
+<pre>function App() {
+  const name = "World";
+  return (
+    &lt;&gt;                                {/* fragment: one root, no extra div */}
+      &lt;h1 className="title"&gt;Hi {name}&lt;/h1&gt;
+      &lt;button onClick={() =&gt; alert("hi")}&gt;Go&lt;/button&gt;
+    &lt;/&gt;
+  );
+}
+export default App;</pre>
+<ul>
+<li>A component <b>returns one root</b> element &mdash; wrap siblings in <code>&lt;&gt;&hellip;&lt;/&gt;</code> (a Fragment) or a div.</li>
+<li><code>{ }</code> embeds any <b>JS expression</b> (not statements). <code>{count}</code>, <code>{a+b}</code>, <code>{fn()}</code>.</li>
+<li>JSX compiles to calls (React 17+ auto-imports the <code>jsx()</code> runtime &mdash; no <code>import React</code> needed).</li>
+<li>Capitalize component names; lowercase = literal HTML tag.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Setup with Vite <span class="ok">(the toolchain)</span></h2>
+<pre># scaffold a new project (LTS Node required!)
+npm create vite@latest my-first-react-app -- --template react
+
+# into a cloned/empty repo, scaffold in place:
+npm create vite@latest . -- --template react
+
+# then, as the &quot;Done. Now run:&quot; output says:
+cd my-first-react-app
+npm install        # deps are NOT installed by scaffold
+npm run dev        # dev server + HMR (Vite default :5173)</pre>
+<ul>
+<li>Scaffold only writes files; <b>you</b> run <code>npm install</code> yourself.</li>
+<li>Prompts (in interactive shells): accept installing <code>create-vite</code> with <code>y</code>.</li>
+<li>Use the <b>latest LTS Node</b> or you'll hit errors.</li>
+</ul>
+</div>
+
+<div class="card"><h2>The <code>--</code> and the generated tree</h2>
+<p><b><code>--</code> forwards the rest to the scaffolder.</b> Everything after <code>--</code> goes to <code>create-vite</code>, not npm &mdash; so <code>--template react</code> reaches the tool that reads it.</p>
+<pre>my-first-react-app/
+  index.html          &larr; real entry (loads /src/main.jsx)
+  package.json        &larr; "type":"module", scripts
+  vite.config.js
+  public/             &larr; static assets served as-is
+  src/
+    main.jsx          &larr; app entry point
+    App.jsx           &larr; root component
+    App.css  index.css  assets/</pre>
+<ul>
+<li><code>public/</code> = untouched static files (favicon, icons); <code>src/</code> = your code that Vite bundles.</li>
+<li>Exact tree drifts by Vite version (this one also adds <code>.oxlintrc.json</code>). The lesson's screenshot may differ &mdash; expected.</li>
+</ul>
+</div>
+
+<div class="card"><h2>The mount: index.html + main.jsx</h2>
+<pre>&lt;!-- index.html --&gt;
+&lt;div id="root"&gt;&lt;/div&gt;
+&lt;script type="module" src="/src/main.jsx"&gt;&lt;/script&gt;</pre>
+<pre>// src/main.jsx  (React 18+ API)
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App.jsx";
+import "./index.css";
+
+createRoot(document.getElementById("root"))
+  .render(&lt;StrictMode&gt;&lt;App /&gt;&lt;/StrictMode&gt;);</pre>
+<ul>
+<li>One <b>empty</b> <code>&lt;div id="root"&gt;</code> &mdash; React fills it; you write almost no HTML by hand.</li>
+<li><code>createRoot</code> from <code>react-dom/client</code> is the modern mount &mdash; replaces the old <code>ReactDOM.render</code>.</li>
+<li><b>StrictMode</b> is dev-only and <b class="warn">double-invokes</b> components/effects to surface bugs &mdash; not a mistake, and it won't happen in production builds.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Gotchas (verified in Node v25 / Vite 8)</h2>
+<ul>
+<li><b>Raw JSX won't run:</b> <code>node file.jsx</code> on <code>const el = &lt;h1&gt;hi&lt;/h1&gt;</code> throws <code class="warn">SyntaxError: Unexpected token '&lt;'</code>. JSX <b>needs a build step</b>. <span class="ok">confirmed</span></li>
+<li><b>Exact scaffold works:</b> <code>npm create vite@latest &hellip; -- --template react</code> generated the tree above and printed &ldquo;<code>Done. Now run: cd&hellip; / npm install / npm run dev</code>.&rdquo; <span class="ok">confirmed</span></li>
+<li><b>Deps not auto-installed:</b> scaffold prints an explicit <code>npm install</code> step; <code>node_modules</code> is absent until you run it. <span class="ok">confirmed</span></li>
+<li><b>Project is ESM:</b> generated <code>package.json</code> has <code>"type":"module"</code> &rarr; <code>import</code>/<code>export</code>, no <code>require</code>. <span class="ok">confirmed</span></li>
+<li><b>Mount code:</b> generated <code>main.jsx</code> uses <code>createRoot(document.getElementById("root"))</code> + <code>&lt;StrictMode&gt;</code>, entry wired via <code>&lt;script type="module"&gt;</code> in <code>index.html</code>. <span class="ok">confirmed</span></li>
+<li><b>Versions move:</b> here React <code>^19.2</code>, Vite <code>^8</code> &mdash; pin nothing from memory; check <code>package.json</code>. <span class="ok">confirmed</span></li>
+</ul>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>How This Course Will Work</b> &mdash; React is vanilla JS; finish the JS path first; push through the &ldquo;why React?&rdquo; slump.<br>
+<code>theodinproject.com/lessons/node-path-react-new-how-this-course-will-work</code></li>
+<li><b>Introduction To React</b> &mdash; React is a <i>library</i> for UIs; benefits = reusable components, ecosystem, unopinionated.<br>
+<code>theodinproject.com/lessons/node-path-react-new-introduction-to-react</code></li>
+<li><b>Setting Up A React Environment</b> &mdash; use <b>Vite</b> (CRA is deprecated); scaffold, install, <code>npm run dev</code>.<br>
+<code>theodinproject.com/lessons/node-path-react-new-setting-up-a-react-environment</code></li>
+<li><b>React docs</b> &mdash; official homepage/intro (assignment: read the intro only). <code>react.dev</code></li>
+<li><b>Library vs framework</b> &mdash; inversion of control. <code>freecodecamp.org/news/the-difference-between-a-framework-and-a-library-bd133054023f</code></li>
+<li><b>Vite guide</b> &mdash; the toolchain's own getting-started. <code>vitejs.dev/guide</code></li>
+<li><b>React DevTools</b> &mdash; browser extension; install early. <code>debugbear.com/blog/react-devtools</code></li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Assignment:</b> scaffold <code>my-first-react-app</code>, then <b>clean it up</b> to show only a <code>Hello, World!</code> message (delete the demo markup in <code>App.jsx</code>).</p>
+<pre># 1. create + run
+npm create vite@latest my-first-react-app -- --template react
+cd my-first-react-app
+npm install
+npm run dev            # open the printed localhost URL (:5173)
+
+# 2. edit src/App.jsx down to:
+function App() {
+  return &lt;h1&gt;Hello, World!&lt;/h1&gt;;
+}
+export default App;
+# save &rarr; HMR updates the browser instantly</pre>
+<p>Also install the <b>React Developer Tools</b> browser extension and confirm the component tree appears.</p>
+</div>
+
+</div>
+
+<div class="sub" style="margin-top:4px;border-top:1px solid #e4e4e7;padding-top:5px">
+&larr; <a href="../index.html" style="color:var(--accent)">Back to index</a> &middot; Odin Project &middot; React &middot; Introduction
+</div>

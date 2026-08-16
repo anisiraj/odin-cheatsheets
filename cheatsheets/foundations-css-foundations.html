@@ -1,0 +1,234 @@
+<meta charset="utf-8">
+<title>CSS Foundations Cheat Sheet</title>
+<style>
+:root{--accent:#0a7c4a}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>CSS Foundations</h1>
+<div class="sub">Foundations &mdash; grounded, verified &middot; nuances &amp; gotchas for a rusty web dev &middot; specificity/box-model math confirmed in Node</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation &mdash; what's different</h2>
+<ul>
+<li><b>Everything is global.</b> No modules/scoping. Every rule can hit any matching element on the page; conflicts are resolved by <b>the cascade</b>, not by import order alone.</li>
+<li>Conflicts break by a 3-part <b>specificity</b> tuple <code>(id, class, type)</code>, compared <b>left-to-right</b> &mdash; not a single score. One ID beats <b>any</b> number of classes.</li>
+<li><b>Source order is the final tie-break:</b> equal specificity &rarr; <b>last</b> rule defined wins. Order in the file is load-bearing.</li>
+<li><b>Inheritance is automatic</b> for some properties (mostly typography) and off for most others (box/layout). You don't opt in.</li>
+<li><b>Declared <code>width</code> is not the rendered width</b> by default: padding + border are added on top (<code>content-box</code>). Reset to <code>border-box</code>.</li>
+<li>Vertical margins <b>collapse</b> (take the larger, not the sum). <code>width</code>/<code>height</code> are <b>ignored on inline</b> elements.</li>
+<li>Unknown property or bad value = <b>silently dropped</b>, no error. Wrong output, not a crash.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Three ways to add CSS</h2>
+<pre>&lt;!-- external (preferred) --&gt;
+&lt;link rel="stylesheet" href="styles.css"&gt;
+
+&lt;!-- internal --&gt;
+&lt;style&gt; div { color: white; } &lt;/style&gt;
+
+&lt;!-- inline --&gt;
+&lt;div style="color:white; text-align:center"&gt;</pre>
+<ul>
+<li><b>External:</b> one source of truth, cached, HTML/CSS separated. Default choice.</li>
+<li><b>Internal:</b> in <code>&lt;head&gt;&lt;style&gt;</code>; fine for one page, bloats the HTML.</li>
+<li><b>Inline:</b> no selector, one element only. High specificity &mdash; <b>beats ID rules</b> &mdash; and can't be reused. Avoid.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Rule anatomy &amp; selectors</h2>
+<pre>selector {
+  property: value;   /* one declaration */
+  color: red;        /* ; separates them */
+}</pre>
+<pre>*              /* universal  */
+div            /* type       */
+.alert-text    /* class      */
+#title         /* id         */
+.read, .unread /* grouping   */
+.btn.primary   /* chaining (same element, BOTH)  */
+.card .title   /* descendant (title inside card) */</pre>
+<ul>
+<li><b>Chaining</b> = no space, all on one element. <b>Descendant</b> = space, nested at <b>any</b> depth.</li>
+<li>Can't chain two <b>type</b> selectors: <code>divp</code> reads as one tag name, not "div that is p".</li>
+</ul>
+</div>
+
+<div class="card"><h2>Selector gotchas</h2>
+<ul>
+<li>Class/ID names <b>can't start with a digit</b>: <code>.4lert</code> is invalid.</li>
+<li>Multiple classes = space-separated in HTML, dot-joined in CSS: <code>class="a b"</code> &rarr; <code>.a.b</code>.</li>
+<li><b>ID must be unique</b> per page, no whitespace. Prefer classes; IDs are hard to override.</li>
+<li>Grouping <code>a, b {}</code> is shorthand for two rules &mdash; a syntax error in one selector can drop the whole group (browser-dependent).</li>
+<li>Images: set one of <code>width</code>/<code>height</code>, other to <code>auto</code> to keep aspect ratio.</li>
+</ul>
+</div>
+
+<div class="card"><h2>The cascade &amp; specificity</h2>
+<pre>/* specificity as (id, class, type), left-to-right */
+#nav a         -> (1,1,1)
+.menu .item a  -> (0,2,1)
+ul li a        -> (0,0,3)
+/* (1,1,1) &gt; (0,2,1) &gt; (0,0,3) : id column decides first */</pre>
+<ul>
+<li>Compare the <b>id</b> column first; only on a tie look at <b>class</b>, then <b>type</b>. More of a lower column <b>never</b> beats one of a higher column.</li>
+<li><code>*</code>, combinators (<code> </code> <code>&gt;</code> <code>+</code> <code>~</code>) add <b>0</b> specificity.</li>
+<li><code>.a.b</code> and <code>.a .b</code> are <b>equal</b> (both = 2 classes).</li>
+<li>Inline <code>style=""</code> outranks any selector; <code class="warn">!important</code> outranks even that (not taught here &mdash; treat as a code smell).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Inheritance &amp; source order</h2>
+<pre>#parent { color: red; }      /* inherited by kids */
+.child  { color: blue; }     /* direct hit wins   */
+&lt;div id="parent"&gt;&lt;p class="child"&gt;blue&lt;/p&gt;&lt;/div&gt;</pre>
+<ul>
+<li><b>Inherited</b> value has effectively <b>zero</b> specificity: <b>any</b> rule that directly targets the child beats it &mdash; even a low-specificity class beats an inherited ID color.</li>
+<li>Typography (<code>color</code>, <code>font-*</code>, <code>line-height</code>) inherits; box/layout (<code>margin</code>, <code>padding</code>, <code>border</code>, <code>width</code>) does not.</li>
+<li><b>Equal specificity &rarr; last defined wins.</b> Element with <code>.alert</code> and <code>.warning</code>: whichever rule comes <b>later in the CSS</b> (not the class order in HTML) applies.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Inspecting (Chrome DevTools)</h2>
+<ul>
+<li>Open: right-click &rarr; <b>Inspect</b>, or <code>F12</code> / <code>Ctrl+Shift+I</code> (<code>Cmd+Opt+I</code>).</li>
+<li>Element-picker icon (top-left) &rarr; hover the page to select a node.</li>
+<li><b>Styles</b> pane lists applied rules <b>most-specific first</b>; overridden declarations show a <b class="warn">strikethrough</b> &mdash; that's the cascade losing, visually.</li>
+<li>Click any value to edit live; toggle checkboxes to disable a declaration. Changes are <b>not saved</b> to source.</li>
+<li>The box-model diagram (Styles/Computed) shows real content/padding/border/margin px &mdash; the fastest way to debug spacing.</li>
+</ul>
+</div>
+
+<div class="card"><h2>The box model</h2>
+<pre> margin  (outside gap, transparent)
+ +-----------------------------+
+ | border                      |
+ |  +-----------------------+  |
+ |  | padding               |  |
+ |  |   +---------------+   |  |
+ |  |   |   content     |   |  |
+ |  |   +---------------+   |  |
+ |  +-----------------------+  |
+ +-----------------------------+</pre>
+<ul>
+<li>Order inside&rarr;out: <b>content, padding, border, margin</b>.</li>
+<li><b>padding</b> = space inside the border; <b>margin</b> = space between this box and neighbors.</li>
+<li>Shorthand clockwise from top: <code>margin: 1</code> (all) &middot; <code>1 2</code> (v h) &middot; <code>1 2 3</code> (top / h / bottom) &middot; <code>1 2 3 4</code> (T R B L).</li>
+</ul>
+</div>
+
+<div class="card"><h2>box-sizing (the fix)</h2>
+<pre>/* default: content-box */
+width:100; padding:20; border:5  (per side)
+  -&gt; rendered = 100 + 40 + 10 = 150px  &#x2717;
+
+/* the modern reset */
+* { box-sizing: border-box; }
+width:100; padding:20; border:5
+  -&gt; content shrinks to 50, footprint = 100px  &#x2713;</pre>
+<ul>
+<li><b>content-box</b> (default): <code>width</code> = content only; padding + border <b>add on top</b>. Sizes are unpredictable.</li>
+<li><b>border-box</b>: <code>width</code> = the whole visible box; content flexes to fit. Set it globally once.</li>
+<li>box-sizing does not affect <b>margin</b> &mdash; margin is always outside the footprint.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Margin: collapse &amp; auto</h2>
+<pre>.a { margin-bottom: 30px; }
+.b { margin-top: 20px; }
+/* gap between a and b = 30px, NOT 50px */
+
+.center { width: 600px; margin: 0 auto; } /* h-center */</pre>
+<ul>
+<li><b>Vertical margins collapse</b> to the larger value between adjacent blocks (also parent/first-child, empty blocks). <b>Horizontal margins never collapse.</b></li>
+<li>Collapsing does <b>not</b> happen for flex/grid children, floats, or absolutely-positioned boxes.</li>
+<li><code>margin: 0 auto</code> centers a block <b>only if it has a set width</b>; <code>auto</code> vertical margin does not center.</li>
+<li>Negative margins pull boxes to overlap &mdash; valid, occasionally useful.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Block, inline, inline-block</h2>
+<pre>h1, p, div, section   -&gt; display: block
+a, span, strong, img  -&gt; display: inline
+button, input         -&gt; inline-block-ish</pre>
+<ul>
+<li><b>block:</b> starts on a new line, fills parent width, respects <code>width</code>/<code>height</code> and all margins/padding. Stacks vertically (normal flow).</li>
+<li><b class="warn">inline:</b> flows within a line; <b><code>width</code>/<code>height</code> are ignored</b>; top/bottom margin has <b>no</b> layout effect and vertical padding renders but <b>doesn't push</b> neighbors (can overlap). Left/right padding &amp; margin <b>do</b> work.</li>
+<li><b>inline-block:</b> flows inline but honors <code>width</code>/<code>height</code> and <b>all</b> margins/padding &mdash; the middle ground. For real multi-element layout, reach for flexbox instead.</li>
+</ul>
+</div>
+
+<div class="card"><h2>div &amp; span (containers)</h2>
+<pre>&lt;div class="card"&gt;...&lt;/div&gt;   /* block group */
+&lt;span class="hl"&gt;word&lt;/span&gt;  /* inline hook */</pre>
+<ul>
+<li>Both are <b>semantically empty</b> &mdash; pure styling/structure hooks. <code>div</code> is block, <code>span</code> is inline.</li>
+<li>Reach for a semantic tag (<code>header</code>, <code>nav</code>, <code>section</code>) first; use <code>div</code> when none fits. Avoid "div soup".</li>
+</ul>
+</div>
+
+<div class="card"><h2 class="ok">Gotchas (verified in Node)</h2>
+<p>Specificity modeled as a left-to-right <code>(id,class,type)</code> tuple compare; box-model as arithmetic. All assertions passed.</p>
+<ul>
+<li>1 ID <code>(1,0,0)</code> beats <b>100</b> classes <code>(0,100,0)</code>. Columns don't add across.</li>
+<li>1 class beats 3 type selectors (the knowledge-check answer): <code>(0,1,0) &gt; (0,0,3)</code>.</li>
+<li><code>.a.b</code> == <code>.a .b</code> &mdash; the space adds no specificity (tie).</li>
+<li>One type selector beats the universal <code>*</code> (<code>*</code> = 0).</li>
+<li>On a specificity tie, the <b>last</b>-defined rule wins (<code>.warning</code> after <code>.alert</code>).</li>
+<li>content-box: <code>width:100 + pad 40 + border 10 = 150px</code> rendered. border-box: same declared 100 &rarr; content 50, footprint 100.</li>
+<li>Margins 30 &amp; 20 collapse to <b>30</b>, not 50.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References (assigned &rarr; takeaway)</h2>
+<ul>
+<li><b>Intro to CSS</b> &mdash; 3 ways to add CSS; selector syntax &amp; combinators. <code>theodinproject.com/lessons/foundations-intro-to-css</code></li>
+<li><b>The Cascade</b> &mdash; specificity tuple, inheritance, last-wins tie-break. <code>theodinproject.com/lessons/foundations-the-cascade</code></li>
+<li>The CSS Cascade (interactive) &mdash; <code>wattenberger.com/blog/css-cascade</code></li>
+<li>MDN Specificity &mdash; the authoritative algorithm. <code>developer.mozilla.org/docs/Web/CSS/Specificity</code></li>
+<li><b>Inspecting HTML &amp; CSS</b> &mdash; strikethrough = overridden; live-edit styles. <code>developer.chrome.com/docs/devtools/css</code></li>
+<li><b>The Box Model</b> &mdash; content/padding/border/margin; border-box reset. MDN: <code>developer.mozilla.org/docs/Learn/CSS/Building_blocks/The_box_model</code> &middot; CSS-Tricks box-sizing: <code>css-tricks.com/box-sizing</code></li>
+<li>CSS-Tricks margin &mdash; <code>auto</code> &amp; collapsing. <code>css-tricks.com/almanac/properties/m/margin</code></li>
+<li><b>Block &amp; Inline</b> &mdash; normal flow; inline ignores width/height. MDN Normal Flow: <code>developer.mozilla.org/docs/Learn/CSS/CSS_layout/Normal_Flow</code></li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<pre># one-time: clone the exercises repo
+git clone https://github.com/TheOdinProject/css-exercises.git
+cd css-exercises
+
+# each exercise = a folder with a README,
+# an .html (don't edit) and a .css (edit this)
+# open the .html in a browser, then iterate:
+xdg-open foundations/intro-to-css/01-css-methods/index.html
+# (macOS: open ...  Windows: start ...)</pre>
+<ul>
+<li><b>Intro to CSS:</b> <code>foundations/intro-to-css/</code> &mdash; 01-css-methods &rarr; 05-descendant-combinator.</li>
+<li><b>Cascade:</b> <code>foundations/cascade/01-cascade-fix</code>.</li>
+<li><b>Box model:</b> <code>foundations/margin-and-padding/</code> exercises.</li>
+<li><b>Block &amp; inline:</b> <code>foundations/block-and-inline/</code>; capstone = style a <b>Recipe page</b> with an <b>external</b> stylesheet.</li>
+<li>Check work against the repo's <code>*-solution</code> folders after attempting.</li>
+</ul>
+</div>
+
+</div>
+
+<div class="sub" style="margin-top:4px">&larr; <a href="../index.html">Back to index</a> &middot; Odin Project &middot; Foundations &middot; CSS Foundations</div>

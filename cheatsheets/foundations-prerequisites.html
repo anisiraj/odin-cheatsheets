@@ -1,0 +1,180 @@
+<meta charset="utf-8">
+<title>Foundations: Prerequisites Cheat Sheet</title>
+<style>
+:root{--accent:#0a7c4a}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>Prerequisites</h1>
+<div class="sub">Foundations - grounded, verified</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li><b>Odin refuses Windows-native.</b> You must work in a Unix env: macOS, Ubuntu, WSL2, or a VM. Node &amp; the build toolchain assume POSIX paths, permissions, and shells — not because Windows "can't", but because the curriculum only supports one target.</li>
+<li><b>A "web page" is just files.</b> The server sends a <i>copy</i> of HTML/CSS/JS + assets; your browser renders them. Nothing runs "on the site" — the client does the assembling.</li>
+<li><b>HTTP is request→response and stateless.</b> One request, one response, then done. No persistent connection semantics at this layer.</li>
+<li><b>DNS isn't one lookup.</b> It's a cache hierarchy (browser → OS → resolver → authoritative). Names read <b>right-to-left</b>.</li>
+<li><b>The shell is literal &amp; unforgiving.</b> <code>~</code> is shell sugar, not a real path part; paths are <b>case-sensitive</b> on Linux; <code>rm</code> has <b class="warn">no trash / no undo</b>.</li>
+<li><b>Git identity is global.</b> Set once in <code>--global</code> config. New repos still default to <code>master</code> on Git &lt;2.28-era defaults unless you set <code>init.defaultBranch main</code>.</li>
+<li><b>GitHub auth = SSH keys</b> (ed25519), not a password. Chrome-only for devtools; Odin also tells you to <b>disable Copilot</b> while learning.</li>
+</ul>
+</div>
+
+<div class="card"><h2>How the web works: request → response</h2>
+<p>Ordered steps when you enter a URL (MDN):</p>
+<ul>
+<li><b>1. DNS lookup</b> — resolve the domain to an IP.</li>
+<li><b>2. HTTP request</b> — browser sends <code>GET</code> over <b>TCP/IP</b> asking for a copy of the resource.</li>
+<li><b>3. Response</b> — server replies <code>200 OK</code> and streams files as <b>packets</b>.</li>
+<li><b>4. Assembly</b> — browser reassembles packets into the page and renders.</li>
+</ul>
+<p><b>Client vs server:</b> client = your device + browser; server = the machine storing the site. Roles, not hardware.</p>
+<p><b>Packets:</b> each has a <b>header</b> (src/dst IP, packet #, total count, protocol) + <b>payload</b>. They may take different routes and <b>arrive out of order</b>; headers let the client reorder and re-request only the missing ones — not the whole file.</p>
+<p><b>Two file kinds:</b> <i>code</i> (HTML/CSS/JS — interpreted) vs <i>assets</i> (images, PDF, video — not interpreted).</p>
+</div>
+
+<div class="card"><h2>URLs, domains &amp; DNS</h2>
+<pre>https://developer.mozilla.org/en-US/
+&lt;proto&gt;  &lt;----- domain -----&gt; &lt;path&gt;</pre>
+<ul>
+<li><b>Read right-to-left:</b> <code>org</code> = TLD, <code>mozilla</code> = SLD (label before TLD), <code>developer</code> = subdomain.</li>
+<li>Labels: 1–63 chars, letters/digits/hyphen, hyphen not first/last, <b>case-insensitive</b>. Many labels allowed: <code>informatics.ed.ac.uk</code>.</li>
+<li><b>DNS resolution order:</b> local cache (browser/OS) → resolver/DNS server → authoritative name servers. If cached, it stops there.</li>
+<li>IPs are hard to remember and <b>can change</b>; DNS is the human-readable indirection layer. IPv4 <code>192.0.2.172</code> / IPv6 <code>2001:db8:...:1337</code>.</li>
+<li>Cached records expire (TTL) then refresh from authoritative servers — why DNS changes "propagate" slowly.</li>
+</ul>
+</div>
+
+<div class="card"><h2>HTTP: request, response, status</h2>
+<pre>GET /en-US/ HTTP/2
+Host: developer.mozilla.org
+
+HTTP/2 200
+content-type: text/html
+content-length: 45227
+
+&lt;!doctype html&gt; ...body...</pre>
+<ul>
+<li>Request = <b>method</b> + path + version + <b>headers</b> (+ optional body). <code>GET</code> = fetch.</li>
+<li>Response = status line + headers + body. Status classes: <b class="ok">2xx</b> ok, <b>3xx</b> redirect, <b class="warn">4xx</b> your fault, <b class="warn">5xx</b> server fault.</li>
+<li>Common: <code>200</code> ok · <code>301</code> moved · <code>302</code> found/redirect (see <code>Location</code>) · <code>400</code> bad req · <code>403</code> forbidden · <code>404</code> not found · <code>503</code> unavailable.</li>
+<li><b>HTTPS</b> = HTTP over TLS — same verbs, encrypted transport.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Dev environment (Installations)</h2>
+<ul>
+<li><b>Supported OS:</b> macOS, Ubuntu (or official flavors). Windows path options, in Odin's order: <b>VirtualBox VM</b> (beginner) → <b>dual-boot</b> → <b>WSL2</b> (advanced) → ChromeOS.</li>
+<li><b>WSL2 ≠ WSL1</b> — only WSL2 is supported. WSL2 is "advanced" because the blurred Windows/Linux boundary confuses setup.</li>
+<li><b>Browser:</b> Google Chrome only (for its devtools) per the curriculum.</li>
+<li><b>Editor:</b> VS Code. On a VM, install VS Code <b>inside the VM</b>, not the host.</li>
+<li>Odin gotcha: <b>disable AI/Copilot</b> (Settings → "Disable AI Features") so you build fundamentals yourself.</li>
+<li><b class="warn">Node/nvm is NOT in the Installations lesson</b> — it's introduced later. Don't mix install guides from multiple sources.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Command line basics</h2>
+<pre>pwd                 # where am I
+ls -a -l -F         # list (hidden / long / type-marks)
+cd ~   cd ..   cd -  # home / up / previous
+mkdir dir           # make directory
+touch file.txt      # create empty file
+mv a b   cp a b     # move|rename / copy
+rm file   rmdir dir # delete (no undo!)
+code .              # open cwd in VS Code</pre>
+<ul>
+<li><b>Absolute</b> paths start with <code>/</code> (root) and work anywhere; <b>relative</b> paths depend on <code>pwd</code>.</li>
+<li><code>/</code> means root only at the <b>front</b>; elsewhere it's just a separator.</li>
+<li><code>~</code> = home, but <b>only as the first char</b> — <code>here/~/x</code> does not expand.</li>
+<li><b>Tab</b> completes; <b>Tab-Tab</b> lists matches. <code>ls -s</code> shows sizes, <code>ls -S</code> <i>sorts</i> by size — case changes meaning.</li>
+<li>Paste into terminal is <b>Ctrl+Shift+V</b> (Cmd+V on Mac). Hidden <code>sudo</code> password typing is intentional.</li>
+<li><b class="warn">Filenames are case-sensitive on Linux</b>; quote names with spaces or the shell splits them into args.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Git &amp; GitHub setup</h2>
+<pre># identity (global, once)
+git config --global user.name "Your Name"
+git config --global user.email you@example.com
+git config --global init.defaultBranch main
+
+# verify
+git config --get user.name
+git --version</pre>
+<pre># SSH key (ed25519)
+ls ~/.ssh/id_ed25519.pub      # already have one?
+ssh-keygen -t ed25519          # else create
+cat ~/.ssh/id_ed25519.pub      # copy -> GitHub
+
+# add on github.com: Settings ->
+#   SSH and GPG keys -> New SSH key
+ssh -T git@github.com          # test</pre>
+<ul>
+<li>Success reply: <code>Hi USER! You've successfully authenticated...</code> (no shell access is expected).</li>
+<li>Use GitHub's <b>noreply email</b> <code>ID+user@users.noreply.github.com</code> to keep your address private.</li>
+<li><b class="warn">No passphrase</b> = anyone at your machine can use the key. macOS: ignore <code>.DS_Store</code> via a global excludes file.</li>
+<li>Keep 2FA recovery codes — Support cannot restore a lost-2FA account.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Gotchas (verified in Node)</h2>
+<ul>
+<li><b>DNS maps name→IP.</b> <code>dns.lookup</code> gave <code>developer.mozilla.org → 2a04:4e42:20::347</code>; <code>example.com → 172.66.147.243</code>. The name is indirection over a changeable IP.</li>
+<li><b>Real HTTP statuses.</b> <code>example.com</code> → <b class="ok">200</b>; <code>developer.mozilla.org</code> → <b>302</b> with <code>Location: /en-US/</code> (a live redirect); a bogus path → <b class="warn">404</b>.</li>
+<li><b><code>~</code> is shell-only.</b> <code>path.isAbsolute("~/x")</code> is <code>false</code>; <code>path.resolve("~/x")</code> makes a literal <code>./~/x</code>, <b>not</b> your home dir. APIs never expand tilde.</li>
+<li><b>Relative vs absolute.</b> <code>resolve("a/b")</code> appends to cwd; <code>resolve("/a/b")</code> stays <code>/a/b</code>.</li>
+<li><b>Linux fs is case-sensitive.</b> <code>File.txt</code> and <code>file.txt</code> coexisted as two files.</li>
+<li><b>Why set init.defaultBranch.</b> <code>git init</code> here (git 2.34.1) created a <code>master</code> branch — confirming you need <code>init.defaultBranch main</code> to get <code>main</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References (assigned → takeaway)</h2>
+<ul>
+<li><b>How the Web Works</b> — packets, client/server, DNS→IP. <br>theodinproject.com/lessons/foundations-how-does-the-web-work</li>
+<li><b>MDN: How the Web works</b> — the 4-step load sequence + status codes. <br>developer.mozilla.org/en-US/docs/Learn/Getting_started_with_the_web/How_the_Web_works</li>
+<li><b>MDN: What is a domain name</b> — right-to-left structure + DNS cache steps. <br>developer.mozilla.org/en-US/docs/Learn/Common_questions/Web_mechanics/What_is_a_domain_name</li>
+<li><b>Installations</b> — Unix-only, VM/dual-boot/WSL2, Chrome. <br>theodinproject.com/lessons/foundations-installations</li>
+<li><b>Text Editors</b> — VS Code, disable Copilot, editor≠word processor. <br>theodinproject.com/lessons/foundations-text-editors</li>
+<li><b>Command Line Basics</b> — nav/create/delete; Software Carpentry shell. <br>theodinproject.com/lessons/foundations-command-line-basics · swcarpentry.github.io/shell-novice</li>
+<li><b>Setting up Git</b> — config identity + ed25519 SSH to GitHub. <br>theodinproject.com/lessons/foundations-setting-up-git</li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>CLI drill</b> (make, inspect, remove):</p>
+<pre>cd ~ &amp;&amp; mkdir -p odin/test &amp;&amp; cd odin/test
+touch a.txt b.txt &amp;&amp; ls -F
+mv a.txt renamed.txt &amp;&amp; cp b.txt copy.txt
+rm renamed.txt &amp;&amp; cd .. &amp;&amp; rm -r test</pre>
+<p><b>Git + GitHub</b> (the section's real deliverable): run the identity + <code>init.defaultBranch</code> + <code>ssh-keygen</code> + <code>ssh -T git@github.com</code> flow from the Git card, then confirm:</p>
+<pre>git config --list        # identity + defaultBranch set?
+ssh -T git@github.com    # "Hi USER! ...authenticated"</pre>
+<p><b>First repo</b> to prove the toolchain:</p>
+<pre>mkdir hello &amp;&amp; cd hello &amp;&amp; git init
+# -> branch is 'main' only if init.defaultBranch=main
+git remote add origin git@github.com:USER/hello.git</pre>
+<p class="warn">Node/nvm comes later in Foundations — not part of Installations.</p>
+</div>
+
+</div>
+
+<div class="sub" style="margin-top:6px;border-top:1px solid #e4e4e7;padding-top:5px">
+Odin Project · Foundations · Prerequisites &nbsp;|&nbsp; <a href="../index.html">← back to index</a>
+</div>

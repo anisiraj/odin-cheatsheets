@@ -1,0 +1,189 @@
+<meta charset="utf-8">
+<title>Flexbox Cheat Sheet</title>
+<style>
+:root{--accent:#0a7c4a}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>Flexbox</h1>
+<div class="sub">Foundations - grounded, verified &middot; container-driven layout &middot; shorthand expansions confirmed with the CSSOM engine</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li><b>Layout is set on the parent.</b> You write <code>display:flex</code> on the <b>container</b>; the children (<b>flex items</b>) fall into line. Alignment lives on the container, not the items. This inversion is the whole mental shift.</li>
+<li><b>Two axes that flip.</b> <code>justify-content</code> follows the <b>main</b> axis, <code>align-items</code> the <b>cross</b> axis. Switch <code>flex-direction:column</code> and both swap which visual direction they control.</li>
+<li><b class="warn">The <code>flex</code> shorthand's defaults ≠ the longhand defaults.</b> <code>flex:1</code> sets <code>flex-basis:0%</code>, but the longhand <code>flex-basis</code> defaults to <code>auto</code>. Verified below.</li>
+<li><b class="warn">Items refuse to shrink below their content.</b> Flex items get <code>min-width:auto</code>, so long text / images overflow instead of shrinking. The #1 "why is this overflowing" bug.</li>
+<li><b>Grow ≠ shrink.</b> Growth splits free space by grow-factor; shrink is weighted by <code>factor × flex-basis</code>. Not symmetric.</li>
+<li>Any element can be <b>both</b> a flex item and a flex container — nesting is the primary way to build real layouts.</li>
+<li>Margins don't collapse in a flex container; use <code>gap</code> for spacing.</li>
+</ul>
+</div>
+
+<div class="card"><h2>display:flex — container &amp; items</h2>
+<pre>.container {          /* the flex CONTAINER */
+  display: flex;      /* or inline-flex */
+}
+/* every DIRECT child is now a flex ITEM */</pre>
+<ul>
+<li>Only <b>direct children</b> become flex items; grandchildren are not affected.</li>
+<li>Default <code>flex-direction:row</code> → items line up horizontally, left-to-right.</li>
+<li>Items shrink to fit by default (<code>flex-shrink:1</code>) but do <b>not</b> grow (<code>flex-grow:0</code>).</li>
+<li><code>display:flex</code> is block-level; <code>inline-flex</code> makes the container sit inline.</li>
+<li>A flex item can itself be <code>display:flex</code> — nest freely.</li>
+</ul>
+</div>
+
+<div class="card"><h2>The <code>flex</code> shorthand <span class="ok">(verified)</span></h2>
+<p>One value on the <b>item</b>: <code>flex: grow shrink basis</code>.</p>
+<pre>.item { flex: 1; }   /* = flex: 1 1 0% */</pre>
+<pre>flex: 1     -&gt; grow 1  shrink 1  basis 0%
+flex: auto  -&gt; grow 1  shrink 1  basis auto
+flex: none  -&gt; grow 0  shrink 0  basis auto
+flex: 0     -&gt; grow 0  shrink 1  basis 0%
+flex: 1 0   -&gt; grow 1  shrink 0  basis 0%</pre>
+<ul>
+<li><b class="warn">Single number → basis <code>0%</code>, not <code>0</code> and not <code>auto</code>.</b> Odin writes it as <code>1 1 0</code>; the engine stores <code>0%</code> (same effect, but that's the real value).</li>
+<li>Omit basis in the shorthand and it becomes <code>0%</code> — different from the longhand default <code>auto</code>. Always prefer the shorthand so basis is set intentionally.</li>
+<li><code>flex:1</code> on every item → all items become the <b>exact same width</b> (basis 0 erases content differences).</li>
+</ul>
+</div>
+
+<div class="card"><h2>grow / shrink / basis</h2>
+<pre>flex-grow:   0     /* default — don't take free space   */
+flex-shrink: 1     /* default — give up space when tight */
+flex-basis:  auto  /* default — start from width/content */</pre>
+<ul>
+<li><b>flex-basis</b> is the item's size <b>before</b> grow/shrink. <code>0</code> ignores <code>width</code>; <code>auto</code> reads <code>width</code> (or content).</li>
+<li><b class="warn"><code>flex:1</code> (basis 0) vs <code>flex:auto</code> (basis auto):</b> with basis 0, equal grow → equal widths; with basis auto, equal grow → bigger content stays bigger. This is the key Growing/Shrinking lesson.</li>
+<li>Grow/shrink mean an item <b>won't necessarily honor its <code>width</code></b> — expected, not a bug.</li>
+<li>Stop an item shrinking: <code>flex-shrink:0</code>. Stop it growing: <code>flex-grow:0</code>.</li>
+<li>Under <code>column</code>, <code>flex-basis</code> refers to <b>height</b>, not width.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Axes &amp; flex-direction</h2>
+<pre>flex-direction: row          /* default: main = →  */
+              | row-reverse  /* main = ←            */
+              | column       /* main = ↓            */
+              | column-reverse;</pre>
+<ul>
+<li><b>Main axis</b> = the direction items flow (set by <code>flex-direction</code>). <b>Cross axis</b> = perpendicular.</li>
+<li><code>row</code> → main horizontal, cross vertical. <code>column</code> → main vertical, cross horizontal. <b>They flip together.</b></li>
+<li>So under <code>column</code>: <code>justify-content</code> now moves items <b>vertically</b>, <code>align-items</code> <b>horizontally</b>. Constant source of confusion.</li>
+<li><code>-reverse</code> flips visual order only — DOM/tab order is unchanged (accessibility caveat).</li>
+</ul>
+</div>
+
+<div class="card"><h2>justify-content — main axis</h2>
+<pre>.container {
+  justify-content: flex-start;  /* default */
+  /* center | flex-end
+     space-between | space-around | space-evenly */
+}</pre>
+<ul>
+<li>Distributes <b>free space along the MAIN axis</b>. Does nothing if items already fill the row (e.g. all <code>flex:1</code>).</li>
+<li><code>space-between</code>: no edge gap. <code>space-around</code>: half-size edge gaps. <code>space-evenly</code>: equal gaps everywhere including edges.</li>
+<li>Remember it follows the main axis — under <code>column</code> it controls the <b>vertical</b> distribution.</li>
+</ul>
+</div>
+
+<div class="card"><h2>align-items / align-self / align-content — cross axis</h2>
+<pre>.container { align-items: stretch; } /* default */
+  /* flex-start | flex-end | center | baseline */
+.item { align-self: center; }  /* override one item */</pre>
+<ul>
+<li><code>align-items</code> positions <b>all</b> items on the <b>CROSS axis</b>; <code>align-self</code> overrides a <b>single</b> item.</li>
+<li>Default <code>stretch</code> makes items fill the cross axis — but only if the item has <b>no fixed size</b> on that axis.</li>
+<li><code>baseline</code> aligns items by their text baselines, not their boxes.</li>
+<li><b class="warn"><code>align-content</code> only does anything with wrapping</b> (<code>flex-wrap:wrap</code> + multiple lines). On a single line it's ignored.</li>
+</ul>
+</div>
+
+<div class="card"><h2>gap &amp; wrapping</h2>
+<pre>.container {
+  gap: 8px;              /* row-gap + column-gap */
+  gap: 12px 8px;         /* row-gap  column-gap  */
+  flex-wrap: nowrap;     /* default — items may overflow */
+}</pre>
+<ul>
+<li><code>gap</code> spaces items <b>without</b> margins on the outer edges — cleaner than <code>margin</code>. Reliable in all modern browsers.</li>
+<li>Default <code>flex-wrap:nowrap</code>: items shrink/overflow rather than move to a new line. Set <code>wrap</code> to allow multiple lines.</li>
+<li>Centering shortcut: <code>display:flex; justify-content:center; align-items:center;</code> centers a child both ways.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Gotchas (verified)</h2>
+<p><b class="ok">Confirmed in Node</b> (cssstyle — the CSSOM engine jsdom uses — expanding the real shorthand):</p>
+<ul>
+<li><code>flex:1</code> → <code>grow 1 / shrink 1 / basis <b>0%</b></code> (the value stored is literally <code>"0%"</code>, not <code>0</code>).</li>
+<li><code>flex:auto</code> → <code>1 1 auto</code>; <code>flex:none</code> → <code>0 0 auto</code>; <code>flex:0</code> → <code>0 1 0%</code>.</li>
+<li>Omitting basis in the shorthand yields <code>0%</code>, whereas the standalone longhand <code>flex-basis</code> defaults to <code>auto</code> — the shorthand and longhand disagree.</li>
+</ul>
+<p><b class="warn">Browser caveats</b> (layout-only; not Node-testable):</p>
+<ul>
+<li><b>min-size:auto:</b> flex items won't shrink below content on the main axis. Long text/images overflow — fix with <code>min-width:0</code> (or <code>min-height:0</code> in a column) or <code>overflow:hidden</code>.</li>
+<li><b>Shrink is weighted:</b> overflow is removed proportional to <code>shrink × basis</code>, so bigger items shrink more even with equal factors. Grow is <b>not</b> weighted this way.</li>
+<li><code>-reverse</code> changes visual order but not DOM order — screen readers/tab order still follow source.</li>
+<li>Percentage <code>flex-basis</code> resolves against the container's main size; leave it <code>auto</code> if the container isn't sized.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Landing Page project — spec</h2>
+<p>Recreate a hero-style landing page: <b>header/nav, hero, info-cards, quote, call-to-action, footer</b> — built section by section with flex.</p>
+<pre>/* palette from the design */
+#1F2937  dark background
+#F9FAF8  light heading text
+#E5E7EB  secondary / body text
+#3882F6  button + CTA accent</pre>
+<ul>
+<li>Font <b>Roboto</b>. Hero heading 48px/900, info heading 36px/900, quote 36px/300 italic, logo 24px.</li>
+<li>One CSS file, no responsive/media queries required, not pixel-perfect.</li>
+<li>Source images legally (Pexels / Pixabay / Unsplash); commit often; deploy to GitHub Pages.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Flex practice</b> (in the css-exercises repo, folder <code>foundations/flex/</code>): 01-flex-center, 02-flex-header, 03-flex-header-2, 04-flex-information, 05-flex-modal, 06-flex-layout, 07-flex-layout-2.</p>
+<pre># fork on GitHub first, then:
+git clone https://github.com/&lt;you&gt;/css-exercises.git
+cd css-exercises/foundations/flex/01-flex-center
+# open index.html in a browser; edit style.css to match</pre>
+<p><b>Landing Page</b> project — start a fresh repo:</p>
+<pre>mkdir odin-landing-page &amp;&amp; cd odin-landing-page
+git init
+touch index.html styles.css
+# build one section at a time; push and enable GitHub Pages</pre>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>Intro to Flexbox</b> — container vs item; every element can be both; nest to build layouts. <br><code>theodinproject.com/lessons/foundations-introduction-to-flexbox</code></li>
+<li><b>Growing &amp; Shrinking</b> — <code>flex:1</code> = <code>1 1 0</code>; basis 0 vs auto decides equal-vs-content widths. <br><code>theodinproject.com/lessons/foundations-growing-and-shrinking</code></li>
+<li><b>Axes</b> — main/cross flip with <code>flex-direction</code>; under column, basis = height. <br><code>theodinproject.com/lessons/foundations-axes</code></li>
+<li><b>Alignment</b> — justify=main, align-items=cross; behavior changes with direction; use <code>gap</code>. <br><code>theodinproject.com/lessons/foundations-alignment</code></li>
+<li><b>Landing Page</b> — build a full page from a design, section by section. <br><code>theodinproject.com/lessons/foundations-landing-page</code></li>
+<li><b>MDN — Basic concepts of flexbox</b> (primary reference). <br><code>developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout/Basic_concepts_of_flexbox</code></li>
+</ul>
+</div>
+
+</div>
+
+<p style="color:#666;font-size:9px;margin:10px 2px 0">&larr; <a href="../index.html" style="color:var(--accent)">Back to index</a></p>

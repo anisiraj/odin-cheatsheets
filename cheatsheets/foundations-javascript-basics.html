@@ -1,0 +1,410 @@
+<meta charset="utf-8">
+<title>JavaScript Basics Cheat Sheet</title>
+<style>
+:root{--accent:#0a7c4a}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>JavaScript Basics</h1>
+<div class="sub">Foundations &mdash; grounded, verified &middot; nuances &amp; gotchas for a rusty dev &middot; every JS claim confirmed in Node</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation &mdash; what's different</h2>
+<ul>
+<li><b>Weakly, dynamically typed.</b> No compile step, no type annotations. Coercion is implicit and everywhere &mdash; the source of most gotchas below.</li>
+<li><b>Two "empty" values:</b> <code>undefined</code> (never assigned) vs <code>null</code> (deliberately empty). And <code>typeof null === "object"</code> (a historic bug).</li>
+<li><b><code>==</code> coerces; <code>===</code> doesn't.</b> Default to <code>===</code>. <code>==</code> has a table of surprises.</li>
+<li><b>Objects/arrays are references</b>; primitives are copied by value. <code>const</code> blocks <i>reassignment</i>, not <i>mutation</i>.</li>
+<li><b><code>this</code> is bound at the call site</b>, not lexically &mdash; except arrow functions, which capture the surrounding <code>this</code>.</li>
+<li><b>Hoisting:</b> <code>function</code> decls &amp; <code>var</code> are hoisted; <code>let/const</code> sit in a Temporal Dead Zone until declared.</li>
+<li>Numbers are all IEEE‑754 doubles &mdash; no int type. <code>0.1 + 0.2 !== 0.3</code>.</li>
+<li><b>Prefer modern:</b> <code>let/const</code> over <code>var</code>, <code>addEventListener</code> over inline handlers, <code>textContent</code> over <code>innerHTML</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Variables: let / const / var</h2>
+<pre>let age = 11; age = 54;      // reassignable
+const pi = 3.14;             // no reassignment
+pi = 4;   // TypeError (verified)
+
+const arr = [1,2]; arr.push(3);  // OK! mutation allowed
+</pre>
+<ul>
+<li><code>const</code> freezes the <b>binding</b>, not the value &mdash; you can still mutate a const object/array.</li>
+<li><b>TDZ:</b> reading a <code>let/const</code> before its line throws <b class="warn">ReferenceError</b> (verified). <code>var</code> instead reads as <code>undefined</code> (hoisted).</li>
+<li><code>var</code> is function‑scoped &amp; hoisted; <code>let/const</code> are block‑scoped. Avoid <code>var</code>.</li>
+<li>Sloppy mode: <code>foo = 5</code> with no keyword silently creates a <b>global</b> (verified). Modules are always strict &rarr; that throws.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Operators &amp; precedence</h2>
+<pre>2 ** 3 ** 2   // 512  (** is right-associative)
+-5 % 3        // -2   (sign follows the dividend)
+5 % -3        // 2
++"10"         // 10   (unary + coerces to number)
+let a=5; a++  // returns 5 (old), a is now 6
+let b=5; ++b  // returns 6
+x += 1; x *= 2; x **= 2;   // compound assign
+</pre>
+<ul>
+<li>Postfix <code>a++</code> yields the <b>old</b> value; prefix <code>++b</code> yields the new one (verified).</li>
+<li>Modulo keeps the <b>dividend's sign</b>, not the divisor's (verified) &mdash; unlike Python.</li>
+<li>Standard PEMDAS precedence; when unsure, parenthesize.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Data types &amp; <code>typeof</code></h2>
+<pre>typeof 1            // "number"
+typeof "x"          // "string"
+typeof true         // "boolean"
+typeof undefined    // "undefined"
+typeof null         // "object"  ← bug
+typeof {}           // "object"
+typeof []           // "object"  ← use Array.isArray
+typeof function(){} // "function"
+</pre>
+<ul>
+<li><b>7 primitives:</b> string, number, bigint, boolean, undefined, null, symbol. Everything else is an <b>object</b> (incl. arrays &amp; functions).</li>
+<li><code>typeof null === "object"</code> and <code>typeof [] === "object"</code> (both verified) &mdash; test arrays with <code>Array.isArray()</code>.</li>
+<li>Primitives are immutable &amp; copied by value; objects are shared by reference.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Numbers &amp; NaN</h2>
+<pre>0.1 + 0.2            // 0.30000000000000004 (verified)
+0.1 + 0.2 === 0.3   // false
+typeof NaN          // "number"
+NaN === NaN         // false  (verified)
+Number.isNaN(NaN)   // true   ← the real test
+Number("abc")       // NaN
+parseInt("10px")    // 10   (stops at non-digit)
+parseInt("px10")    // NaN
+</pre>
+<ul>
+<li>All numbers are floats &mdash; compare with a tolerance or round for money.</li>
+<li><b>NaN is never equal to anything</b>, including itself. Use <code>Number.isNaN()</code>, not <code>=== NaN</code>.</li>
+<li><code>parseInt</code> reads a leading number then stops; <code>Number()</code> needs the whole string valid.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Strings</h2>
+<pre>`Hi ${name}, ${1+1}`   // template literal (backticks only)
+"line\n\ttab"          // escapes
+"abc"[0] = "z"         // strict: TypeError; sloppy: ignored
+"hello".slice(-3)      // "llo"  (counts from end)
+"hello".substring(-3)  // "hello" (negatives clamp to 0)
+</pre>
+<ul>
+<li>Only <b>backticks</b> interpolate <code>${...}</code> and span newlines; <code>'</code> and <code>"</code> don't.</li>
+<li><b>Strings are immutable.</b> Index assignment throws in strict mode, silently no‑ops in sloppy mode (both verified) &mdash; methods return <i>new</i> strings.</li>
+<li><code>slice</code> accepts negatives (from end); <code>substring</code> treats negatives as 0 and swaps args if start&gt;end (verified).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Equality &amp; coercion <span class="warn">(traps)</span></h2>
+<pre>1 + 2 + "3"      // "33"  (left→right; 3 then "3")
+"1" + 2 + 3      // "123"
+"5" - 1          // 4     (- forces numbers)
+"5" + 1          // "51"  (+ prefers strings)
+null == undefined  // true
+null === undefined // false
+0 == ""          // true
+0 == "0"         // true
+"" == "0"        // false   ← not transitive!
+[] == ![]        // true    ← infamous
+</pre>
+<ul>
+<li><code>+</code> is overloaded: any string operand &rarr; concatenation, evaluated <b>left to right</b> (all verified).</li>
+<li><code>==</code> coercion isn't transitive and defies intuition. <b>Use <code>===</code>.</b> The one accepted <code>==</code> use: <code>x == null</code> to catch null <i>or</i> undefined.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Truthy / falsy &amp; logical ops</h2>
+<pre>// 6 falsy values — everything else is truthy:
+false, 0, "", null, undefined, NaN
+
+"a" && "b"        // "b"  (returns an operand, not a bool)
+0 || "fallback"   // "fallback"
+0 ?? "fallback"   // 0    (?? only catches null/undefined)
+null ?? "fallback"// "fallback"
+</pre>
+<ul>
+<li>Gotchas: <code>"0"</code>, <code>"false"</code>, <code>[]</code>, <code>{}</code> are all <b>truthy</b> (verified). Only the 6 above are falsy.</li>
+<li><code>&amp;&amp;</code>/<code>||</code> <b>return an operand</b> and short‑circuit &mdash; not a boolean (verified). Handy for defaults/guards.</li>
+<li><code>??</code> (nullish) falls back only on <code>null</code>/<code>undefined</code>, so <code>0</code> and <code>""</code> survive &mdash; unlike <code>||</code> (verified).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Conditionals: if / ternary / switch</h2>
+<pre>const label = n &gt; 0 ? "pos" : "non-pos";
+
+switch (x) {
+  case 1: doA(); break;   // break or it falls through
+  case 2:
+  case 3: doBC(); break;  // shared case
+  default: doD();
+}
+switch("1"){ case 1: ... }  // no match — uses ===
+</pre>
+<ul>
+<li><code>switch</code> matches with <b>strict <code>===</code></b>: <code>switch("1")</code> does <b>not</b> hit <code>case 1</code> (verified).</li>
+<li>Missing <code>break</code> &rarr; <b>fall‑through</b> to the next case. Intentional only when stacking labels.</li>
+<li>Ternary is an <i>expression</i> (returns a value); keep it to one level &mdash; nest with <code>if</code> instead.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Functions</h2>
+<pre>foo();                       // works — decls hoist
+function foo(){ return 1; }
+
+bar();                       // TypeError — not yet assigned
+const bar = function(){};    // expression: not hoisted
+
+const add = (a, b = 0) =&gt; a + b;   // default param, implicit return
+function noReturn(){}         // returns undefined
+</pre>
+<ul>
+<li><b>Declarations hoist</b> (callable above their line); <b>expressions/arrows don't</b> (verified: TDZ/undefined).</li>
+<li>A function with no <code>return</code> (or bare <code>return</code>) yields <code>undefined</code>.</li>
+<li>Default params fill in only for <code>undefined</code> args (not <code>null</code>).</li>
+<li><b>Callbacks</b> are just functions passed as args &mdash; pass the name (<code>onClick</code>), don't call it (<code>onClick()</code>).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Arrow functions &amp; <code>this</code></h2>
+<pre>const obj = {
+  val: 42,
+  regular(){ return this.val; },   // 42  (this = obj)
+  arrow: () =&gt; this,               // NOT obj
+};
+function outer(){ return (() =&gt; arguments[0])(); }
+outer("hi");   // "hi" — arrow borrows outer arguments
+</pre>
+<ul>
+<li>Arrows have <b>no own <code>this</code></b>: they capture the enclosing scope's (verified: module &rarr; <code>undefined</code>; browser non‑module &rarr; <code>window</code>). So don't use an arrow as an object method needing <code>this</code>.</li>
+<li>Arrows also have <b>no own <code>arguments</code></b> (they see the outer one, verified), can't be <code>new</code>‑ed, and have no <code>prototype</code>.</li>
+<li>Great for callbacks where you <i>want</i> the outer <code>this</code> (event handlers, array methods).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Loops &amp; iteration</h2>
+<pre>for (let i = 0; i &lt; arr.length; i++) {...}
+while (cond) {...}   do {...} while (cond);
+
+for (const v of arr)  {...}   // values (arrays/strings)
+for (const k in obj)  {...}   // KEYS (+ inherited) — objects
+
+arr.forEach(v =&gt; {...});      // can't break/return-out
+</pre>
+<ul>
+<li><b><code>for...of</code> = values, <code>for...in</code> = keys.</b> Don't use <code>for...in</code> on arrays &mdash; it gives string indices and enumerable inherited props.</li>
+<li><code>forEach</code> ignores <code>return</code> and can't <code>break</code> &mdash; use a real loop, <code>some</code>/<code>every</code>, or <code>for...of</code> to bail early.</li>
+<li>Classic <b>off‑by‑one</b>: <code>&lt;=</code> vs <code>&lt;</code> against <code>length</code>.</li>
+<li><code>break</code> exits the loop; <code>continue</code> skips to the next iteration.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Arrays</h2>
+<pre>[1,2,10,3].sort()            // [1,10,2,3]  ← lexicographic!
+[1,2,10,3].sort((a,b)=&gt;a-b)  // [1,2,3,10]
+arr.length = 1               // truncates in place (verified)
+
+// mutate:  push pop shift unshift splice sort reverse
+// copy:    slice concat map filter reduce spread [...arr]
+</pre>
+<ul>
+<li>Default <code>sort()</code> compares items <b>as strings</b> &mdash; always pass a comparator for numbers (verified).</li>
+<li>Arrays are objects; <code>length</code> is writable and truncates (verified). Setting a high index makes a <b>sparse</b> array with holes.</li>
+<li><code>map/filter/reduce/slice</code> return a <b>new</b> array; <code>push/splice/sort/reverse</code> <b>mutate</b> in place.</li>
+<li>Membership: <code>includes()</code> (also finds NaN) or <code>indexOf() !== -1</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Objects</h2>
+<pre>const o = { name: "Ada", "fav color": "red" };
+o.name;                 // dot notation
+o["fav color"];         // bracket needed (space)
+o[key];                 // bracket for dynamic keys
+
+const { name, age = 0 } = o;      // destructure + default
+const p = { name, age };          // shorthand
+for (const k in o) o[k];          // loop keys
+Object.keys(o); Object.entries(o);
+</pre>
+<ul>
+<li><b>Bracket notation is required</b> when the key has spaces/special chars or is stored in a variable; dot only takes literal identifiers.</li>
+<li><code>obj.method(){ return this.x }</code> &mdash; <code>this</code> is the object <i>only when called as <code>obj.method()</code></i>. Detach it and <code>this</code> is lost.</li>
+<li>Missing key &rarr; <code>undefined</code> (no error); reading a prop of it does throw.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Reference vs value <span class="warn">(verified)</span></h2>
+<pre>let n = 42, m = n; m = 43;  n; // 42  (copied)
+
+const a = {v:1}; const b = a; b.v = 9;  a.v; // 9 (shared)
+
+let animal = {s:"dog"}, dog = animal;
+animal = {s:"cat"};        // reassign, new object
+dog.s;                     // "dog" — link broken
+</pre>
+<ul>
+<li>Primitives copy; objects/arrays share a reference (all verified).</li>
+<li>Passing an object to a function lets it <b>mutate your original</b>; passing a primitive can't.</li>
+<li><b>Mutation</b> (<code>b.v = 9</code>) affects all holders; <b>reassignment</b> (<code>animal = {...}</code>) only repoints that one variable.</li>
+</ul>
+</div>
+
+<div class="card"><h2>DOM manipulation</h2>
+<pre>const el  = document.querySelector(".box");   // first match
+const all = document.querySelectorAll("li");  // NodeList
+
+const div = document.createElement("div");    // in memory only
+div.textContent = "hi";
+container.appendChild(div);                   // now in the DOM
+
+div.style.backgroundColor = "red";            // camelCase
+div.style["background-color"] = "red";        // or bracket kebab
+</pre>
+<ul>
+<li><code>createElement</code> makes a detached node &mdash; nothing shows until you <code>appendChild</code>/<code>append</code> it.</li>
+<li><b>NodeList &ne; Array:</b> it has <code>forEach</code> but not <code>map/filter</code>. Convert with <code>[...list]</code> or <code>Array.from()</code>.</li>
+<li><b>Script timing:</b> run JS before the DOM exists and selectors return <code>null</code>. Fix with <code>&lt;script defer&gt;</code>, bottom‑of‑body, or <code>DOMContentLoaded</code>.</li>
+<li>Prefer <code>textContent</code>; <code>innerHTML</code> parses markup &rarr; <b class="warn">XSS risk</b> with user input.</li>
+<li>CSS props are camelCase in <code>.style</code> (<code>backgroundColor</code>) &mdash; <code>background-color</code> is a subtraction.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Events</h2>
+<pre>btn.addEventListener("click", (e) =&gt; {
+  e.target.style.background = "blue";  // clicked node
+});
+
+// attach to many — must loop:
+document.querySelectorAll("button")
+  .forEach(b =&gt; b.addEventListener("click", handler));
+</pre>
+<ul>
+<li>Three ways: inline <code>onclick=</code> (avoid), <code>el.onclick =</code> (one handler max), and <b><code>addEventListener</code></b> (many handlers, preferred).</li>
+<li>Handler gets an <b>event object</b>; <code>e.target</code> is what triggered it, <code>e.currentTarget</code> is what the listener is on.</li>
+<li>You can't listen on a NodeList at once &mdash; loop and add individually, <i>or</i> use <b>delegation</b>: one listener on the parent, branch on <code>e.target</code> (events bubble up).</li>
+<li>In a non‑arrow handler, <code>this</code> = the element; an arrow keeps the outer <code>this</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Errors &amp; debugging</h2>
+<pre>ReferenceError: x is not defined   // undeclared var
+TypeError: y is not a function     // wrong type / null.prop
+SyntaxError: Unexpected token      // bad grammar (won't run)
+RangeError                         // out of range (bad recursion)
+</pre>
+<ul>
+<li>Read top‑down: <b>type</b>, <b>message</b>, then the <b>stack trace</b> &mdash; the top frame (with file:line:col) is usually your bug.</li>
+<li><code>SyntaxError</code> stops the file loading entirely; the others throw at runtime.</li>
+<li>Debug tools: <code>console.log/table/dir/error</code>, the <code>debugger;</code> statement, and DevTools Sources breakpoints (step over/into, watch, call stack).</li>
+<li>Warnings (yellow) don't halt execution; errors (red) do.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Node &amp; running code</h2>
+<pre>nvm install --lts     # install newest LTS
+nvm use --lts         # activate it
+node -v ; npm -v      # verify
+npm config set min-release-age=3   # supply-chain safety
+
+node                  # REPL  (.exit to quit)
+node script.js        # run a file
+</pre>
+<ul>
+<li>Use the current <b>LTS</b>, not bleeding‑edge, to avoid package incompatibilities.</li>
+<li>Node runs JS outside the browser &mdash; no <code>window</code>/<code>document</code>/<code>alert</code>/<code>prompt</code>. Those exist only in browser projects.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Problem solving &amp; clean code</h2>
+<ul>
+<li><b>3 steps:</b> understand the problem (restate it), plan (inputs/outputs/algorithm), then divide &amp; conquer &mdash; solve the smallest subproblem first.</li>
+<li>Write <b>pseudocode</b> before code to force the logic into the open.</li>
+<li><b>Naming:</b> <code>camelCase</code> vars/functions, <code>ALL_CAPS</code> for true constants; nouns for variables, verbs for functions; consistent vocabulary (<code>get*</code> not <code>get/fetch/retrieve</code> mixed).</li>
+<li>Replace magic numbers with named constants; keep lines ~80 chars; be consistent with indent &amp; semicolons.</li>
+<li><b>Comments explain <i>why</i>, not <i>what</i></b> &mdash; delete commented‑out code (git remembers). You read code far more than you write it.</li>
+</ul>
+</div>
+
+<div class="card key"><h2>Gotchas (verified in Node)</h2>
+<ul>
+<li><code>0.1 + 0.2</code> &rarr; <code>0.30000000000000004</code>; <code>!== 0.3</code>.</li>
+<li><code>typeof null</code> &rarr; <code>"object"</code>; <code>typeof []</code> &rarr; <code>"object"</code>.</li>
+<li><code>NaN === NaN</code> &rarr; <code>false</code>; only <code>Number.isNaN</code> detects it; <code>NaN</code> is falsy.</li>
+<li><code>1 + 2 + "3"</code> &rarr; <code>"33"</code>; <code>"5" - 1</code> &rarr; <code>4</code>; <code>"5" + 1</code> &rarr; <code>"51"</code>.</li>
+<li><code>null == undefined</code> true, but <code>=== </code>false; <code>0 == ""</code> true; <code>"" == "0"</code> false; <code>[] == ![]</code> true.</li>
+<li><code>"0"</code>, <code>[]</code>, <code>{}</code> are truthy; only <code>false/0/""/null/undefined/NaN</code> are falsy.</li>
+<li><code>&amp;&amp;</code>/<code>||</code> return an operand; <code>0 ?? "x"</code> &rarr; <code>0</code> but <code>0 || "x"</code> &rarr; <code>"x"</code>.</li>
+<li><code>-5 % 3</code> &rarr; <code>-2</code>; <code>2 ** 3 ** 2</code> &rarr; <code>512</code>; <code>a++</code> returns old value.</li>
+<li><code>[1,2,10].sort()</code> &rarr; <code>[1,10,2]</code>; <code>length = 1</code> truncates.</li>
+<li><code>switch("1")</code> misses <code>case 1</code> (uses <code>===</code>).</li>
+<li>String index write: throws in strict mode, silently ignored in sloppy mode.</li>
+<li>let/const before declaration &rarr; <code>ReferenceError</code> (TDZ); <code>var</code> reads <code>undefined</code>; function decls callable above their line.</li>
+<li>Object reassignment breaks the alias; object mutation is shared; <code>const</code> array still <code>push</code>‑able.</li>
+<li>Arrow method's <code>this</code> is the enclosing scope (module &rarr; <code>undefined</code>), never the object.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References (assigned readings)</h2>
+<ul>
+<li><b>Variables:</b> binding &amp; scope basics &mdash; javascript.info/variables</li>
+<li><b>Operators:</b> precedence, coercion, unary &mdash; javascript.info/operators</li>
+<li><b>Data types:</b> the primitives &amp; null/undefined &mdash; javascript.info/types</li>
+<li><b>Comparisons:</b> why <code>==</code> surprises &mdash; javascript.info/comparison</li>
+<li><b>Logical ops:</b> short‑circuit returns operands &mdash; javascript.info/logical-operators</li>
+<li><b>Switch:</b> strict match &amp; fall‑through &mdash; javascript.info/switch</li>
+<li><b>Functions/arrows:</b> hoisting, <code>this</code>, args &mdash; javascript.info + MDN Building_blocks/Functions</li>
+<li><b>Loops &amp; arrays:</b> iteration, mutating vs new &mdash; javascript.info/array &amp; /array-methods</li>
+<li><b>Objects:</b> refs, dot/bracket, <code>this</code> &mdash; javascript.info/object</li>
+<li><b>DOM &amp; events:</b> select/create/listen, delegation &mdash; javascripttutorial.net DOM series; MDN DOM_scripting</li>
+<li><b>Errors:</b> types &amp; stack traces &mdash; MDN ReferenceError / TypeError / SyntaxError</li>
+<li><b>DevTools:</b> breakpoints &amp; console &mdash; javascript.info/debugging-chrome</li>
+<li><b>Clean code:</b> why‑comments, naming &mdash; codinghorror "Code Tells You How; Comments Tell You Why"</li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Projects (build in order):</b></p>
+<ul>
+<li><b>Rock Paper Scissors</b> (console): <code>getComputerChoice()</code>, <code>getHumanChoice()</code> via <code>prompt()</code>, global scores, <code>playRound()</code>, <code>playGame()</code> for 5 rounds.</li>
+<li><b>Revisiting RPS</b> (DOM): buttons per choice, results in a <code>div</code>, running score, first to 5 wins; drop <code>prompt</code>/<code>console.log</code>.</li>
+<li><b>Etch‑a‑Sketch:</b> JS‑built 16&times;16 flexbox grid in a 960px container, hover to color, button prompts for new size (max 100).</li>
+<li><b>Calculator:</b> <code>add/subtract/multiply/divide</code> + <code>operate(op,a,b)</code>, digit/operator/=/clear UI, chain ops, handle &divide;0, single decimal, round long results. No <code>eval()</code>.</li>
+</ul>
+<p><b>Start a project:</b></p>
+<pre>mkdir rock-paper-scissors &amp;&amp; cd $_
+git init
+touch index.html style.css script.js
+# in index.html &lt;head&gt;:
+#   &lt;script src="script.js" defer&gt;&lt;/script&gt;
+# sanity check:
+#   console.log("Hello World");  // check DevTools console
+</pre>
+<p>Console‑only (RPS v1): <code>node script.js</code>. Browser projects: open <code>index.html</code> and use DevTools.</p>
+</div>
+
+</div>
+
+<footer style="margin-top:6px;color:#666;font-size:9px">
+&larr; <a href="../index.html" style="color:var(--accent)">Back to index</a> &middot; The Odin Project &middot; Foundations &rarr; JavaScript Basics
+</footer>

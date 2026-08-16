@@ -1,0 +1,177 @@
+<meta charset="utf-8">
+<title>JavaScript Introduction Cheat Sheet</title>
+<style>
+:root{--accent:#8250df}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>Introduction</h1>
+<div class="sub">JavaScript &mdash; grounded, verified &middot; orientation for the Odin Project JS course &middot; every behavioral claim confirmed in Node v25</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation &mdash; what's different</h2>
+<ul>
+<li>This section is <b>one reading</b> (&ldquo;How This Course Will Work&rdquo;) &mdash; <b>no project</b>. It sets expectations; the code starts next section.</li>
+<li>Course teaches <b>vanilla JS deeply first</b> (prototypes, modules, bundling, async, testing), <b>then</b> frameworks (React). Don't skip to React.</li>
+<li>The lesson's own warning: you know how to code, but <b>concepts behave differently in JS</b>. Assume nothing transfers 1:1.</li>
+<li>Inheritance is <b>prototypal (delegation)</b>, not classical. <code>class</code> is sugar over it.</li>
+<li>Runtime is <b>single-threaded</b> + an <b>event loop</b>. &ldquo;Async&rdquo; means cooperative, not parallel threads.</li>
+<li><code>this</code> is <b>dynamic</b> (call-site bound), not lexical.</li>
+<li><code>==</code> coerces (and isn't transitive); floats are IEEE-754; <code>typeof null === "object"</code>. Expect footguns.</li>
+<li>Lesson's study advice: <b>you won't memorize everything</b>, forgetting is normal &mdash; <b>build, re-look-up, repeat</b>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>The course roadmap</h2>
+<p>What this JS course will actually cover, each with the real hook:</p>
+<ul>
+<li><b>Prototypal inheritance</b> &mdash; objects delegate to other objects; no classes underneath.</li>
+<li><b>Modularization</b> &mdash; split code into files; CommonJS vs ES Modules.</li>
+<li><b>Bundling</b> &mdash; tools (Webpack/Vite) merge modules + assets for the browser.</li>
+<li><b>Asynchronous code</b> &mdash; callbacks &rarr; Promises &rarr; <code>async/await</code>; the event loop.</li>
+<li><b>Testing</b> &mdash; JS has <b>no built-in runner</b>; you install one (e.g. Jest).</li>
+<li><b>Front-end</b> &mdash; DOM, then <b>React</b> as the framework capstone.</li>
+</ul>
+<p class="warn">These are previews. The deep dives live in later sections; the cards below are just enough to reset expectations.</p>
+</div>
+
+<div class="card"><h2>How to study this (from the lesson)</h2>
+<ul>
+<li><b>Don't memorize.</b> The lesson explicitly says you'll forget details &mdash; that's expected of every dev.</li>
+<li><b>Persist through difficulty.</b> Struggle is framed as the normal path, not a signal you're failing.</li>
+<li>Assumes <b>prior coding experience</b> (esp. finishing an earlier path); it does not re-teach programming basics.</li>
+<li>Progression is <b>incremental</b>: fundamentals before tooling before frameworks.</li>
+<li>Practical takeaway: keep MDN / <code>javascript.info</code> open and <b>look things up as you build</b>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Prototypal inheritance <span class="ok">(preview)</span></h2>
+<pre>const a = [1, 2];
+Object.getPrototypeOf(a) === Array.prototype; // true
+
+// mutate the prototype AFTER a exists:
+Array.prototype.first = function(){ return this[0]; };
+a.first();   // 1  &larr; live delegation, no re-create</pre>
+<ul>
+<li>Objects <b>delegate</b> to a prototype object at lookup time &mdash; not copied fields.</li>
+<li>Changes to a prototype are seen by <b>already-existing</b> instances (verified).</li>
+<li><code>class</code> and <code>new</code> are conveniences over this same chain.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Async &amp; the event loop <span class="ok">(preview)</span></h2>
+<pre>const order = [];
+setTimeout(() =&gt; order.push("timeout"), 0);
+Promise.resolve().then(() =&gt; order.push("promise"));
+order.push("sync");
+// order: sync -&gt; promise -&gt; timeout</pre>
+<ul>
+<li>Single thread: <b>all sync code runs first</b>, then queued work.</li>
+<li><b>Microtasks</b> (Promise <code>.then</code>) drain <b>before macrotasks</b> (<code>setTimeout</code>) &mdash; even a <code>0</code>ms timeout (verified).</li>
+<li>&ldquo;Async&rdquo; = <b>non-blocking scheduling</b>, not extra threads.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Modules: CJS vs ESM <span class="ok">(preview)</span></h2>
+<pre>// CommonJS  (Node default for .js / .cjs)
+const x = require("./x");
+module.exports = { x };
+// require, module, __dirname all defined
+
+// ES Modules  (.mjs, or "type":"module")
+import x from "./x.js";
+export default x;
+// no require / __dirname; use import.meta.url</pre>
+<ul>
+<li>A plain <code>.js</code> in Node is <b>CommonJS unless</b> <code>package.json</code> has <code>"type":"module"</code>.</li>
+<li>Verified: in CJS <code>typeof require === "function"</code> &amp; <code>__dirname</code> is a string; in ESM <code>require</code> is <code>undefined</code>.</li>
+<li>Browsers use <b>ESM only</b> (<code>&lt;script type="module"&gt;</code>) &mdash; hence bundlers.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Equality &amp; coercion <span class="warn">(footguns)</span></h2>
+<pre>0  == "";     // true
+0  == "0";    // true
+"" == "0";    // false   &larr; NOT transitive!
+null == undefined; // true
+NaN === NaN;       // false</pre>
+<ul>
+<li><b>Always use <code>===</code></b>; <code>==</code> triggers type coercion with non-obvious rules.</li>
+<li><code>==</code> equality is <b>not transitive</b> (verified above) &mdash; a real trap from stricter languages.</li>
+<li><code>NaN</code> is the only value <b>not equal to itself</b>; test with <code>Number.isNaN()</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Numbers &amp; types <span class="warn">(footguns)</span></h2>
+<pre>0.1 + 0.2 === 0.3   // false
+0.1 + 0.2           // 0.30000000000000004
+typeof null         // "object"  (historic bug)
+typeof function(){} // "function"</pre>
+<ul>
+<li>One numeric type: <b>IEEE-754 double</b>. No int/float split &rarr; decimal rounding surprises (verified).</li>
+<li>Compare floats with a tolerance, not <code>===</code>.</li>
+<li><code>typeof null === "object"</code> is a <b>known wart</b>, kept for back-compat &mdash; null-check explicitly.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Gotchas (verified in Node v25)</h2>
+<ul>
+<li><b>Event loop order</b>: <code>sync &rarr; promise &rarr; timeout</code> &mdash; microtasks beat <code>setTimeout(0)</code>. <span class="ok">confirmed</span></li>
+<li><b>Live prototypes</b>: <code>Array.prototype.first=...</code> is callable on an array made <i>before</i> the assignment. <span class="ok">confirmed</span></li>
+<li><b><code>==</code> not transitive</b>: <code>0=="" &amp;&amp; 0=="0"</code> both true, but <code>""=="0"</code> false. <span class="ok">confirmed</span></li>
+<li><b><code>NaN===NaN</code> is false</b>; <code>Number.isNaN(NaN)</code> is true. <span class="ok">confirmed</span></li>
+<li><b><code>0.1+0.2 !== 0.3</code></b> (&asymp; <code>0.30000000000000004</code>). <span class="ok">confirmed</span></li>
+<li><b><code>typeof null === "object"</code></b>; <code>typeof (function(){})==="function"</code>. <span class="ok">confirmed</span></li>
+<li><b>CJS vs ESM</b>: <code>require</code>/<code>__dirname</code> exist in CommonJS, <code>undefined</code> in ES modules. <span class="ok">confirmed</span></li>
+</ul>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>How This Course Will Work</b> &mdash; the only assigned reading here; vanilla JS first, forgetting is normal, build to learn.<br>
+<code>theodinproject.com/lessons/node-path-javascript-how-this-course-will-work</code></li>
+<li><b>Next lesson</b> &mdash; &ldquo;Organizing your JavaScript Code&rdquo; (Objects), where the first project appears.</li>
+<li>No MDN/js.info reading is assigned in this intro. The two the course leans on throughout:<br>
+<code>developer.mozilla.org/en-US/docs/Web/JavaScript</code> &middot; <code>javascript.info</code></li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>This section has no project</b> &mdash; it's a single reading. Get your environment ready for the next section:</p>
+<pre># confirm Node is installed (course uses it)
+node --version        # v25.9.0 here
+
+# scratch REPL (.exit or Ctrl-D to quit)
+node
+
+# run a file
+node script.js        # CommonJS by default
+node script.mjs       # ES modules</pre>
+<pre># browser side: open DevTools console
+#   F12  (or Cmd/Ctrl+Shift+J)
+# or load a page with:
+#   &lt;script type="module" src="app.js"&gt;&lt;/script&gt;</pre>
+<p>First real assignment (Objects &amp; constructors) arrives in the next section &mdash; nothing to scaffold yet.</p>
+</div>
+
+</div>
+
+<div class="sub" style="margin-top:4px;border-top:1px solid #e4e4e7;padding-top:5px">
+&larr; <a href="../index.html" style="color:var(--accent)">Back to index</a> &middot; Odin Project &middot; JavaScript &middot; Introduction
+</div>

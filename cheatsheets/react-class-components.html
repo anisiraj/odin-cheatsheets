@@ -1,0 +1,240 @@
+<meta charset="utf-8">
+<title>React Class Components Cheat Sheet</title>
+<style>
+:root{--accent:#087ea4}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>Class Components</h1>
+<div class="sub">React &middot; grounded, verified &middot; the legacy syntax you still meet in old codebases &middot; JS mechanics confirmed in Node</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li>A class component is <b>just a JS class</b> that <code>extends Component</code> and defines <code>render()</code>. All the React-ness rides on top of ordinary <b>prototype + <code>this</code></b> semantics.</li>
+<li><b class="warn"><code>this</code> is dynamic</b>, bound at the call site. An event handler passed as <code>onClick={this.handle}</code> is <b>detached</b> from the instance — the #1 class-component bug.</li>
+<li><b>State is not a variable you reassign.</b> <code>this.setState()</code> is <b>async + batched</b>: reading <code>this.state</code> right after does <b>not</b> reflect the change.</li>
+<li><code>setState</code> does a <b>shallow merge</b> (not a replace like a reducer), and it triggers a re-render — <b>mutating <code>this.state</code> does neither</b>.</li>
+<li>Lifecycle = <b>methods with reserved names</b> React calls for you (<code>componentDidMount</code>…), not callbacks you register. Hooks (<code>useEffect</code>) later folded these into functions.</li>
+<li>You rarely write these new. Learn them to <b>read legacy code</b> and to understand what hooks replaced.</li>
+</ul>
+</div>
+
+<div class="card"><h2>The skeleton</h2>
+<pre>import { Component } from "react";
+
+class ClassInput extends Component {
+  render() {                 // ONLY required method
+    return (
+      &lt;section&gt;
+        &lt;h3&gt;{this.props.name}&lt;/h3&gt;
+      &lt;/section&gt;
+    );
+  }
+}
+
+export default ClassInput;</pre>
+<ul>
+<li>JSX is <b>displayed by returning it from <code>render()</code></b>.</li>
+<li><code>render()</code> is the <b>only required</b> lifecycle method.</li>
+<li>Import <code>Component</code> named, or extend <code>React.Component</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Props — <code>this.props</code> &amp; <code>super(props)</code></h2>
+<pre>constructor(props) {
+  super(props);              // MUST be first statement
+  // ...
+}
+// anywhere in the class:
+&lt;h3&gt;{this.props.name}&lt;/h3&gt;</pre>
+<ul>
+<li>Read props via <code>this.props.x</code> — no destructured param like function components.</li>
+<li><b class="warn">Forget <code>super(props)</code></b> (or write bare <code>super()</code>) → <code>this.props</code> is <code>undefined</code> <b>inside the constructor</b>. React still sets props afterward, but constructor logic breaks. <span class="ok">(verified)</span></li>
+<li>Touching <code>this</code> <b>before</b> <code>super()</code> is a hard <code>ReferenceError</code> — a JS class rule, not a React one. <span class="ok">(verified)</span></li>
+<li>Props are read-only; never assign to <code>this.props</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>State — init &amp; <code>setState</code></h2>
+<pre>constructor(props) {
+  super(props);
+  this.state = {            // ONLY place to assign directly
+    todos: [],
+    inputVal: "",
+  };
+}
+
+handleChange(e) {
+  this.setState((prev) =&gt; ({
+    ...prev,               // spread = new object, don't mutate
+    inputVal: e.target.value,
+  }));
+}</pre>
+<ul>
+<li>Constructor is the <b>only</b> place you may write <code>this.state = …</code>. Everywhere else: <code>this.setState()</code>. Never call <code>setState</code> <b>in</b> the constructor.</li>
+<li><b class="warn"><code>setState</code> is async &amp; batched.</b> <code>this.state</code> won't reflect it until the <b>next render</b>.</li>
+<li><b>Shallow merge:</b> keys you omit stay put; nested objects are <b>shared by reference</b> — spread each level you change. <span class="ok">(verified)</span></li>
+<li>Use the <b>updater function</b> <code>prev =&gt; …</code> whenever next state depends on prev — batched object-form updates read <b>stale</b> state and collapse. <span class="ok">(verified)</span></li>
+<li><b>Never mutate</b> <code>this.state</code> directly: no re-render, and React can't detect the change.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Events &amp; the <code>this</code> trap <span class="warn">(the trap)</span></h2>
+<pre>// FIX A — bind in constructor:
+constructor(props){
+  super(props);
+  this.handleSubmit = this.handleSubmit.bind(this);
+}
+handleSubmit(e){ this.setState(/* ... */); }
+
+// FIX B — class-field arrow (auto-bound):
+handleSubmit = (e) =&gt; { this.setState(/* ... */); };</pre>
+<pre>&lt;button onClick={this.handleSubmit}&gt;Go&lt;/button&gt;</pre>
+<ul>
+<li>A plain method passed as a handler is <b>detached</b>: <code>this</code> becomes <code>undefined</code> (class bodies are strict mode) → <b class="warn">TypeError</b> on <code>this.setState</code>. <span class="ok">(verified)</span></li>
+<li><b>Arrow field</b> captures <code>this</code> lexically → stays bound when detached, but lives <b>per instance</b>, not on the prototype. <span class="ok">(verified)</span></li>
+<li><code>.bind(this)</code> in the constructor produces a bound copy once. <span class="ok">(verified)</span></li>
+<li>Inline <code>onClick={() =&gt; this.handleSubmit()}</code> also works but makes a new fn each render.</li>
+</ul>
+</div>
+
+<div class="card key"><h2>Lifecycle — the three phases</h2>
+<pre>Mounting  : constructor -> render -> componentDidMount
+Updating  : render -> componentDidUpdate
+Unmounting: componentWillUnmount</pre>
+<ul>
+<li><b>Mount</b> = inserted into the DOM. <b>Update</b> = re-render from new props/state. <b>Unmount</b> = removed &amp; destroyed.</li>
+<li><code>render()</code> runs on <b>both</b> mount and update.</li>
+<li>Only <code>render()</code> is required; the rest are opt-in hooks React calls for you.</li>
+</ul>
+</div>
+
+<div class="card"><h2><code>render()</code> — must be pure</h2>
+<ul>
+<li>Same props/state/context → <b>same output</b>. No side effects, no subscriptions, no DOM/browser calls, no <code>setState</code>.</li>
+<li>Side effects belong in event handlers or <code>componentDidMount</code>/<code>componentDidUpdate</code>.</li>
+<li><b>Strict Mode (dev):</b> React runs <code>render</code> <b>twice</b> and discards one result, to surface accidental side effects. <span class="warn">(per React docs)</span></li>
+</ul>
+</div>
+
+<div class="card"><h2><code>componentDidMount()</code></h2>
+<pre>componentDidMount() {
+  this.fetchData();        // initial data fetch
+  this.timer = setInterval(tick, 1000);
+}</pre>
+<ul>
+<li>Runs <b>once</b>, right after first insertion into the DOM.</li>
+<li>Home for <b>initial data fetching</b>, subscriptions, timers, DOM-dependent setup.</li>
+<li><b class="warn">Strict Mode (dev):</b> React calls <code>mount → unmount → mount</code>, so this fires <b>twice</b> — a check that your cleanup mirrors your setup. <span class="warn">(per React docs)</span></li>
+</ul>
+</div>
+
+<div class="card"><h2><code>componentDidUpdate()</code> — infinite-loop trap</h2>
+<pre>componentDidUpdate(prevProps, prevState) {
+  if (this.props.userId !== prevProps.userId) {
+    this.fetchData();      // guard the effect!
+  }
+}</pre>
+<ul>
+<li>Runs after every <b>re-render</b> (not the first). Signature: <code>(prevProps, prevState, snapshot?)</code>.</li>
+<li><b class="warn">Unconditional <code>setState</code> here → infinite loop:</b> setState → re-render → didUpdate → setState… Always compare <code>prevProps</code>/<code>prevState</code> first.</li>
+<li>Use for reacting to a changed prop (e.g. refetch when an id changes).</li>
+<li>Skipped if <code>shouldComponentUpdate</code> returns <code>false</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2><code>componentWillUnmount()</code></h2>
+<pre>componentWillUnmount() {
+  clearInterval(this.timer);   // mirror the setup
+  this.subscription?.cancel();
+}</pre>
+<ul>
+<li>Runs <b>just before</b> the component is removed and destroyed.</li>
+<li>Cleanup only: cancel requests, clear timers, remove listeners/subscriptions.</li>
+<li>Should <b>mirror</b> <code>componentDidMount</code> — every setup gets a teardown. Don't <code>setState</code> here (component is going away).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Lifecycle → <code>useEffect</code> map</h2>
+<pre>useEffect(() =&gt; {
+  setup();                  // componentDidMount
+  return () =&gt; cleanup();   // componentWillUnmount
+}, []);                     // deps</pre>
+<ul>
+<li><code>[]</code> empty deps ≈ <code>componentDidMount</code> (+ return ≈ <code>componentWillUnmount</code>).</li>
+<li><code>[a, b]</code> ≈ <code>componentDidMount</code> + <code>componentDidUpdate</code>, but only when a dep changed.</li>
+<li><b>No</b> dep array ≈ mount + <b>every</b> update.</li>
+<li>One <code>useEffect</code> collapses three separate methods — and the cleanup return replaces a separate unmount method.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Gotchas (verified in Node)</h2>
+<ul>
+<li><b>super before this:</b> touching <code>this</code> pre-<code>super()</code> throws <code>ReferenceError: Must call super constructor … before accessing 'this'</code>.</li>
+<li><b><code>super()</code> vs <code>super(props)</code>:</b> bare <code>super()</code> leaves <code>this.props === undefined</code> inside the constructor; <code>super(props)</code> makes it defined.</li>
+<li><b>Detached method:</b> <code>const f = c.inc; f()</code> throws — <code>this</code> is <code>undefined</code> in a strict class body.</li>
+<li><b>Arrow field</b> keeps <code>this</code> when detached; <b><code>.bind(this)</code></b> restores it for a plain method.</li>
+<li><b>Spread is shallow:</b> <code>{...state}</code> is a new top object but <code>next.nested === state.nested</code>. Untouched keys survive a shallow merge.</li>
+<li><b>Updater vs object:</b> 3× object-form <code>setState</code> off stale base → <code>n===1</code> (collapses); 3× updater-form → <code>n===3</code> (accumulates).</li>
+</ul>
+<p class="ok">All 11 assertions passed on Node v25 (<code>node verify-class-components.mjs</code>).</p>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>Class Based Components</b> — write components as classes; props via <code>this.props</code>, state via <code>this.setState</code>, mind <code>this</code>. <br><code>theodinproject.com/lessons/node-path-react-new-class-based-components</code></li>
+<li><b>Component Lifecycle Methods</b> — <code>render</code>/<code>componentDidMount</code>/<code>componentDidUpdate</code>/<code>componentWillUnmount</code>, and how <code>useEffect</code> merges them. <br><code>theodinproject.com/lessons/node-path-react-new-component-lifecycle-methods</code></li>
+<li><b>MDN <code>super</code></b> — <code>super()</code> must run before <code>this</code>; <code>super.method()</code> for parent methods. <br><code>developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/super</code></li>
+<li><b>React <code>Component</code> docs</b> — setState is async/batched/shallow-merge; render must be pure; Strict-Mode double calls. <br><code>react.dev/reference/react/Component</code></li>
+<li><b>Lifecycle diagram</b> — interactive map of mount/update/unmount. <br><code>projects.wojtekmaj.pl/react-lifecycle-methods-diagram</code></li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<pre># fork, then:
+git clone https://github.com/&lt;you&gt;/react-examples
+cd react-examples/class-components
+npm install
+npm run dev            # open the printed localhost URL</pre>
+<ul>
+<li><b>1.</b> Add a <b>delete</b> button per task that removes it from state.</li>
+<li><b>2.</b> Build a new <code>Count</code> class component showing the todo count; render it inside <code>ClassInput</code>.</li>
+<li><b>3.</b> Add an <b>edit</b> button: swap a todo for an input field and change the button to "Resubmit".</li>
+<li>Lifecycle lesson: open the <b>lifecycle diagram</b> and read React's <code>Component</code> docs from <code>constructor(props)</code> through <code>componentWillUnmount()</code>, noting deprecated APIs.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Knowledge check</h2>
+<ul>
+<li><b>Props in a class component?</b> Read <code>this.props.x</code>; forward them via <code>super(props)</code>.</li>
+<li><b>How is JSX displayed?</b> Returned from <code>render()</code>.</li>
+<li><b>State?</b> Init <code>this.state</code> in the constructor; change with <code>this.setState()</code> (async, shallow-merge, never mutate).</li>
+<li><b>Restore <code>this</code> in a method?</b> <code>.bind(this)</code> in the constructor, or use an arrow class field.</li>
+<li><b>Only required lifecycle method?</b> <code>render()</code>.</li>
+<li><b>Initial fetch / react to change / cleanup?</b> <code>componentDidMount</code> / <code>componentDidUpdate</code> / <code>componentWillUnmount</code>.</li>
+</ul>
+</div>
+
+</div>
+
+<div class="sub" style="margin-top:6px;border-top:1px solid #e4e4e7;padding-top:5px">
+&larr; <a href="../index.html" style="color:var(--accent);text-decoration:none">Back to index</a>
+&middot; Odin Project &middot; React &middot; Class Components
+</div>

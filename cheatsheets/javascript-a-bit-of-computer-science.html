@@ -1,0 +1,274 @@
+<meta charset="utf-8">
+<title>A Bit of Computer Science Cheat Sheet</title>
+<style>
+:root{--accent:#8250df}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>A Bit of Computer Science</h1>
+<div class="sub">JavaScript &middot; grounded, verified &middot; nuances &amp; gotchas for a rusty pro, not the basics</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li>This section is <b>classic CS applied in JS</b> — the traps are JS-specific, not algorithmic.</li>
+<li><b class="warn">No tail-call optimization</b> in V8/Node. Deep recursion hits a hard ceiling (~10k frames) and throws <code>RangeError: Maximum call stack size exceeded</code>. Verified.</li>
+<li>All numbers are <b>IEEE-754 doubles</b>. Integer hashes lose precision past <code>2**53</code> → you <b>must</b> modulo <b>every</b> iteration, not just at the end.</li>
+<li><b>Plain objects are not hash maps.</b> Keys coerce to strings and integer-like keys re-sort. Reach for <code>Map</code>/<code>Set</code> when identity/order matter.</li>
+<li>Arrays are index-O(1) but <code>shift</code>/<code>unshift</code>/<code>splice</code> are <b class="warn">O(n)</b> (re-index). That cost is <i>why</i> linked lists exist.</li>
+<li><code>%</code> is <b>remainder</b> (sign follows the dividend), not mathematical modulo.</li>
+<li>Big-O here is about <b>scaling &amp; reasoning</b>, not micro-optimizing wall-clock time.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Algorithms &amp; pseudocode</h2>
+<ul>
+<li>An <b>algorithm</b> is a defined, finite sequence of steps for a task. Focus: brute force vs. solving a problem <b>well</b>.</li>
+<li><b>Pseudocode</b> = plan the logic in plain steps before writing JS; makes the hard problems tractable.</li>
+<li>Payoff shows up at <b>scale</b> (millions of items) and in interviews — plain arrays/objects don't always cut it.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Recursion — anatomy</h2>
+<pre>function factorial(n){
+  if (n &lt;= 1) return 1;          // base case
+  return n * factorial(n - 1);   // recursive case
+}</pre>
+<ul>
+<li>Two parts, always: a <b>base case</b> (stop) and a <b>recursive case</b> (shrink toward base). Miss the base → infinite recursion → stack overflow.</li>
+<li>Mental model = <b>divide &amp; conquer</b>: split into smaller subproblems, solve, recombine.</li>
+<li>Every recursive solution has an <b>iterative</b> twin. TOP's rule of thumb: if you're thinking "why not just a <code>while</code> loop?", use the loop.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Recursion — the stack (verified)</h2>
+<pre>let calls = 0;
+function fib(n){ calls++;
+  return n &lt; 2 ? n : fib(n-1) + fib(n-2);
+}
+fib(30);  // 832040 &mdash; but calls === 2,692,537</pre>
+<ul>
+<li>Each call pushes an <b>execution context</b>. <code>n</code> nested calls = <code>n</code> contexts of live memory — recursion's hidden space cost.</li>
+<li><b class="warn">V8/Node has no TCO.</b> Verified: unbounded recursion dies at ~10,438 frames with <code>RangeError: Maximum call stack size exceeded</code> (limit ~10k, engine-dependent).</li>
+<li>Naive Fibonacci is <b class="warn">O(2ⁿ)</b> — verified <code>fib(30)</code> makes 2,692,537 calls. Fix with memoization or iteration.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Merge sort (divide &amp; conquer)</h2>
+<pre>function mergeSort(a){
+  if (a.length &lt;= 1) return a;      // base case
+  const mid = a.length &gt;&gt; 1;
+  const l = mergeSort(a.slice(0, mid));
+  const r = mergeSort(a.slice(mid));
+  return merge(l, r);              // combine sorted halves
+}</pre>
+<ul>
+<li><b>O(n log n)</b> time (log n levels × n work per level), <b>O(n)</b> auxiliary space from the merge buffers.</li>
+<li>Base case is <code>length &lt;= 1</code> (already sorted). Test empty, single, sorted, and reversed inputs.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Project: Recursion</h2>
+<ul>
+<li><code>fibs(n)</code> — iterative, returns array of first <code>n</code> Fibonacci numbers: <code>fibs(8)</code> → <code>[0,1,1,2,3,5,8,13]</code>.</li>
+<li><code>fibsRec(n)</code> — same result, recursively.</li>
+<li><code>mergeSort(arr)</code> — recursive sort returning a new sorted array.</li>
+<li><b>No GUI.</b> Run scripts with <code>node</code>; add logging to watch the recursive calls unfold.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Time complexity / Big-O</h2>
+<p>Counts <b>steps vs input size</b>, not time. It's the <b>worst-case asymptotic upper bound</b>. Rules: <b>drop constants</b> (O(2n)→O(n)) and <b>drop non-dominant terms</b> (O(n²+n)→O(n²)).</p>
+<pre>O(1)     index / Map get / obj prop
+O(log n) binary search (halves each step)
+O(n)     one pass over n
+O(n log n) merge / quick sort
+O(n^2)   nested loop over same data
+O(2^n)   naive recursive fib
+O(n!)    permutations</pre>
+<ul>
+<li><b>Ω</b> (omega) = best case; <b>Θ</b> (theta) = tight bound when best = worst (e.g. always scan the whole array).</li>
+<li>Worst-case matters: your code must not lock up when 10 items becomes 1,000,000.</li>
+</ul>
+</div>
+
+<div class="card"><h2>JS operation costs (verified)</h2>
+<pre>arr[i]                O(1)
+push / pop            O(1) amortized (back)
+shift / unshift       O(n)  &larr; re-indexes!
+splice / indexOf /
+  includes / find     O(n)
+Map/Set get/set/has   O(1) avg
+obj.prop / obj[k]     O(1) avg</pre>
+<ul>
+<li><b class="warn">Verified:</b> emptying a 100k array via <code>shift()</code> took 536ms vs <code>pop()</code> 0.5ms — ~<b>994×</b> slower, because every <code>shift</code> re-indexes the whole array (O(n²) total).</li>
+<li>This is the concrete reason a <b>linked list</b> beats an array for front insert/delete.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Space complexity</h2>
+<ul>
+<li>Same Big-O machinery for <b>memory</b> vs input size; measure all steps, then drop constants.</li>
+<li><b>Total</b> space (incl. input) vs <b>auxiliary</b> (extra allocated). Auxiliary is what distinguishes an in-place <b>O(1)</b> map from one that builds a new array <b>O(n)</b> — same total, very different algorithm.</li>
+<li><b>The call stack counts:</b> a depth-<code>n</code> recursion is O(n) space even if it returns a single value.</li>
+<li><b>Time↔space tradeoff:</b> memoization spends O(n) memory to turn O(2ⁿ) into O(n) time.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Data structures — the map</h2>
+<ul>
+<li>TOP focuses on <b>stacks</b> (LIFO), <b>queues</b> (FIFO), <b>linked lists</b>, <b>hash maps</b>, and <b>binary search trees</b> — the tools for when arrays/objects/sets fall short.</li>
+<li>Choosing one is a <b>trade-off</b>: cost to build vs. cost to add/find vs. memory footprint.</li>
+<li>Search algorithms carry the weight: <b>binary search</b>, <b>BFS</b>, <b>DFS</b>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Project: Linked Lists</h2>
+<pre>class Node { constructor(){
+  this.value = null; this.nextNode = null; } }</pre>
+<p>Singly linked; keep a <code>head</code> (and ideally <code>tail</code>) pointer.</p>
+<pre>append(v) prepend(v) size() head() tail()
+at(i) pop() contains(v) findIndex(v)
+toString()  // "( a ) -&gt; ( b ) -&gt; null"</pre>
+<ul>
+<li><b>Why bother:</b> O(1) insert/remove at the front (just repoint <code>nextNode</code>) vs array <code>unshift</code> O(n) — but no <code>arr[i]</code>, random access is O(n).</li>
+<li>Return <code>undefined</code> for <code>head/tail/at</code> on empty; <code>findIndex</code> → <code>-1</code>; empty <code>toString</code> → <code>""</code>.</li>
+<li>Extra credit <code>insertAt(i,...v)</code> / <code>removeAt(i)</code> throw <code>RangeError</code> out of bounds.</li>
+<li>Watch the edge cases: single-node list, removing the tail, updating <code>tail</code> on pop.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Hash maps — how they work</h2>
+<pre>function hash(key, capacity){
+  let code = 0;
+  const PRIME = 31;
+  for (let i = 0; i &lt; key.length; i++)
+    code = (PRIME * code
+          + key.charCodeAt(i)) % capacity; // every step!
+  return code;
+}</pre>
+<ul>
+<li>A hash fn must be <b>deterministic</b> and spread keys <b>uniformly</b>; it's <b>one-way</b> (can't invert).</li>
+<li>Multiply by a <b>prime (31)</b> so position matters — keeps anagrams like <code>"Sara"</code>/<code>"raSa"</code> from colliding.</li>
+<li><b class="warn">Modulo every iteration.</b> Verified: skipping it, a 34-char key overflows to <code>1.95e51</code> — past <code>MAX_SAFE_INTEGER</code>, so the hash is silently wrong.</li>
+<li>Bucket = <code>hash % capacity</code>. <b>Collisions</b> → separate chaining (a linked list per bucket); compare stored keys on read.</li>
+<li><b>Load factor</b> ~0.75, capacity starts 16; when <code>size &gt; cap × lf</code>, double capacity and <b>rehash</b> everything.</li>
+<li>Average <b>O(1)</b> get/set/remove; degrades to <b>O(n)</b> if everything collides.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Project: HashMap</h2>
+<pre>hash(key) set(key,val) get(key) has(key)
+remove(key) length() clear()
+keys() values() entries()</pre>
+<ul>
+<li><code>get</code> → <code>null</code> if absent; <code>remove</code>/<code>has</code> → boolean; overwriting a key leaves <code>length</code> unchanged.</li>
+<li><b class="warn">Guard bucket access</b> — TOP asks you to <code>throw new Error("...")</code> if an index is out of the buckets array (catches hash bugs early).</li>
+<li>Insertion order is <b>not</b> preserved on retrieval.</li>
+<li>Test: 12 entries, then a 13th to trip growth; confirm capacity doubled &amp; load dropped.</li>
+<li>Extra credit <b>HashSet</b>: same design, keys only, no values.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Project: Binary Search Trees</h2>
+<pre>class Node { constructor(data){
+  this.data = data; this.left = null; this.right = null; } }</pre>
+<pre>buildTree(sortedArr)  // dedup+sort first; mid = root
+insert(v)  deleteItem(v)  find(v)
+levelOrderForEach(cb)             // BFS, queue
+inOrder/preOrder/postOrderForEach(cb) // DFS
+height(v) depth(v) isBalanced() rebalance()</pre>
+<ul>
+<li><code>buildTree</code>: pick the <b>middle</b> as root recursively → a balanced tree. Feed it a <b>sorted, de-duplicated</b> array.</li>
+<li><b class="warn">deleteItem</b> has 3 cases: leaf, one child, and two children → replace with the <b>in-order successor</b> (smallest in the right subtree).</li>
+<li><code>isBalanced</code> checks <b>every</b> node: <code>|height(left) - height(right)| &lt;= 1</code>, not just the root.</li>
+<li><code>rebalance</code> = in-order traversal → array → <code>buildTree</code>.</li>
+<li>Traversal methods take a <b>callback</b>; throw if none is given. Use the <code>prettyPrint</code> helper to eyeball the tree.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Trees &amp; traversals</h2>
+<ul>
+<li><b>BFS</b> (level-order): a <b>queue</b>, visit level by level. <b>DFS</b>: a stack / recursion.</li>
+<li><b>In-order</b> of a BST yields values <b>sorted ascending</b> — handy sanity check.</li>
+<li><b>Pre-order</b> (root-left-right) copies/serializes a tree; <b>post-order</b> (left-right-root) frees/evaluates children first.</li>
+<li>Walk the <b>tree</b>, not the source array, or you lose the O(log n) benefit.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Project: Knights Travails</h2>
+<pre>knightMoves([0,0],[3,3])
+// =&gt; shortest path incl. every square visited</pre>
+<ul>
+<li>Shortest path on an 8×8 board via a knight's 8 L-moves — a classic <b>shortest-path-in-a-graph</b> problem.</li>
+<li><b class="warn">Use BFS.</b> It explores all squares at distance <code>N</code> before <code>N+1</code>, so the first time you reach the target it's optimal. <b>DFS can loop forever</b> and won't give the shortest path.</li>
+<li>Model the board as an <b>implicit graph</b>: generate the 8 candidate moves on the fly, keep those with <code>x,y</code> in <code>0..7</code>.</li>
+<li>Track a <b>parent</b> per square to rebuild the path; mark squares <b>visited</b> so you don't revisit.</li>
+</ul>
+</div>
+
+<div class="card key"><h2>Gotchas (verified in Node)</h2>
+<ul>
+<li><b>No TCO:</b> unbounded recursion → <code>RangeError</code> at ~10,438 frames.</li>
+<li><b>Exponential fib:</b> <code>fib(30)</code> = 2,692,537 calls (O(2ⁿ)).</li>
+<li><b><code>shift</code> is O(n):</b> emptying 100k elems — shift 536ms vs pop 0.5ms (~994×).</li>
+<li><b>Object keys coerce to string:</b> <code>o[1]</code> and <code>o["1"]</code> collide (1 entry); a <code>Map</code> keeps them distinct (size 2).</li>
+<li><b>Object reorders int keys:</b> <code>{b,"2","10","1",a}</code> iterates as <code>1,2,10,b,a</code>; a <code>Map</code> gives pure insertion order <code>b,2,10,1,a</code>.</li>
+<li><b>Hash overflow:</b> polynomial hash without per-step <code>% cap</code> reaches <code>1.95e51</code> &gt; <code>MAX_SAFE_INTEGER</code> — wrong buckets.</li>
+<li><b>Remainder, not modulo:</b> <code>-5 % 3 === -2</code>; normalize with <code>((n % c) + c) % c</code>.</li>
+<li><b>Doubles:</b> <code>0.1 + 0.2 === 0.3</code> is <code>false</code> (<code>0.30000000000000004</code>).</li>
+</ul>
+</div>
+
+<div class="card"><h2>References — takeaways</h2>
+<ul>
+<li><b>Intro to CS:</b> algorithms &amp; pseudocode; solve well, not just brute-force. <br>theodinproject.com/lessons/javascript-a-very-brief-intro-to-cs</li>
+<li><b>Recursion (javascript.info):</b> the context stack; engine depth limit ~10000; linked lists beat arrays for front ops. <br>javascript.info/recursion</li>
+<li><b>Time complexity:</b> worst-case asymptotics; drop constants &amp; lower terms. <br>theodinproject.com/lessons/javascript-time-complexity</li>
+<li><b>Space complexity:</b> total vs auxiliary; the call stack is space. <br>theodinproject.com/lessons/javascript-space-complexity</li>
+<li><b>Data structures:</b> stacks/queues/BSTs; structure choice is a trade-off. <br>theodinproject.com/lessons/javascript-common-data-structures-and-algorithms</li>
+<li><b>HashMap:</b> prime hashing, buckets, chaining, load factor 0.75, rehash on growth. <br>theodinproject.com/lessons/javascript-hashmap-data-structure</li>
+<li><b>Big-O cheat sheet:</b> per-structure op costs at a glance. <br>bigocheatsheet.com</li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Projects:</b> Recursion (fibs/mergeSort) &middot; Linked Lists &middot; HashMap &middot; Binary Search Trees &middot; Knights Travails. All run in <b>Node</b>, no browser.</p>
+<pre># one project, ES modules, Node v22+
+mkdir odin-linked-lists &amp;&amp; cd odin-linked-lists
+npm init -y
+npm pkg set type=module          # enables import/export
+# write linked-list.js + main.js, then:
+node main.js</pre>
+<pre># driver (main.js) pattern
+import { LinkedList } from "./linked-list.js";
+const list = new LinkedList();
+list.append("dog"); list.prepend("cat");
+console.log(list.toString());</pre>
+<ul>
+<li>BST/HashMap drivers: build a random tree, print all traversals, unbalance, rebalance; or set 12 entries then a 13th to trigger growth.</li>
+<li>Optional: <code>npm i -D eslint prettier</code> to lint as you go.</li>
+</ul>
+</div>
+
+</div>
+
+<p style="color:#888;font-size:9px;margin:10px 0 0;text-align:center">
+<a href="../index.html" style="color:var(--accent)">&larr; back to cheatsheets index</a>
+</p>

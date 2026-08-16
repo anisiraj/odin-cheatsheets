@@ -1,0 +1,301 @@
+<meta charset="utf-8">
+<title>Organizing Your JavaScript Code Cheat Sheet</title>
+<style>
+:root{--accent:#8250df}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>Organizing Your JavaScript Code</h1>
+<div class="sub">JavaScript &middot; grounded, verified &middot; objects, prototypes, factories, modules, npm/webpack, JSON, OOP</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li>JS gives you <b>four ways</b> to make many similar objects: object literals, constructor+<code>new</code>, factory functions (closures), and <code>class</code>. They are not equivalent — pick by whether you need <b>shared prototype methods</b> or <b>true privacy</b>.</li>
+<li>Inheritance is <b>prototypal</b>, not classical. Objects delegate to a live <code>[[Prototype]]</code> object at lookup time — there is no copying, no fixed class table.</li>
+<li><b class="warn">No real privacy on plain objects.</b> The only enforced privacy pre-<code>#</code> is a <b>closure</b> (factory/module pattern). <code>_name</code> is a naming convention, nothing more.</li>
+<li><b class="warn"><code>this</code> is bound at the call site</b>, not lexically. Detach a method and <code>this</code> breaks.</li>
+<li>An ES6 <b>module file</b> is its own scope + strict mode + deferred + evaluated once — very different from a classic <code>&lt;script&gt;</code>.</li>
+<li>Browsers can't run bare <code>import</code> of npm packages or bundle files — you need a <b>bundler</b> (webpack) once real projects grow.</li>
+<li><b>JSON is not JS.</b> It is a stricter text format — a subset that drops functions, <code>undefined</code>, comments, trailing commas, single quotes.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Objects for organization</h2>
+<pre>const user = {
+  name: "Ada", "fav lang": "JS",   // key needs quotes
+  greet() { return `Hi ${this.name}`; }, // shorthand method
+};
+user.name;            // dot — static key
+user["fav lang"];     // bracket — spaces/special
+const k = "name";
+user[k];   // "Ada"  — dynamic key via variable
+user.k;    // undefined — looks for literal key "k"</pre>
+<ul>
+<li>Group related data into one object to cut <b>parameter bloat</b> and add a namespace.</li>
+<li><b>Bracket</b> notation is mandatory for keys with spaces/special chars, and for any <b>computed/variable</b> key.</li>
+<li>Method = function on a property; <code>this</code> = the object it was <b>called on</b> (left of the dot).</li>
+<li><b class="warn">Never use an arrow function as a method</b> — it has no own <code>this</code> (see Gotchas 5a).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Object constructors + <code>new</code></h2>
+<pre>function Player(name) {
+  if (!new.target)          // guard: called without new
+    throw new Error("Use 'new' with Player");
+  this.name = name;         // 'own' property, per-instance
+}
+Player.prototype.hi = function(){ return this.name; };
+const p = new Player("Ada");</pre>
+<p><code>new</code> does 4 things: (1) makes a fresh object, (2) points its <code>[[Prototype]]</code> at <code>Player.prototype</code>, (3) binds <code>this</code> to it, (4) returns it (unless you return another object).</p>
+<ul>
+<li><b class="warn">Forgetting <code>new</code>:</b> in a module/strict body it <b>throws TypeError</b> (writing to <code>undefined</code>); in sloppy mode it silently writes to <code>globalThis</code>. Guard with <code>new.target</code>.</li>
+<li>Put <b>methods on <code>.prototype</code></b> (shared, one copy) — not inside the constructor (a new copy per instance).</li>
+<li>Convention: constructor names are <b>Capitalized</b>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Prototypes &amp; the chain</h2>
+<pre>Object.getPrototypeOf(p) === Player.prototype  // true
+p.hasOwnProperty("name")     // true  — own
+p.hasOwnProperty("hi")       // false — inherited
+"hi" in p                    // true  — walks chain
+// chain: p -> Player.prototype -> Object.prototype -> null</pre>
+<ul>
+<li><code>Fn.prototype</code> (property on the function) sets what future instances delegate to. <code>Object.getPrototypeOf(obj)</code> reads an object's actual prototype. <b>Not interchangeable.</b></li>
+<li>Lookup climbs the chain until found, else <code>undefined</code>; the chain ends at <code>null</code>.</li>
+<li>Use <code>Object.getPrototypeOf</code>/<code>setPrototypeOf</code> — <b class="warn">avoid the deprecated <code>__proto__</code></b>.</li>
+<li><code>obj.hasOwnProperty(k)</code> separates own vs inherited keys.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Inheritance do's &amp; don'ts</h2>
+<pre>// DO — isolates the two prototypes:
+Object.setPrototypeOf(Player.prototype, Person.prototype);
+
+// DON'T — makes them the SAME object:
+Player.prototype = Person.prototype;
+// now editing Player.prototype mutates Person.prototype too</pre>
+<ul>
+<li><b class="warn">Assigning one prototype to another aliases them</b> — verified: adding a method to the "child" leaks onto the parent (Gotcha 3a).</li>
+<li>Set the chain up <b>before</b> creating instances; calling <code>setPrototypeOf</code> on live objects is a known <b>perf de-opt</b>.</li>
+<li>Modern code prefers <code>class extends</code> / factories over hand-wiring prototypes.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Factory functions + closures</h2>
+<pre>function createUser(name) {
+  let reputation = 0;                 // PRIVATE via closure
+  const giveRep = () =&gt; { reputation++; };
+  const getRep  = () =&gt; reputation;   // live read
+  return { name, giveRep, getRep };   // no `new`, no this
+}
+const u = createUser("Ada");
+u.giveRep(); u.getRep();  // 1
+u.reputation;             // undefined — truly hidden</pre>
+<ul>
+<li>Just a function that <b>returns an object</b> — no <code>new</code>, no <code>this</code> traps, no missing-<code>new</code> bug.</li>
+<li>Privacy is real: closed-over <code>let</code> vars are reachable <b>only</b> through returned methods.</li>
+<li><b class="warn">Returning <code>{ reputation }</code> exposes a stale copy</b> of the value, not a live link — verified stays <code>0</code> (Gotcha 6a). Expose a <b>getter method</b>, not the value.</li>
+<li>Trade-off: methods aren't shared on a prototype (a copy per instance) — negligible unless you make thousands.</li>
+<li>Compose behaviour by pulling in other factories' output (<code>Object.assign</code> / spread) — composition over inheritance.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Module pattern (IIFE)</h2>
+<pre>const Calculator = (function () {   // IIFE runs once
+  let last = 0;                    // private state
+  const add = (a, b) =&gt; (last = a + b);
+  const total = () =&gt; last;
+  return { add, total };           // public surface
+})();
+Calculator.add(2, 3); Calculator.total(); // 5</pre>
+<ul>
+<li><b>IIFE</b> = Immediately Invoked Function Expression: wrap in <code>()</code> and call at once.</li>
+<li>Gives a <b>single</b> namespaced object with private internals — no factory name left dangling in scope.</li>
+<li>Use it for a <b>one-off singleton</b> (config, a single game controller); use a factory when you need many instances.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Classes (sugar over the above)</h2>
+<pre>class Player {
+  #hp = 100;                 // real private (ES2022)
+  constructor(name){ this.name = name; }
+  hi(){ return this.name; }  // non-enum, on prototype
+  static make(n){ return new Player(n); }
+}
+class Mage extends Player { /* super(...) first */ }</pre>
+<ul>
+<li>Same prototype machinery underneath — but strict body, non-enumerable methods, <b>no hoisting</b> (TDZ), <code>#</code> privacy, <code>super</code>.</li>
+<li><code>this</code> is still call-site bound — detaching a method still breaks it.</li>
+<li>Full detail: see the dedicated <b>classes.html</b> sheet in this folder.</li>
+</ul>
+</div>
+
+<div class="card"><h2>ES6 modules</h2>
+<pre>// math.js
+export const add = (a,b) =&gt; a+b;   // named
+export default function () {}       // one default max
+// main.js
+import subtract, { add } from "./math.js";
+import * as math from "./math.js";</pre>
+<pre>&lt;script src="main.js" type="module"&gt;&lt;/script&gt;</pre>
+<ul>
+<li>A module file has its <b>own scope</b>, is <b>always strict</b>, is <b>deferred</b> automatically, and is <b>evaluated once</b> however many times imported.</li>
+<li>Link only the <b>entry point</b>; the browser follows <code>import</code>s and loads the rest.</li>
+<li><b class="warn">The <code>{ }</code> in imports is NOT destructuring</b> — it's dedicated syntax; names must match the exports.</li>
+<li>Default import name is arbitrary; named imports must match (or use <code>as</code>).</li>
+<li><b class="warn"><code>type="module"</code> is blocked over <code>file://</code></b> (CORS) — serve via a dev server / Live Server.</li>
+<li>Browser ESM (<code>import</code>) &ne; Node's older CommonJS (<code>require</code>/<code>module.exports</code>).</li>
+</ul>
+</div>
+
+<div class="card"><h2>npm</h2>
+<pre>npm init            # create package.json (-y to skip Qs)
+npm install &lt;pkg&gt;              # runtime dep
+npm install --save-dev &lt;pkg&gt;   # -D, dev-only
+npm install                   # restore from package.json</pre>
+<ul>
+<li><code>package.json</code> = project manifest: metadata, deps, and <b>scripts</b>.</li>
+<li><b>dependencies</b> ship to production; <b>devDependencies</b> (webpack, eslint, jest) are build/dev only.</li>
+<li>Downloaded code lands in <code>node_modules/</code> — <b>gitignore it</b>; <code>package.json</code> + lockfile reproduce it.</li>
+<li>Trivia: npm officially is <b>not</b> "Node Package Manager".</li>
+</ul>
+</div>
+
+<div class="card"><h2>Webpack — config</h2>
+<pre>// webpack.config.js  (ESM style used in this repo)
+import path from "node:path";
+import HtmlWebpackPlugin from "html-webpack-plugin";
+export default {
+  mode: "development",
+  entry: "./src/index.js",
+  output: {
+    filename: "main.js",
+    path: path.resolve(import.meta.dirname, "dist"),
+    clean: true,          // wipe dist each build
+  },
+  plugins: [ new HtmlWebpackPlugin({ template: "./src/template.html" }) ],
+  module: { rules: [
+    { test: /\.css$/i,  use: ["style-loader","css-loader"] },
+    { test: /\.html$/i, use: ["html-loader"] },
+    { test: /\.(png|svg|jpe?g|gif)$/i, type: "asset/resource" },
+  ]},
+};</pre>
+<ul>
+<li>Bundler: follows imports from <b>entry</b>, emits a bundle to <b>output</b> (the <code>dist/</code> folder you deploy).</li>
+<li><b>Loader order is right-to-left:</b> <code>css-loader</code> resolves <code>@import</code>/<code>url()</code>, then <code>style-loader</code> injects <code>&lt;style&gt;</code>.</li>
+<li><code>HtmlWebpackPlugin</code> generates the HTML and auto-injects the hashed bundle script.</li>
+<li>Import images/CSS from JS so webpack tracks them; <code>asset/resource</code> copies files and rewrites URLs.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Revisiting webpack — scripts &amp; dev</h2>
+<pre>"scripts": {
+  "build": "webpack --mode production",
+  "dev":   "webpack serve --open"
+}
+npm run build   # emit optimized dist/
+npm run dev     # live dev server</pre>
+<ul>
+<li>In scripts, <b>drop the <code>npx</code></b> prefix — npm resolves local binaries.</li>
+<li>Two modes: <b>development</b> (fast, readable) vs <b>production</b> (minified, optimized).</li>
+<li><code>webpack-dev-server</code> serves from memory with live reload (add <code>watchFiles</code> for the HTML template).</li>
+<li><code>devtool: "eval-source-map"</code> maps errors back to your source in dev.</li>
+<li>Split <code>webpack.dev.js</code>/<code>webpack.prod.js</code> and merge with <b>webpack-merge</b> to avoid duplication.</li>
+</ul>
+</div>
+
+<div class="card"><h2>JSON</h2>
+<pre>JSON.stringify({a:1});          // '{"a":1}'  — obj -&gt; text
+JSON.parse('{"a":1}');          // {a:1}      — text -&gt; obj
+JSON.stringify(obj, null, 2);   // pretty-print, 2-space</pre>
+<ul>
+<li>Strict format: <b>double quotes only</b>, quoted keys, <b>no trailing commas</b>, <b>no comments</b>, no functions/<code>undefined</code>.</li>
+<li><code>stringify</code> <b>silently drops</b> functions and <code>undefined</code> (in arrays they become <code>null</code>) — verified.</li>
+<li><code>NaN</code>/<code>Infinity</code> serialize to <code>null</code>; <code>Date</code> becomes an ISO string via its <code>toJSON</code>.</li>
+<li><b class="warn">Single quotes or a trailing comma make <code>JSON.parse</code> throw <code>SyntaxError</code></b> — verified. Validate suspect JSON.</li>
+</ul>
+</div>
+
+<div class="card"><h2>OOP principles</h2>
+<ul>
+<li><b>Single Responsibility (SRP):</b> one reason to change. Keep <b>game/data logic separate from DOM</b> — e.g. <code>isGameOver()</code> returns a value; a separate module renders.</li>
+<li><b>Loose coupling:</b> you should be able to rewrite the UI without touching core logic (start with <code>console.log</code>, add DOM later).</li>
+<li><b>Tight coupling</b> = changing one object forces changes in others — avoid.</li>
+<li>SRP is the first of <b>SOLID</b>; the rest are guidelines, not laws.</li>
+<li>Prefer <b>composition over inheritance</b> for flexibility.</li>
+</ul>
+</div>
+
+<div class="card key"><h2>Gotchas (verified in Node)</h2>
+<ul>
+<li><b>1.</b> New-less constructor in a module/strict body <b>throws TypeError</b> (writes to <code>undefined</code>); sloppy mode pollutes <code>globalThis</code>. → guard with <code>new.target</code>.</li>
+<li><b>2.</b> <code>Object.getPrototypeOf(p) === Player.prototype</code> is <code>true</code>; <code>Fn.prototype</code> and <code>getPrototypeOf</code> read different things.</li>
+<li><b>3.</b> <code>Child.prototype = Parent.prototype</code> <b>aliases</b> them — a method added to Child appeared on Parent. <code>setPrototypeOf</code> isolates them.</li>
+<li><b>4.</b> <code>hasOwnProperty("valueOf")</code> → <code>false</code> (inherited) while <code>"valueOf" in obj</code> → <code>true</code>.</li>
+<li><b>5.</b> Arrow used as a method: <code>this</code> is <b>not</b> the object (<code>undefined</code> in module scope); shorthand method <code>this</code> is the object.</li>
+<li><b>6.</b> Factory returning <code>{ reputation }</code> exposes a <b>stale copy</b> — stayed <code>0</code> after two increments; only a closure getter is live and <code>reputation</code> is <code>undefined</code> on the object.</li>
+<li><b>7.</b> IIFE module keeps one shared private state (<code>75</code> after two deposits).</li>
+<li><b>8.</b> <code>JSON.stringify({a:1,f:()=&gt;1,u:undefined})</code> → <code>{"a":1}</code>; array holes/fns → <code>null</code>; <code>NaN</code>/<code>Infinity</code> → <code>null</code>. Single-quote &amp; trailing-comma JSON both throw <code>SyntaxError</code>.</li>
+<li><b>9.</b> <code>obj[k]</code> uses the variable's value; <code>obj.k</code> looks for a literal <code>"k"</code> key → <code>undefined</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References — 1-line takeaways</h2>
+<ul>
+<li><b>Organizing w/ Objects:</b> group data, bracket for dynamic keys, method <code>this</code> = caller. <span class="sub">theodinproject.com/lessons/node-path-javascript-organizing-code-with-objects</span></li>
+<li><b>Object Constructors:</b> <code>new</code>'s 4 steps, prototypes save memory, guard missing <code>new</code>. <span class="sub">…/node-path-javascript-object-constructors</span></li>
+<li><b>Factory Fns &amp; Module Pattern:</b> closures give real privacy; IIFE = singleton. <span class="sub">…/node-path-javascript-factory-functions-and-the-module-pattern</span></li>
+<li><b>Classes:</b> sugar over prototypes; <code>#</code> privacy, <code>super</code>, TDZ. <span class="sub">…/node-path-javascript-classes</span></li>
+<li><b>ES6 Modules:</b> own scope + strict + deferred + once; import <code>{}</code> isn't destructuring. <span class="sub">…/javascript-es6-modules</span></li>
+<li><b>npm:</b> package.json manifest; deps vs devDeps; gitignore node_modules. <span class="sub">…/node-path-javascript-npm</span></li>
+<li><b>Webpack / Revisiting:</b> entry→output, loaders right-to-left, scripts &amp; modes. <span class="sub">…/node-path-javascript-revisiting-webpack</span></li>
+<li><b>JSON:</b> strict text subset; <code>parse</code>/<code>stringify</code>; validate. <span class="sub">…/node-path-javascript-json</span></li>
+<li><b>OOP Principles:</b> SRP, separate logic from DOM, loose coupling, composition. <span class="sub">…/node-path-javascript-oop-principles</span></li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Library</b> — static (constructors/class + DOM), no build:</p>
+<pre>cd library
+# just open index.html, or use Live Server</pre>
+<p><b>Tic Tac Toe</b> — factory + IIFE module, SRP:</p>
+<pre>cd tic-tac-toe
+npm install
+npm run lint     # eslint scripts
+# open index.html</pre>
+<p><b>Restaurant Page</b> — first webpack build:</p>
+<pre>cd restaurant_page
+npm install
+npm run dev      # webpack serve --open
+npm run build    # emit dist/</pre>
+<p><b>Todo List</b> — webpack + OOP/SRP capstone. Bootstrap fresh:</p>
+<pre>mkdir todo-list &amp;&amp; cd todo-list &amp;&amp; npm init -y
+npm i -D webpack webpack-cli webpack-dev-server \
+        html-webpack-plugin style-loader css-loader
+# add webpack.config.js + src/index.js, then:
+npx webpack serve --open</pre>
+</div>
+
+</div>
+
+<div class="sub" style="margin-top:6px;border-top:1px solid #e4e4e7;padding-top:5px">
+Odin Project &middot; JavaScript course &middot; Organizing Your JavaScript Code &nbsp;|&nbsp; <a href="../index.html">&larr; back to index</a>
+</div>

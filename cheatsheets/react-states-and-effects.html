@@ -1,0 +1,296 @@
+<meta charset="utf-8">
+<title>React States And Effects Cheat Sheet</title>
+<style>
+:root{--accent:#087ea4}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>States And Effects</h1>
+<div class="sub">React - grounded, verified &middot; for a rusty pro &middot; nuances &amp; gotchas, the mechanics confirmed in Node</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li>State is a component's <b>memory</b>. A plain <code>let</code> won't work: React <b>discards</b> local vars each render and never re-renders when they change.</li>
+<li>You don't mutate the UI — you set state and React <b>re-runs your function</b> top-to-bottom to compute new JSX (declarative, not imperative).</li>
+<li><b class="warn">State is a snapshot.</b> For one render its value is <b>frozen</b>. <code>setX(...)</code> schedules the <b>next</b> render; it does <b>not</b> change the variable you're holding now.</li>
+<li>Updates are <b>asynchronous &amp; batched</b> — many <code>setX</code> in one handler → <b>one</b> re-render.</li>
+<li><b>Never mutate</b> objects/arrays in state. React compares by <code>Object.is</code> (reference), so same reference = <b>no render</b>. Copy first.</li>
+<li>Effects are an <b>escape hatch</b> to sync with the outside world — a last resort, not the place for logic you can compute during render.</li>
+</ul>
+</div>
+
+<div class="card"><h2>useState — the basics</h2>
+<pre>import { useState } from "react";
+
+function Counter() {
+  const [count, setCount] = useState(0);
+  return (
+    &lt;button onClick={() =&gt; setCount(count + 1)}&gt;
+      {count}
+    &lt;/button&gt;
+  );
+}</pre>
+<ul>
+<li>Returns a 2-tuple: <b>current value</b> + <b>setter</b>. Names are yours; <code>[x, setX]</code> is convention.</li>
+<li>The <b>initial value is used only on the first render</b> and ignored after — React keeps the value internally across renders.</li>
+<li>Setting state <b>triggers a re-render</b>; reassigning a normal variable does not.</li>
+<li>Pass a function for <b>lazy init</b>: <code>useState(() =&gt; expensive())</code> runs once, not every render.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Rules of Hooks</h2>
+<pre>// ✅ top level of the component
+const [a, setA] = useState(0);
+
+// ❌ never inside if / loops / nested fns
+if (cond) { const [b] = useState(0); }</pre>
+<ul>
+<li>Call hooks <b>only at the top level</b> of a function component (or a custom hook), <b>never</b> in conditions, loops, or callbacks.</li>
+<li>Why: React tracks hooks <b>by call order</b>. Conditional calls shift the order and misassign state.</li>
+<li>All hooks start with <code>use</code>; that prefix is how the linter enforces the rules.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Render &amp; commit</h2>
+<pre>state/props change
+  → React re-runs the component fn
+  → builds a new virtual-DOM tree
+  → diffs vs previous (reconciliation)
+  → commits the minimal real-DOM changes</pre>
+<ul>
+<li>Re-render <b>recreates</b> handlers, JSX, and local functions — only the state value survives.</li>
+<li>Rendering should be <b>pure</b>: no side effects, no <code>setState</code> in the render body (that loops — see gotchas).</li>
+</ul>
+</div>
+
+<div class="card"><h2>State as a snapshot <span class="warn">(the trap)</span></h2>
+<pre>const [n, setN] = useState(0);
+const onClick = () =&gt; {
+  setN(n + 1);   // n is 0 this render
+  setN(n + 1);   // still 0 → schedules 1 again
+  setN(n + 1);   // still 0
+};               // result: 1, NOT 3</pre>
+<ul>
+<li>For a given render every reference to <code>n</code> is a <b>fixed literal</b> — React "took the snapshot" when it called your function.</li>
+<li>Reading state right after <code>setN</code> gives the <b>old</b> value: the update lands on the <b>next</b> render.</li>
+<li><b>Closures capture the snapshot:</b> a <code>setTimeout</code>/handler created this render alerts the <b>old</b> value even if state changed before it fires.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Updater functions &amp; batching</h2>
+<pre>// depends on previous state → pass a fn
+setN(prev =&gt; prev + 1);
+setN(prev =&gt; prev + 1);   // now +2 total
+
+setPerson(p =&gt; ({ ...p, age: p.age + 1 }));</pre>
+<ul>
+<li>Value form <code>setN(n+1)</code> queues a <b>replace</b> computed from the frozen snapshot — last one wins.</li>
+<li>Updater form <code>setN(prev =&gt; ...)</code> receives the <b>latest queued</b> value → stacks correctly.</li>
+<li>React <b>batches</b> all setters in one event handler into a <b>single</b> re-render (verify with a render-time <code>console.log</code>).</li>
+<li>Rule of thumb: if the next state <b>depends on the previous</b>, use the updater form.</li>
+</ul>
+</div>
+
+<div class="card"><h2>State &amp; objects (immutability)</h2>
+<pre>// ❌ mutate — same reference, may not re-render
+person.age = 26;
+setPerson(person);
+
+// ✅ new object via spread
+setPerson({ ...person, age: 26 });</pre>
+<ul>
+<li>React bails out when the new value is <code>Object.is</code>-equal to the old; an in-place edit is the <b>same reference</b> → <b class="warn">no render</b>.</li>
+<li><b>Spread is shallow:</b> nested objects are still shared. Copy each level you change: <code>{ ...s, addr: { ...s.addr, city } }</code>.</li>
+<li>Treat state as <b>read-only</b>; always hand <code>setState</code> a fresh object/array.</li>
+</ul>
+</div>
+
+<div class="card"><h2>State &amp; arrays</h2>
+<pre>// ❌ mutating methods keep the same ref
+list.push(x); list.pop(); list.sort();
+
+// ✅ return a new array
+setList([...list, x]);           // add
+setList(list.filter(i =&gt; i.id !== id));  // remove
+setList(list.map(i =&gt; i.id === id ? next : i)); // update</pre>
+<ul>
+<li>Avoid <code>push/pop/splice/sort/reverse</code> on state — they mutate in place.</li>
+<li>Prefer <code>[...spread]</code>, <code>concat</code>, <code>filter</code>, <code>map</code>, <code>slice</code> — all return new arrays.</li>
+<li>To sort/reverse, <b>copy first</b>: <code>[...list].sort()</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Controlled components (forms)</h2>
+<pre>function Field() {
+  const [value, setValue] = useState("");
+  return (
+    &lt;input
+      value={value}
+      onChange={(e) =&gt; setValue(e.target.value)}
+    /&gt;
+  );
+}</pre>
+<ul>
+<li><b>Controlled</b> = React state is the single source of truth; the DOM element mirrors it via <code>value</code> + <code>onChange</code>.</li>
+<li>Setting <code>value</code> without <code>onChange</code> makes a <b>read-only</b> input (React warns).</li>
+<li>Enables live validation, formatting, and dependent fields — the current value is always in state.</li>
+<li>Uncontrolled alternative: let the DOM hold it and read via a <code>ref</code>/<code>defaultValue</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Structuring state</h2>
+<ul>
+<li><b>Don't store what you can derive.</b> Compute during render instead of adding state:</li>
+</ul>
+<pre>// ❌ redundant
+const [full, setFull] = useState("");
+// ✅ derive
+const full = `${first} ${last}`;</pre>
+<ul>
+<li>Avoid duplicated/contradictory state; a single source prevents them drifting.</li>
+<li><b>Lift state up</b>: when siblings must share data, move it to the closest common parent and pass down props + setters.</li>
+</ul>
+</div>
+
+<div class="card"><h2>useEffect — anatomy</h2>
+<pre>import { useEffect } from "react";
+
+useEffect(() =&gt; {
+  // setup: run the side effect
+  return () =&gt; {
+    // cleanup (optional)
+  };
+}, [a, b]); // dependency array</pre>
+<ul>
+<li>A <b>side effect</b> = syncing with something <b>outside</b> React: network, timers, subscriptions, direct DOM/browser APIs.</li>
+<li>Effects run <b>after</b> the render is committed to the screen, not during render.</li>
+<li>The linter fills the dep array from what the effect reads — <b>trust it</b>, don't silence it blindly.</li>
+</ul>
+</div>
+
+<div class="card"><h2>The dependency array</h2>
+<pre>useEffect(fn);        // (A) after EVERY render
+useEffect(fn, []);    // (B) once, on mount
+useEffect(fn, [a,b]); // (C) mount + when a or b change</pre>
+<ul>
+<li><b>(A)</b> no array → runs every render. A <code>setState</code> inside → <b class="warn">infinite loop</b>.</li>
+<li><b>(B)</b> <code>[]</code> → mount only; good for one-time setup (fetch, subscribe).</li>
+<li><b>(C)</b> re-runs whenever any dependency changes by <code>Object.is</code>. New object/array deps each render defeat it.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Cleanup functions</h2>
+<pre>useEffect(() =&gt; {
+  const id = setInterval(() =&gt; {
+    setCount(c =&gt; c + 1);
+  }, 1000);
+  return () =&gt; clearInterval(id);
+}, []);</pre>
+<ul>
+<li>The returned fn runs <b>before every re-run</b> of the effect and once on <b>unmount</b>.</li>
+<li>Without it, intervals/listeners/subscriptions <b>stack up</b> and leak.</li>
+<li>Pair every subscribe/<code>setInterval</code>/<code>addEventListener</code> with its teardown.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Strict Mode double-run</h2>
+<ul>
+<li>In <b>development</b>, <code>&lt;StrictMode&gt;</code> mounts, unmounts, then remounts each component — so effects run <b>twice</b>.</li>
+<li>It's intentional: surfaces missing <b>cleanup</b> and non-idempotent effects.</li>
+<li><b>Production is unaffected</b> (runs once). Fix the cleanup rather than disabling Strict Mode.</li>
+</ul>
+</div>
+
+<div class="card"><h2>You might not need an Effect</h2>
+<pre>// ❌ effect to compute derived state
+useEffect(() =&gt; setSum(a + b), [a, b]);
+// ✅ just derive during render
+const sum = a + b;</pre>
+<ul>
+<li><b>Don't</b> use effects to transform data for rendering (derive it) or to handle user events (use <code>onClick</code>/<code>onChange</code>).</li>
+<li>To reset state on a prop change, prefer a <code>key</code> over an effect.</li>
+<li>To share/sync data between components, <b>lift state up</b> — not an effect.</li>
+<li>Ask: "is there an <b>external system</b> to sync with?" If no → no effect.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Fetching data in an Effect</h2>
+<pre>useEffect(() =&gt; {
+  let ignore = false;
+  async function load() {      // async INSIDE
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    if (!ignore) setData(data); // drop stale
+  }
+  load();
+  return () =&gt; { ignore = true; };
+}, [url]);</pre>
+<ul>
+<li><b class="warn">Don't make the effect callback <code>async</code></b> — it returns a Promise, so React can't use it as cleanup. Define an inner async fn. <span class="ok">confirmed</span></li>
+<li><b>Race condition:</b> fast-then-slow requests can resolve out of order and a stale one clobbers newer data; the <code>ignore</code> flag (set in cleanup) fixes it. <span class="ok">confirmed</span></li>
+<li><code>fetch</code> does <b>not</b> reject on 404/500 — <b>check <code>res.ok</code></b> yourself. <span class="ok">confirmed: 404 → res.ok false, no throw</span></li>
+<li>Or cancel with an <code>AbortController</code> — <code>abort()</code> rejects with <code>AbortError</code>. <span class="ok">confirmed</span></li>
+</ul>
+</div>
+
+<div class="card"><h2>Gotchas (verified in Node)</h2>
+<ul>
+<li><b class="warn">Mutation = no render:</b> <code>obj.x=1; setObj(obj)</code> is <code>Object.is</code>-equal to the old ref; spread makes a new ref that re-renders. <span class="ok">confirmed</span></li>
+<li><b>Arrays:</b> <code>push</code> keeps the same reference; <code>[...a,x]</code>/<code>filter</code>/<code>map</code> return new ones. <span class="ok">confirmed</span></li>
+<li><b class="warn">Spread is shallow:</b> editing a nested object on the copy mutates the original. <span class="ok">confirmed</span></li>
+<li><b>3× <code>setN(n+1)</code> → +1</b> (all from the frozen snapshot); <b>3× <code>setN(p=&gt;p+1)</code> → +3</b>; mixed <code>set(5)</code> then <code>set(p=&gt;p+1)</code> → 6. <span class="ok">confirmed by modeling the queue</span></li>
+<li><b>Closure snapshot:</b> a handler built this render still returns the old value after state moves on (the <code>setTimeout</code>/alert case). <span class="ok">confirmed</span></li>
+<li><code>Object.is</code> quirks: <code>Object.is(NaN,NaN)===true</code>, <code>Object.is(0,-0)===false</code> — differs from <code>===</code>. <span class="ok">confirmed</span></li>
+<li><b>Deps by reference:</b> <code>Object.is([],[])</code> and <code>Object.is({},{})</code> are <b>false</b> — a fresh object/array dep makes the effect re-run every render. <span class="ok">confirmed</span></li>
+<li><b>Async effect callback</b> returns a Promise, not a cleanup fn; <b>race conditions</b> need an ignore-flag; <code>fetch</code> ignores 404/500; <code>Response</code> body is <b>one-shot</b>. <span class="ok">confirmed (see fetch card)</span></li>
+</ul>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>State: A Component's Memory</b> — a plain var can't survive renders; <code>useState</code> can. <span style="color:#888">react.dev/learn/state-a-components-memory</span></li>
+<li><b>Render and Commit</b> — trigger → render (pure) → commit to DOM. <span style="color:#888">react.dev/learn/render-and-commit</span></li>
+<li><b>State as a Snapshot</b> — each render freezes its state; setters affect the next render. <span style="color:#888">react.dev/learn/state-as-a-snapshot</span></li>
+<li><b>Choosing the State Structure</b> — no redundant/derived/duplicated state. <span style="color:#888">react.dev/learn/choosing-the-state-structure</span></li>
+<li><b>Sharing State Between Components</b> — lift state to the common parent. <span style="color:#888">react.dev/learn/sharing-state-between-components</span></li>
+<li><b>Object.is (MDN)</b> — the equality React uses to skip re-renders. <span style="color:#888">developer.mozilla.org/.../Object/is</span></li>
+<li><b>Lifecycle of Reactive Effects</b> — effects sync then clean up. <span style="color:#888">react.dev/learn/lifecycle-of-reactive-effects</span></li>
+<li><b>You Might Not Need an Effect</b> — derive, handle events, lift state instead. <span style="color:#888">react.dev/learn/you-might-not-need-an-effect</span></li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Project: CV Application</b> — controlled-form CV builder with edit/preview modes (state, props, controlled inputs).</p>
+<p><b>Project: Memory Card</b> — card game; shuffle on click, track current/best score (<code>useState</code>) and fetch cards from an API (<code>useEffect</code>).</p>
+<p>Scaffold each with the course's Vite workflow:</p>
+<pre>npm create vite@latest cv-application -- --template react
+cd cv-application
+npm install
+npm run dev        # dev server on localhost:5173
+
+# build + deploy (Netlify / Vercel / Cloudflare Pages)
+npm run build      # outputs to dist/</pre>
+<p>Suggested layout: <code>src/components/</code> and <code>src/styles/</code>. Same steps for <code>memory-card</code>.</p>
+</div>
+
+</div>
+
+<div class="sub" style="margin-top:6px">← <a href="../index.html">back to index</a></div>

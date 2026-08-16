@@ -1,0 +1,248 @@
+<meta charset="utf-8">
+<title>Finishing Up with JavaScript Cheat Sheet</title>
+<style>
+:root{--accent:#8250df}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>Finishing Up with JavaScript</h1>
+<div class="sub">JavaScript &middot; grounded, verified &middot; the Battleship capstone is a TDD + separation-of-concerns exam, not new syntax</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li>This section is <b>one capstone project (Battleship)</b> + a conclusion. It tests <b>discipline</b>, not new language features: TDD, module boundaries, keeping logic off the DOM.</li>
+<li><b class="warn">Jest has no stable native ESM support.</b> Your app uses <code>import/export</code>; Jest runs on CommonJS. You bridge it with <b>Babel</b> (<code>babel-jest</code>) — surprising if you expect "just run the tests."</li>
+<li><b>Test only the public interface.</b> Coming from heavy-coverage cultures, the instinct is to test everything — here you test <i>behavior</i> (<code>hit</code>, <code>isSunk</code>, <code>receiveAttack</code>), never private helpers or the DOM.</li>
+<li><b class="warn">Coordinate arrays never <code>===</code> each other.</b> <code>[0,1] === [0,1]</code> is <code>false</code>. "Have I shot here?" checks with <code>includes</code>/<code>indexOf</code> silently fail. Biggest real bug in this project.</li>
+<li>In Jest, <b><code>toBe</code> is reference equality</b> (<code>Object.is</code>). Objects/arrays need <b><code>toEqual</code></b>. Using the wrong one is the #1 confusing test failure.</li>
+<li>You may build objects with <b>factory functions or classes</b> — factories give real privacy via closures with zero <code>#</code>/<code>this</code> ceremony.</li>
+</ul>
+</div>
+
+<div class="card"><h2>TDD loop (red → green → refactor)</h2>
+<pre>// 1. RED — write a failing test first
+test("new ship is not sunk", () =&gt; {
+  expect(Ship(3).isSunk()).toBe(false);
+});
+// 2. GREEN — minimal code to pass
+// 3. REFACTOR — clean up, tests stay green</pre>
+<ul>
+<li>"Write a test, then make it pass. One step at a time." Feels slow at first; that's expected.</li>
+<li>The board's <b>correctness comes from green tests</b>, not from <code>console.log</code> or eyeballing the DOM.</li>
+<li>Refactor freely — a passing suite is your safety net.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Jest + Babel ESM setup (exact)</h2>
+<pre>npm install --save-dev jest
+npm install --save-dev babel-jest @babel/core \
+  @babel/preset-env</pre>
+<pre>// babel.config.js (project root)
+module.exports = {
+  presets: [
+    ['@babel/preset-env',
+     { targets: { node: 'current' } }],
+  ],
+};</pre>
+<pre>// package.json
+"scripts": { "test": "jest" }</pre>
+<ul>
+<li><code>babel-jest</code> auto-transforms files <b>if a Babel config exists</b> — no extra Jest config needed for basics.</li>
+<li><code>targets:{node:'current'}</code> compiles only what your Node version lacks (keeps <code>import</code>/<code>export</code> working).</li>
+<li>Run once with <code>npx jest</code> or <code>npm test</code>; watch mode: <code>npx jest --watch</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2><code>toBe</code> vs <code>toEqual</code> <span class="warn">(the trap)</span></h2>
+<pre>expect(2 + 2).toBe(4);          // primitives: OK
+expect([0,1]).toBe([0,1]);     // FAILS — diff refs
+expect([0,1]).toEqual([0,1]);  // passes — deep
+expect(board.missed).toEqual([[0,1]]); // arrays!</pre>
+<ul>
+<li><code>toBe</code> uses <b><code>Object.is</code></b> (exact/reference). Two arrays or objects are never the same reference.</li>
+<li><b>Rule:</b> primitives → <code>toBe</code>; objects/arrays → <b><code>toEqual</code></b> (recursive field check).</li>
+<li><code>toEqual</code> <b>ignores</b> <code>undefined</code> keys, undefined array items, sparseness, type mismatch. Need those enforced → <b><code>toStrictEqual</code></b>.</li>
+<li>Gotcha: <code>toBe(NaN)</code> <b>passes</b> (<code>Object.is(NaN,NaN)===true</code>), and <code>toBe(-0)</code> vs <code>0</code> <b>fails</b> — <code>Object.is</code> distinguishes them, unlike <code>===</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Ship — behavior + private state</h2>
+<pre>// factory: hits is truly private (closure)
+function Ship(length) {
+  let hits = 0;
+  return {
+    length,
+    hit()    { hits++; },
+    isSunk() { return hits &gt;= length; },
+  };
+}</pre>
+<ul>
+<li>Test only <code>length</code>, <code>hit()</code>, <code>isSunk()</code> — the <b>public interface</b>. <code>hits</code> is invisible (<code>ship.hits</code> is <code>undefined</code>).</li>
+<li><code>isSunk</code> should use <code>&gt;=</code> not <code>===</code> so a defensive over-hit still counts as sunk.</li>
+<li>Class version works too; factory just skips <code>this</code>/<code>#</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Gameboard — the coordinate model</h2>
+<pre>function Gameboard() {
+  const ships = [];   // {ship, cells:[[r,c]...]}
+  const missed = [];
+  return {
+    placeShip(ship, cells) { ... },
+    receiveAttack([r, c]) {
+      const target = ships.find(s =&gt;
+        s.cells.some(([sr,sc]) =&gt; sr===r &amp;&amp; sc===c));
+      if (target) { target.ship.hit(); return true; }
+      missed.push([r, c]); return false;
+    },
+    allShipsSunk() {
+      return ships.every(s =&gt; s.ship.isSunk());
+    },
+  };
+}</pre>
+<ul>
+<li><code>receiveAttack</code>: hit → forward to the right ship's <code>hit()</code>; miss → record coords for rendering.</li>
+<li>Track <b>missed</b> (and ideally all attacked) coords so repeat shots are rejected.</li>
+<li><code>allShipsSunk</code> = <code>every(isSunk)</code> ends the game.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Coordinate equality <span class="warn">(verified)</span></h2>
+<pre>[0,1] === [0,1]            // false (references)
+[[0,1]].includes([0,1])   // false !
+[[0,1]].indexOf([0,1])    // -1  !
+// correct membership:
+list.some(([r,c]) =&gt; r===0 &amp;&amp; c===1)   // true
+JSON.stringify([0,1]) === JSON.stringify([0,1]) // true
+new Set(list.map(String)).has(String([0,1]))    // true</pre>
+<ul>
+<li><b class="warn">Never</b> dedupe/find coordinates with <code>includes</code>/<code>indexOf</code> — they use reference equality on the arrays.</li>
+<li>Compare element-wise (<code>.some</code>), or key by a string (<code>"0,1"</code>) in a <code>Set</code>/object.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Player &amp; computer AI</h2>
+<pre>function Player(type) {          // 'real' | 'computer'
+  const board = Gameboard();
+  return { type, board };
+}
+// computer: random but LEGAL
+function randomMove(alreadyTried) {
+  let r, c;
+  do { r = rand(10); c = rand(10); }
+  while (alreadyTried.some(([a,b]) =&gt; a===r &amp;&amp; b===c));
+  return [r, c];
+}</pre>
+<ul>
+<li>Each player owns its own <b>gameboard</b>.</li>
+<li>Computer "does not have to be smart, but it should know whether a move is legal" — <b>never shoot the same square twice</b>.</li>
+<li>Optional: after a hit, target adjacent cells for a smarter AI.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Separation of concerns — keep logic off the DOM</h2>
+<pre>// logic modules: Ship, Gameboard, Player — NO DOM
+// render module: reads Gameboard, draws grid,
+//                wires click -&gt; receiveAttack
+</pre>
+<ul>
+<li>"Do <b>not</b> test the DOM for this assignment." Isolate every bit of logic from DOM manipulation so it's unit-testable.</li>
+<li>Render/turn-tracking live in a <b>separate UI module</b>; managing the current player's turn there is appropriate.</li>
+<li><b>Design rule:</b> "If tempted to write a new function, figure out which class/module it belongs to" before writing it — event listeners should only <i>call</i> object methods, not hold game logic.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Board init aliasing <span class="warn">(verified)</span></h2>
+<pre>Array(10).fill([])   // BUG: 10 refs to ONE array
+const board = Array(2).fill(row);
+board[0][0] = "X";
+board[1][0]          // "X"  — all rows aliased!
+
+// fresh row each time:
+Array.from({length:10}, () =&gt; Array(10).fill(null))</pre>
+<ul>
+<li><code>fill</code> with an object/array copies the <b>reference</b>, not a fresh copy — editing one row edits them all.</li>
+<li>Build a 2-D grid with <code>Array.from(..., () =&gt; [...])</code> so each row is its own array.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Conclusion — where the course lands</h2>
+<ul>
+<li>Milestone: you can build "phenomenal, dynamic frontends with <b>vanilla JavaScript</b>."</li>
+<li>Core JS you now own: <b>prototypes, closures, promises, the event loop</b>.</li>
+<li>You've felt <b class="warn">the pain of manually syncing the DOM to your data</b> — that pain is the setup for React.</li>
+<li><b>Next:</b> accessibility, responsive design, then <b>React</b> ("a library for creating interfaces") which automates DOM/data sync.</li>
+<li>Growth mindset: "learning doesn't stop here." Feedback form + Discord + the open-source curriculum.</li>
+</ul>
+</div>
+
+<div class="card key"><h2>Gotchas (verified in Node)</h2>
+<ul>
+<li><code>[0,1] === [0,1]</code> → <b class="warn">false</b>; <code>[[0,1]].includes([0,1])</code> → <b class="warn">false</b>; <code>indexOf</code> → <b>-1</b>. Use <code>.some</code> or string keys.</li>
+<li><code>Object.is([],[])</code> → <b>false</b> ⇒ <code>toBe</code> fails on arrays; use <code>toEqual</code>.</li>
+<li><code>Object.is(NaN,NaN)</code> → <b>true</b> (<code>toBe(NaN)</code> passes); <code>Object.is(-0,0)</code> → <b>false</b> (unlike <code>===</code>).</li>
+<li>Factory closure: <code>ship.hits</code> is <b>undefined</b> (private); each factory instance gets its <b>own</b> method objects (not shared like class prototype methods).</li>
+<li><code>isSunk</code> with <code>&gt;=</code>: 5 hits on length-3 → still <b>sunk</b>.</li>
+<li><code>Array(2).fill(row)</code> aliases one row; <code>Array.from(...,()=&gt;[...])</code> gives fresh rows.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>Battleship project</b> — build Ship/Gameboard/Player via TDD, test only the public interface, keep all logic out of the DOM. <br><code>theodinproject.com/lessons/node-path-javascript-battleship</code></li>
+<li><b>Jest: Getting Started</b> — Jest lacks stable ESM; add <code>babel-jest @babel/core @babel/preset-env</code> + <code>babel.config.js</code>. <br><code>jestjs.io/docs/getting-started</code></li>
+<li><b>Jest: Using Matchers</b> — <code>toBe</code>=<code>Object.is</code> (primitives); <code>toEqual</code>=deep (objects/arrays); <code>toStrictEqual</code> also checks undefined/type. <br><code>jestjs.io/docs/using-matchers</code></li>
+<li><b>Conclusion</b> — you finished vanilla JS (prototypes, closures, promises, event loop); next is accessibility, responsive design, React. <br><code>theodinproject.com/lessons/node-path-javascript-conclusion</code></li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Project:</b> Battleship (with a Jest test suite).</p>
+<pre># scaffold + git
+mkdir battleship &amp;&amp; cd battleship
+npm init -y
+git init
+
+# testing toolchain (ESM via Babel)
+npm install --save-dev jest babel-jest \
+  @babel/core @babel/preset-env
+
+# babel.config.js  -&gt; preset-env, node:current
+# package.json     -&gt; "test": "jest"
+
+# (optional) bundling for the UI
+npm install --save-dev webpack webpack-cli \
+  html-webpack-plugin style-loader css-loader
+
+# TDD loop
+npx jest --watch     # write test -&gt; code -&gt; green
+npm test             # full run before commit</pre>
+<ul>
+<li>Put Ship/Gameboard/Player in <code>src/</code>, tests in <code>*.test.js</code> next to them.</li>
+<li>Deploy the UI (e.g. GitHub Pages) once the logic suite is green.</li>
+</ul>
+</div>
+
+</div>
+
+<div class="sub" style="margin-top:6px;border-top:1px solid #e4e4e7;padding-top:5px">
+&larr; <a href="../index.html" style="color:var(--accent);text-decoration:none">Back to index</a>
+&middot; Odin Project &middot; Finishing Up with JavaScript
+</div>

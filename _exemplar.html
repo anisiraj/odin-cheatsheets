@@ -1,0 +1,202 @@
+<meta charset="utf-8">
+<title>JavaScript Classes Cheat Sheet</title>
+<style>
+:root{--accent:#8250df}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>JavaScript Classes</h1>
+<div class="sub">For devs who know OOP but are rusty on JS &middot; sugar over prototypes &middot; every gotcha verified in Node</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li><code>class</code> is <b>sugar</b> over a constructor function + prototypes. Not a new type system.</li>
+<li><b>No</b> interfaces, abstract classes, method overloading, or access modifiers — except real privacy via <code>#</code>.</li>
+<li><b class="warn"><code>this</code> is dynamic</b> (bound at the call site), not lexical. The #1 bug source.</li>
+<li><b>Methods</b> live on the prototype (shared); <b>fields</b> live on each instance.</li>
+<li>Class bodies are <b>always strict mode</b>; classes are <b>not hoisted</b> (TDZ).</li>
+<li><code>_name</code> is convention only; enforced privacy needs <code>#name</code> (ES2022).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Declaration &amp; expression</h2>
+<pre>class Person { constructor(name){ this.name = name; } }
+const p = new Person("Ada");
+
+const C = class { };          // anonymous expression
+const D = class Named { };    // Named visible only inside body</pre>
+<ul>
+<li><code>typeof Person === "function"</code>.</li>
+<li>Call without <code>new</code> → <code>TypeError</code>.</li>
+<li>Use before declaration → <b class="warn"><code>ReferenceError</code></b> (TDZ; functions hoist, classes don't).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Fields &amp; constructor</h2>
+<pre>class Point {
+  x = 0;        // public field — per instance
+  y;            // no initializer → undefined
+  constructor(x, y){ this.x = x; this.y = y; }
+}</pre>
+<ul>
+<li>Fields are <b>enumerable</b>; methods are <b>not</b> — <code>Object.keys(new Point())</code> → <code>["x","y"]</code>.</li>
+<li>One <code>constructor</code> max (two → <code>SyntaxError</code>); it's optional.</li>
+<li>No <code>let/const/var/public/private</code> keywords on fields.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Methods &amp; <code>this</code> <span class="warn">(the trap)</span></h2>
+<pre>class Counter {
+  n = 0;
+  inc(){ this.n++; }              // prototype — shared
+  incBound = () =&gt; { this.n++; }; // per-instance — binds this
+}</pre>
+<pre>const c = new Counter();
+const f = c.inc; f();     // TypeError: this is undefined
+el.onclick = c.inc;       // broken (this = el / undefined)
+el.onclick = () =&gt; c.inc();     // fix
+el.onclick = c.inc.bind(c);     // fix</pre>
+<p>Arrow <b>field</b> keeps <code>this</code>, but it's per-instance and not on the prototype (memory vs convenience).</p>
+</div>
+
+<div class="card"><h2>Other method forms</h2>
+<pre>class X {
+  ["say" + "Hi"]() {}    // computed name → x.sayHi()
+  *nums(){ yield 1; yield 2; }   // generator
+  async load(){ /* ... */ }      // async method
+}
+[...new X().nums()]      // [1, 2]</pre>
+<p>Also: <code>async *gen(){}</code> for async generators.</p>
+</div>
+
+<div class="card"><h2>Getters &amp; setters</h2>
+<pre>class Temp {
+  #c = 0;
+  get celsius(){ return this.#c; }
+  set celsius(v){ this.#c = v; }
+  get fahrenheit(){ return this.#c * 9/5 + 32; }
+}
+t.celsius = 25;   // setter — no ()
+t.celsius;        // getter — no ()</pre>
+<ul>
+<li>Look like properties; never called with <code>()</code>.</li>
+<li><b class="warn">Getter, no setter → writes throw</b> <code>TypeError</code> (strict). This is how you make read-only.</li>
+<li>Back it with a <b>different</b> name (<code>#c</code>) — a getter reading its own name recurses forever.</li>
+<li><b>Refactor-safe:</b> swap a stored <code>age</code> for a computed getter and callers don't change.</li>
+<li>"Protected" is just the <code>_name</code> underscore convention.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Static members</h2>
+<pre>class M {
+  static PI = 3.14159;         // static field
+  static square(x){ return x*x; }
+  static #n = 0;               // private static
+  static bump(){ return ++M.#n; }
+  static { /* init block, runs once */ }
+}
+M.square(3);</pre>
+<ul>
+<li>On the <b>class</b>, not instances: <code>new M().square</code> is <code>undefined</code>.</li>
+<li><code>this</code> in a static method = the class. <b class="ok">Inherited</b> by subclasses.</li>
+<li>Static blocks run once at class definition, in declaration order, and can see private scope.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Private (<code>#</code>) elements</h2>
+<pre>class Bank {
+  #balance = 0;               // field
+  #log(){ /* ... */ }         // method
+  get #ratio(){ return 1; }   // accessor
+  deposit(n){ this.#balance += n; this.#log(); }
+  static isBank(o){ return #balance in o; } // brand check
+}</pre>
+<ul>
+<li>Must be <b>declared up-front</b>; can't be added later by assignment.</li>
+<li><code>#</code> is part of the name — touching it outside is a <b class="warn">SyntaxError</b> (parse-time).</li>
+<li>Per <b>class</b>: subclasses can't see a parent's <code>#</code> members.</li>
+<li>Existence test: <code>#x in obj</code> (no try/catch).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Inheritance</h2>
+<pre>class Animal {
+  constructor(name){ this.name = name; }
+  speak(){ return `${this.name} makes a sound`; }
+}
+class Dog extends Animal {
+  constructor(name){ super(name); }  // super() BEFORE this
+  speak(){ return `${super.speak()} (woof)`; }
+}</pre>
+<ul>
+<li><code>super(...)</code> must run <b>before</b> <code>this</code> in a subclass constructor.</li>
+<li>No subclass constructor → a default one forwards args to <code>super</code>.</li>
+<li><code>super.m()</code> calls the shadowed parent method.</li>
+<li><code>extends</code> takes any expression → a constructor or <code>null</code>; also inherits statics.</li>
+</ul>
+</div>
+
+<div class="card"><h2>It's still prototypes</h2>
+<pre>class A { m(){} x = 1; }
+// ≈
+function A(){ this.x = 1; }    // fields → per instance
+A.prototype.m = function(){};  // methods → shared</pre>
+<ul>
+<li>Methods sit on <code>A.prototype</code>; every instance shares them.</li>
+<li>Fields (<code>x = 1</code>) are set per instance, not on the prototype.</li>
+<li><code>a instanceof A</code> walks the prototype chain.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Abstract-base pattern</h2>
+<pre>class Shape {
+  constructor(){
+    if (new.target === Shape)
+      throw new TypeError("Shape is abstract");
+  }
+  area(){ throw new Error("implement area()"); }
+}</pre>
+<p>No real abstract classes — emulate: <code>new.target</code> blocks direct <code>new</code>; a throwing method forces overrides.</p>
+</div>
+
+<div class="card"><h2>Evaluation order (verified)</h2>
+<pre>class Base { constructor(){ log("Base ctor"); } }
+class Sub extends Base {
+  f = log("Sub field");
+  constructor(){ super(); log("Sub body"); }
+}
+new Sub();  // Base ctor -> Sub field -> Sub body</pre>
+<ul>
+<li>Subclass fields init <b>after</b> <code>super()</code>, before the rest of the ctor body.</li>
+<li>Static field/block initializers run at definition, in declaration order.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Knowledge check</h2>
+<ul>
+<li><b>Constructor fn vs class?</b> Same prototype machinery; class adds strict body, non-enumerable methods, no hoisting, real privacy, <code>super</code>.</li>
+<li><b>Getters/setters?</b> Property-looking methods for computed/validated access.</li>
+<li><b>Inheritance?</b> <code>extends</code> + <code>super()</code>; chains prototypes, inherits statics.</li>
+<li><b>Private?</b> <code>#field</code>/<code>#method</code>/<code>#accessor</code> + <code>static #</code>; enforced, per-class.</li>
+<li><b>Static?</b> On the class; utilities/factories; inherited by subclasses, invisible to instances.</li>
+</ul>
+</div>
+
+</div>

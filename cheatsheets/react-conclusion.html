@@ -1,0 +1,165 @@
+<meta charset="utf-8">
+<title>React Conclusion Cheat Sheet</title>
+<style>
+:root{--accent:#087ea4}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>Conclusion</h1>
+<div class="sub">React &middot; grounded, verified</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li>This lesson is a <b>capstone</b>, not new syntax: where to go next + why a real app needs a backend.</li>
+<li><b>React is a library, not a framework.</b> Coming from Angular/Rails/Django, the surprise is that routing, data-fetching, code-splitting and SSR are <b>not</b> included — you assemble them or adopt a <b>metaframework</b>.</li>
+<li>React's own docs now steer beginners to <b>start with a framework</b> (Next.js, React Router). Vite-only SPAs are the training-wheels setup you just used.</li>
+<li><b>Server Components</b> flip the mental model: components can run on the server and ship <b>zero</b> JS for themselves. Needs Databases + Node first.</li>
+<li>Client-only state is <b>volatile</b>: reload/new device = "the app forgot." Persistence is a <b>server</b> concern, not a React one.</li>
+<li><code>localStorage</code> looks like a fix but stores <b>strings only</b>, is <b>per-device</b>, and never reaches a server.</li>
+</ul>
+</div>
+
+<div class="card"><h2>What's next (the four paths)</h2>
+<ul>
+<li><b>Metaframeworks</b> — leverage React Server Components + built-in routing &amp; data fetching. Do <b>Databases</b> then <b>Node.js</b> first to be ready.</li>
+<li><b>Stay current</b> — watch the <b>React RFC</b> repo (proposals before they land) and the official <b>React blog</b> (releases, e.g. React 19).</li>
+<li><b>Design patterns</b> — <b>patterns.dev</b> for rendering, performance &amp; component patterns beyond the basics.</li>
+<li><b>Add a backend</b> — the missing half of a real product: auth + durable, cross-device data.</li>
+</ul>
+<p class="warn">Order matters: metaframeworks assume server + DB knowledge you don't have yet.</p>
+</div>
+
+<div class="card"><h2>Library vs metaframework</h2>
+<pre>Vite + React (this course)   |  Metaframework
+-----------------------------|------------------
+you wire the router          |  file/route system built in
+fetch in effects yourself    |  data-fetching conventions
+client-rendered SPA          |  SSR / RSC / streaming
+one bundle                   |  automatic code-splitting</pre>
+<ul>
+<li>A metaframework is React <b>+ opinions + a server</b>. It doesn't replace React; it integrates the pieces React deliberately leaves out.</li>
+<li>Pick one only after Databases + Node — the routing/data layer assumes a backend.</li>
+</ul>
+</div>
+
+<div class="card"><h2>React Server Components (preview)</h2>
+<ul>
+<li>Render on the <b>server</b>; their code is <b>not</b> shipped to the browser → smaller bundles, direct DB/filesystem access.</li>
+<li>RSCs <b>cannot</b> use <code>useState</code>/<code>useEffect</code>/event handlers or browser APIs — that's client territory.</li>
+<li><code>"use client"</code> marks the boundary where interactivity resumes.</li>
+<li>You get RSCs through a <b>metaframework</b>, not a bare Vite app.</li>
+</ul>
+<p>Lesson only introduces the idea — depth comes in later courses.</p>
+</div>
+
+<div class="card"><h2>Why you need a backend</h2>
+<ul>
+<li>Client state lives in memory → <b>reload wipes it</b>. Even saved locally it's stuck on <b>one device/browser</b>.</li>
+<li>A backend gives: <b>auth</b> (who is this user), <b>persistence</b> (survives reloads), <b>cross-device</b> sync, and shared/multi-user data.</li>
+<li><code>localStorage</code> is the tempting shortcut but a dead end for real apps — see the caveats card.</li>
+<li>The <b>Databases</b> course is where persistence actually starts.</li>
+</ul>
+</div>
+
+<div class="card"><h2>localStorage caveats (browser)</h2>
+<pre>localStorage.setItem("count", 5);
+typeof localStorage.getItem("count"); // "string"
+localStorage.setItem("user", JSON.stringify(obj));
+JSON.parse(localStorage.getItem("user"));</pre>
+<ul>
+<li><b>Strings only.</b> <code>5</code> comes back <code>"5"</code>; objects need <code>JSON.stringify</code>/<code>parse</code> (with the losses in the next card).</li>
+<li><b>Per origin, per device, per browser</b> — no sync, no sharing, cleared by the user/incognito.</li>
+<li><b>Synchronous</b> → blocks the main thread; ~<b>5MB</b> quota, then <code>QuotaExceededError</code>.</li>
+<li>Never sent to a server → <b>no auth, no source of truth.</b> Fine for a theme toggle, wrong for user data.</li>
+<li>Missing key → <code>getItem</code> returns <code>null</code> (not <code>undefined</code>); <code>JSON.parse(null)</code> yields <code>null</code>, but bad JSON <b class="warn">throws</b> — guard it.</li>
+</ul>
+</div>
+
+<div class="card"><h2>JSON round-trip data loss (verified)</h2>
+<pre>JSON.stringify({a:undefined, b(){}, c:Symbol(), d:1})
+// -&gt; {"d":1}   (undefined/fn/symbol silently dropped)
+
+JSON.parse(JSON.stringify({when:new Date()})).when
+// -&gt; a STRING, not a Date
+
+JSON.stringify({x:NaN, y:Infinity})  // -&gt; {"x":null,"y":null}
+JSON.stringify({m:new Map(), s:new Set()}) // -&gt; {"m":{},"s":{}}</pre>
+<ul>
+<li>Any client-side "save state" that leans on <code>JSON</code> inherits these — a real backend/schema is how you stop guessing.</li>
+<li><code>Date</code>, <code>Map</code>, <code>Set</code>, <code>undefined</code>, functions, <code>NaN</code>/<code>Infinity</code> do <b>not</b> survive. Revive them by hand on read.</li>
+<li><code>BigInt</code> and <b>circular</b> references <b class="warn">throw</b> <code>TypeError</code> at stringify time.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Gotchas (verified in Node)</h2>
+<pre>JSON.stringify({a:undefined,b(){},c:Symbol()}) // "{}"
+JSON.stringify([undefined, function(){}, 3])   // "[null,null,3]"
+typeof JSON.parse(JSON.stringify(new Date()))  // "string"
+JSON.stringify(NaN)          // "null"
+JSON.stringify(new Map([["a",1]])) // "{}"
+JSON.stringify(10n)          // throws TypeError (BigInt)
+const o={}; o.self=o; JSON.stringify(o) // throws TypeError
+JSON.stringify(undefined)    // undefined (not "undefined")
+JSON.stringify(-0)           // "0"  (sign lost round-trip)
+JSON.stringify({toJSON(){return "x";}}) // "\"x\""</pre>
+<ul>
+<li><b>In objects</b> undefined/fn/symbol vanish; <b>in arrays</b> they become <code>null</code> (holes keep positions).</li>
+<li><code>toJSON()</code> is honored — that's exactly why <code>Date</code> emits an ISO string.</li>
+<li>Confirmed with <code>node</code>; all outputs above are literal.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>Metaframeworks / RSC</b> → start with a framework once you know a backend. <code>react.dev/blog</code></li>
+<li><b>React RFC repo</b> → read features before they ship. <code>github.com/reactjs/rfcs</code></li>
+<li><b>patterns.dev</b> → rendering/performance/component patterns beyond basics. <code>patterns.dev</code></li>
+<li><b>Databases course</b> → where real persistence begins. <code>theodinproject.com/.../courses/databases</code></li>
+<li><b>Node.js course</b> → build the backend the frontend talks to. <code>theodinproject.com/.../courses/nodejs</code></li>
+<li><b>MDN Web Storage</b> → <code>localStorage</code> is string-only, synchronous, same-origin.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Knowledge check</h2>
+<ul>
+<li><b>Topics to explore next?</b> Metaframeworks (RSC + routing/data), the Databases &amp; Node courses, React RFCs + blog, and patterns.dev.</li>
+<li><b>Stop the app "forgetting" on reload?</b> Persist state outside the component tree — <code>localStorage</code> for trivial device-local data, a <b>backend + database</b> for anything real (auth, cross-device, source of truth).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Section assignment:</b> no build project — complete the short <b>React course feedback survey</b> (Google Form linked in the lesson). That's the only required task.</p>
+<p><b>Next-step scaffolds</b> (optional, not required by this lesson):</p>
+<pre># the SPA setup you already used
+npm create vite@latest my-app -- --template react
+cd my-app &amp;&amp; npm install &amp;&amp; npm run dev
+
+# a metaframework (after Databases + Node)
+npx create-next-app@latest my-app     # Next.js
+npx create-react-router@latest my-app # React Router framework</pre>
+<p class="warn">Do Databases then Node before committing to a metaframework — its data layer assumes a server.</p>
+</div>
+
+</div>
+
+<div class="sub" style="margin-top:6px;border-top:1px solid #e4e4e7;padding-top:5px">
+&larr; <a href="../index.html" style="color:var(--accent);text-decoration:none">Back to index</a>
+&middot; Odin Project &middot; React &middot; Conclusion
+</div>

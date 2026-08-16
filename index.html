@@ -1,0 +1,72 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odin Project - Cheatsheets</title>
+<style>
+:root{--bg:#ffffff;--fg:#1a1a1a;--muted:#5c5c66;--border:#e4e4e7;--card:#ffffff}
+*{box-sizing:border-box}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--bg);margin:0;padding:34px 22px 40px}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:30px;line-height:1.15;margin:0 0 8px;letter-spacing:-.015em}
+.intro{color:var(--muted);font-size:15px;margin:0 0 30px;max-width:74ch}
+.course{margin:0 0 30px}
+.course-head{display:flex;align-items:baseline;gap:10px;margin:0 0 13px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+.course-head h2{font-size:15px;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);margin:0}
+.count{font-size:11.5px;color:var(--muted);letter-spacing:.02em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:12px}
+.card{display:block;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:12px 15px;text-decoration:none;color:inherit;background:var(--card);transition:box-shadow .12s ease,transform .12s ease;break-inside:avoid}
+.card:hover{box-shadow:0 4px 14px rgba(0,0,0,.09);transform:translateY(-1px)}
+.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card h3{font-size:14px;margin:0 0 5px;color:var(--fg)}
+.card p{font-size:12px;line-height:1.42;color:var(--muted);margin:0}
+footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:12px}
+@media print{
+  body{padding:0;font-size:11px}
+  .card{break-inside:avoid;transition:none}
+  .card:hover{box-shadow:none;transform:none}
+}
+@page{size:A4;margin:12mm}
+</style>
+<div class="wrap">
+<h1>Odin Project — Cheatsheets</h1>
+<p class="intro">Grounded, Node-verified cheatsheets for experienced devs — JS &amp; web nuances across The Odin Project.</p>
+<section class="course" style="--accent:#0a7c4a">
+<div class="course-head"><h2>Foundations</h2><span class="count">8 sheets</span></div>
+<div class="grid">
+<a class="card" href="cheatsheets/foundations-introduction.html"><h3>Introduction</h3><p>Foundations "Introduction": orientation for the Odin curriculum — how the course works (curated aggregator, don't-skip, no-AI-while-learning), front/back/full-s…</p></a>
+<a class="card" href="cheatsheets/foundations-prerequisites.html"><h3>Prerequisites</h3><p>Foundations Prerequisites: how the web works (request/response, DNS, packets, HTTP status), the Unix-only dev-environment/VS Code setup, command-line basics, an…</p></a>
+<a class="card" href="cheatsheets/foundations-git-basics.html"><h3>Git Basics</h3><p>Git Basics (Foundations): Git-vs-GitHub, the snapshot data model, the three states/areas, and the everyday workflow (config, SSH clone, status/add/commit/push/l…</p></a>
+<a class="card" href="cheatsheets/foundations-html-foundations.html"><h3>HTML Foundations</h3><p>Covers Odin's HTML Foundations: HTML-vs-CSS-vs-JS, elements/tags & void elements, attributes, the HTML boilerplate (DOCTYPE/lang/charset/head-body/title), text…</p></a>
+<a class="card" href="cheatsheets/foundations-css-foundations.html"><h3>CSS Foundations</h3><p>CSS Foundations (TOP): adding CSS, selectors/combinators, the cascade & specificity, inheritance, DevTools inspecting, the box model, box-sizing, margin collaps…</p></a>
+<a class="card" href="cheatsheets/foundations-flexbox.html"><h3>Flexbox</h3><p>A printable HTML cheatsheet for the Odin Project Foundations "Flexbox" section, covering the flex container/item model, the flex shorthand and grow/shrink/basis…</p></a>
+<a class="card" href="cheatsheets/foundations-javascript-basics.html"><h3>JavaScript Basics</h3><p>Odin "JavaScript Basics" (Foundations): variables/operators, data types & conditionals, functions & arrows, loops & arrays, objects (refs), DOM manipulation & e…</p></a>
+<a class="card" href="cheatsheets/foundations-conclusion.html"><h3>Conclusion</h3><p>Foundations "Conclusion" is a single lesson, "Choose Your Path Forward": choosing between Ruby on Rails and Full-Stack JavaScript (Node/Express) after Foundatio…</p></a>
+</div>
+</section>
+<section class="course" style="--accent:#8250df">
+<div class="course-head"><h2>JavaScript</h2><span class="count">8 sheets</span></div>
+<div class="grid">
+<a class="card" href="cheatsheets/javascript-introduction.html"><h3>Introduction</h3><p>The "Introduction" section is a single orientation reading ("How This Course Will Work") — no project — that sets expectations and previews the JS course arc: p…</p></a>
+<a class="card" href="cheatsheets/javascript-organizing-your-javascript-code.html"><h3>Organizing Your JavaScript Code</h3><p>Cheatsheet covers organizing JS: object literals, constructors+new, prototypes/inheritance, factory functions & closures, the module pattern (IIFE), classes, ES…</p></a>
+<a class="card" href="cheatsheets/javascript-javascript-in-the-real-world.html"><h3>JavaScript in the Real World</h3><p>Cheatsheet for Odin's "JavaScript in the Real World" section — real-world JS tooling and standards: linting/formatting (ESLint vs Prettier), client-side form va…</p></a>
+<a class="card" href="cheatsheets/javascript-asynchronous-javascript-and-apis.html"><h3>Asynchronous JavaScript and APIs</h3><p>Cheatsheet covers The Odin Project "Asynchronous JavaScript and APIs" section: the event loop and microtask ordering, callbacks/callback hell, promises (states…</p></a>
+<a class="card" href="cheatsheets/javascript-testing-javascript.html"><h3>Testing JavaScript</h3><p>Odin's "Testing JavaScript" section — TDD with Jest: matchers, setup/teardown hooks, mocking, pure functions/decoupling, and the Testing Practice project (capit…</p></a>
+<a class="card" href="cheatsheets/javascript-a-bit-of-computer-science.html"><h3>A Bit of Computer Science</h3><p>The Odin "A Bit of Computer Science" section: algorithms/pseudocode, recursion & the call stack, time & space complexity (Big-O), and the core data-structure/se…</p></a>
+<a class="card" href="cheatsheets/javascript-intermediate-git.html"><h3>Intermediate Git</h3><p>Intermediate Git (TOP JavaScript path): rewriting history safely (amend, interactive rebase, reset, revert, reflog) and collaborating on remotes (fetch vs pull…</p></a>
+<a class="card" href="cheatsheets/javascript-finishing-up-with-javascript.html"><h3>Finishing Up with JavaScript</h3><p>"Finishing Up with JavaScript" is the Battleship capstone (Ship/Gameboard/Player built with TDD, testing only the public interface and keeping logic off the DOM…</p></a>
+</div>
+</section>
+<section class="course" style="--accent:#087ea4">
+<div class="course-head"><h2>React</h2><span class="count">8 sheets</span></div>
+<div class="grid">
+<a class="card" href="cheatsheets/react-introduction.html"><h3>Introduction</h3><p>The React "Introduction" section covers how the course works (React is vanilla JS, JS course is a prerequisite), what React is (an unopinionated library, not a…</p></a>
+<a class="card" href="cheatsheets/react-getting-started-with-react.html"><h3>Getting Started With React</h3><p>"Getting Started With React" covers functional components (capitalization, single root, default export, createRoot), JSX (compiles to createElement objects; cla…</p></a>
+<a class="card" href="cheatsheets/react-states-and-effects.html"><h3>States And Effects</h3><p>React state (useState: snapshot semantics, immutable object/array updates, updater functions & batching, controlled forms, lifting/deriving state) and side effe…</p></a>
+<a class="card" href="cheatsheets/react-class-components.html"><h3>Class Components</h3><p>Odin "Class Components" (React): writing components as classes (extends Component + render), props via this.props/super(props), state via this.setState (async…</p></a>
+<a class="card" href="cheatsheets/react-react-testing.html"><h3>React Testing</h3><p>a printable cheatsheet for TOP's "React Testing" section co…</p></a>
+<a class="card" href="cheatsheets/react-the-react-ecosystem.html"><h3>The React Ecosystem</h3><p>a printable A4 cheatsheet for TOP's "The React Ecosys…</p></a>
+<a class="card" href="cheatsheets/react-more-react-concepts.html"><h3>More React Concepts</h3><p>Covers React's "More React Concepts": the Context API (createContext/Provider/useContext, default-value and re-render nuances), useReducer + pure reducers/actio…</p></a>
+<a class="card" href="cheatsheets/react-conclusion.html"><h3>Conclusion</h3><p>React "Conclusion" capstone: next steps (metaframeworks + React Server Components, the Databases/Node courses, React RFCs/blog, patterns.dev) and why a real app…</p></a>
+</div>
+</section>
+<footer>24 cheatsheets across 3 courses · every technical claim verified in Node · printable (A4)</footer>
+</div>

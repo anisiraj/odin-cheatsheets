@@ -1,0 +1,183 @@
+<meta charset="utf-8">
+<title>Git Basics Cheat Sheet</title>
+<style>
+:root{--accent:#0a7c4a}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>Git Basics</h1>
+<div class="sub">Foundations - grounded, verified</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation &mdash; what's different</h2>
+<ul>
+<li><b>Git &ne; GitHub.</b> Git is a <b>local, distributed</b> version control system on your machine; GitHub is just <b>one host</b> for Git repos. Nearly every Git operation works offline.</li>
+<li><b>Snapshots, not diffs.</b> Unlike SVN/CVS/Perforce (per-file deltas), each commit is a <b>full snapshot</b> of the tree, deduplicated by content hash. This is why branch/merge are cheap.</li>
+<li><b>Almost nothing is destructive.</b> Git mostly <b>adds</b> data; committed snapshots are hard to lose. Experiment freely.</li>
+<li><b>Two-step commit.</b> The <b>staging area (index)</b> sits between working tree and history: <code>add</code> then <code>commit</code>. Staging captures a <b>snapshot of content at add-time</b>, not a live file pointer.</li>
+<li><b>Default branch surprise:</b> a fresh <code>git init</code> still names the branch <code>master</code> unless you set <code>init.defaultBranch main</code> &mdash; the lesson has you configure this once.</li>
+<li>Odin uses <b>SSH</b> remotes (not HTTPS) and <b>only supports GitHub</b> for troubleshooting.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Git vs GitHub</h2>
+<ul>
+<li><b>Git</b> = the tool. An "epic save button" that records file diffs and keeps a full historical record locally.</li>
+<li><b>GitHub</b> = a remote web host for Git repos: sharing, collaboration, portfolio/proof-of-work.</li>
+<li>Git works with no network; GitHub (or any remote) is where you <code>push</code> to share.</li>
+<li>They are <b>complementary but separate</b> &mdash; you can use Git with zero remote at all.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Data model (why Git feels odd)</h2>
+<ul>
+<li><b>Stream of snapshots:</b> a commit stores a picture of every file; unchanged files are stored as a <b>link</b> to the already-stored identical file (no re-copy).</li>
+<li><b>Content-addressed:</b> everything is checksummed (SHA-1, 40 hex chars) and referred to by that hash &mdash; contents can't change without Git noticing.</li>
+<li><b>Local-first:</b> history browsing, diffs, and commits need no network; they read the local object database.</li>
+<li><b>Additive:</b> operations overwhelmingly add objects; regular <code>push</code>es make loss even less likely.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Three states &amp; three areas</h2>
+<pre>working tree --add--&gt; staging area --commit--&gt; repo (.git)
+ (modified)          (staged)              (committed)</pre>
+<ul>
+<li><b>Modified:</b> changed on disk but not yet marked for the next commit.</li>
+<li><b>Staged:</b> a modified file marked (its <b>current version</b>) to go into the next snapshot.</li>
+<li><b>Committed:</b> safely stored in the local database.</li>
+<li><b>Working tree</b> = one checked-out version on disk. <b>Staging area</b> = a file in <code>.git</code> (technical name: the <b>index</b>) listing the next commit. <b>Git directory</b> = <code>.git</code>, the object DB &mdash; this is what <code>clone</code> copies.</li>
+</ul>
+</div>
+
+<div class="card"><h2>One-time setup (config)</h2>
+<pre>git --version                 # need 2.28+ for default-branch flag
+git config --global user.name  "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+# optional: multi-line commit messages in VS Code
+git config --global core.editor "code --wait"</pre>
+<ul>
+<li><code>--global</code> writes to <code>~/.gitconfig</code> (per-user). Omit it to set per-repo.</li>
+<li>Without <code>init.defaultBranch main</code>, new repos start on <b>master</b> (verified).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Cloning (SSH, not HTTPS)</h2>
+<pre>git clone git@github.com:USER/REPO.git   # SSH  &lt;-- required
+# NOT:   https://github.com/USER/REPO.git  (HTTPS)
+git remote -v            # show remote URL + connection name</pre>
+<ul>
+<li>Pick the <b>SSH</b> URL on GitHub's "Code" button. An <code>https://&hellip;.git</code> URL means you grabbed the wrong one.</li>
+<li>Symptom of HTTPS: a <b class="warn">"password authentication was removed"</b> error on push &mdash; switch the remote URL to SSH.</li>
+<li><code>origin</code> is the default name for the remote you cloned from (both default and convention).</li>
+</ul>
+</div>
+
+<div class="card"><h2>The core workflow</h2>
+<pre>git status                 # what's untracked / modified / staged
+git add hello_world.txt    # stage one file
+git add .                  # stage everything in cwd &amp; below
+git commit -m "Add hello_world"   # snapshot the staged files
+git push                   # upload; or: git push origin main
+git log                    # view commit history</pre>
+<ul>
+<li>Syntax pattern: <b>program | action | destination</b>, e.g. <code>git add .</code>.</li>
+<li>The everyday five (<code>clone / status / add / commit / push</code>) cover ~70&ndash;80% of real use.</li>
+<li><b>Avoid editing files directly on GitHub's web UI</b> &mdash; it creates divergence that needs more advanced Git to reconcile.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Staging area nuances</h2>
+<ul>
+<li><b>Staging snapshots content, not the file.</b> If you <code>add</code>, then edit again, only the <b>added version</b> is committed &mdash; re-run <code>add</code> to include the later edit (verified).</li>
+<li><code>git status</code> can show a file as <b>both</b> staged and unstaged at once (<code>AM</code>): part is snapshotted, part isn't.</li>
+<li><code>git add .</code> stages new (<code>A</code>), modified (<code>M</code>), <b>and deletions</b> (<code>D</code>) at/under the cwd (verified).</li>
+<li>The two-stage design lets you <b>commit selectively</b> &mdash; stage only the files for one logical change.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Commits &amp; messages</h2>
+<pre>git commit -m "Short imperative summary"
+git commit          # opens editor for a longer message</pre>
+<ul>
+<li><b>Atomic commits:</b> one feature/fix per commit &rarr; easy targeted revert + honest messages.</li>
+<li>An <b>empty</b> commit message <b class="warn">aborts</b> the commit (verified).</li>
+<li>Write for future-you: you rely on your own history when revisiting old code.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Inspecting state</h2>
+<pre>git status            # working tree vs index summary
+git status --short    # compact: XY filename
+git log               # full history
+git log --oneline     # one line per commit (hash + subject)
+git remote -v         # remotes and their URLs</pre>
+<p>In <code>--short</code>: left column = <b>staged</b>, right = <b>working tree</b>; <code>??</code> = untracked.</p>
+</div>
+
+<div class="card"><h2>Gotchas (verified in git 2.34)</h2>
+<ul>
+<li><b>Stale stage:</b> stage <code>v1</code>, edit file to <code>v1+v2</code>, commit &rarr; commit holds <b>only v1</b>; working tree still shows the file modified. Must re-<code>add</code>.</li>
+<li><b><code>git commit -a</code> skips untracked files.</b> The <code>-a</code>/<code>-am</code> shortcut auto-stages tracked, modified/deleted files only &mdash; brand-new files stay untracked (verified).</li>
+<li><b>Fresh repo is <code>master</code></b> without <code>init.defaultBranch main</code> configured (verified).</li>
+<li><b>Empty commit message aborts</b> (exit 1) &mdash; no snapshot created (verified).</li>
+<li><b>No upstream / remote</b> &rarr; <code>git push</code> fails with <code>fatal: No configured push destination</code> (verified).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p>Lesson project: create + push a GitHub repo named <b>git_test</b>.</p>
+<pre># 1. On GitHub: New repo "git_test", tick "Add a README file".
+# 2. Copy its SSH URL (git@github.com:...).
+mkdir ~/repos &amp;&amp; cd ~/repos
+git clone git@github.com:USER/git_test.git
+cd git_test
+# 3. Make a change, then run the core workflow:
+echo "hello" &gt; hello_world.txt
+git add hello_world.txt
+git commit -m "Add hello_world.txt"
+git push            # or: git push origin main
+# 4. Edit README.md + hello_world.txt, then:
+git add .
+git commit -m "Update README and hello_world"
+git push</pre>
+</div>
+
+<div class="card"><h2>References (assigned)</h2>
+<ul>
+<li><b>Introduction to Git</b> &rarr; Git = local "epic save button"; GitHub = remote host; they're separate.<br><code>theodinproject.com/lessons/foundations-introduction-to-git</code></li>
+<li><b>Git Basics</b> &rarr; the everyday commands + clone with SSH, not HTTPS.<br><code>theodinproject.com/lessons/foundations-git-basics</code></li>
+<li><b>Pro Git 1.1&ndash;1.4 (Getting Started)</b> &rarr; local vs centralized vs distributed VCS; snapshots not deltas; three states/areas.<br><code>git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F</code></li>
+<li><b>GitHub Docs &mdash; About Git</b> &rarr; how GitHub layers collaboration/hosting on top of plain Git.<br><code>docs.github.com/en/get-started/using-git/about-git</code></li>
+</ul>
+</div>
+
+<div class="card"><h2>Knowledge check</h2>
+<ul>
+<li><b>Git vs GitHub?</b> Tool vs host; local distributed VCS vs remote collaboration site.</li>
+<li><b>Why two steps?</b> The index lets you choose exactly what a commit contains.</li>
+<li><b>What does <code>add</code> capture?</b> The file's content at that moment &mdash; not a live link.</li>
+<li><b>SSH or HTTPS to clone?</b> SSH (Odin requirement); HTTPS breaks password-based push.</li>
+<li><b>What is <code>origin</code>?</b> The default/conventional name of the remote you cloned from.</li>
+</ul>
+</div>
+
+</div>
+
+<p style="text-align:center;color:#666;font-size:9px;margin:10px 0 2px">&larr; <a href="../index.html">Back to index</a> &middot; The Odin Project &middot; Foundations</p>

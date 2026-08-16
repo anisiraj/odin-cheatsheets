@@ -1,0 +1,278 @@
+<meta charset="utf-8">
+<title>Intermediate Git Cheat Sheet</title>
+<style>
+:root{--accent:#8250df}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>Intermediate Git</h1>
+<div class="sub">JavaScript &middot; grounded, verified &middot; nuances of rewriting history &amp; collaborating on remotes &middot; every claim run through real git</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li>A <b>commit is a full snapshot</b>, not a diff. It's an immutable object identified by the SHA of its content — change anything and you get a <b>different commit</b>, not an edited one.</li>
+<li><b>Branches and <code>HEAD</code> are just movable pointers</b> to a commit. "Rewriting history" only re-points them; it never edits a commit in place.</li>
+<li><code>amend</code>, <code>rebase</code>, and <code>reset</code> don't modify commits — they <b>build new ones and move the pointer</b>, orphaning the old.</li>
+<li>There are <b>three trees</b>: <code>HEAD</code> (last commit), the <b>index</b> (staging), the <b>working dir</b>. Nearly every command is "which trees does it touch".</li>
+<li><b>Almost nothing is truly deleted.</b> Orphaned commits linger in the <b>reflog</b> for ~90 days — <code>reset --hard</code> is recoverable if the work was committed.</li>
+<li class="warn"><b>The Golden Rule:</b> never rewrite history that has left your machine and others may have built on. Local = your sandbox; pushed = shared reality.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Pointers: HEAD, branches, <code>~</code> vs <code>^</code></h2>
+<pre>HEAD        # where you are now
+HEAD~1      # 1st parent, one step back
+HEAD~2      # two steps back (first-parent chain)
+HEAD^       # same as HEAD~1
+HEAD^2      # the 2nd PARENT of a merge commit</pre>
+<ul>
+<li><b class="ok">Verified:</b> <code>~n</code> walks <b>n steps back</b> along first parents; <code>^n</code> picks <b>the n-th parent</b> of one commit (only meaningful on merges).</li>
+<li>A branch is a file holding one SHA; committing just advances it. <code>HEAD</code> normally points at a branch; on a raw SHA you're <b>detached</b>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>The three trees</h2>
+<pre>HEAD    -> snapshot of your last commit
+Index   -> the proposed NEXT commit (staging)
+Workdir -> the files you actually edit</pre>
+<ul>
+<li><code>git add</code> copies <b>workdir &rarr; index</b>.</li>
+<li><code>git commit</code> writes the <b>index &rarr; a new commit</b>, advances the branch.</li>
+<li><code>git status --short</code>: <b>left</b> column = index vs HEAD (staged), <b>right</b> column = workdir vs index (unstaged). <code>M&nbsp;&nbsp;</code> = staged, <code>&nbsp;M</code> = not.</li>
+</ul>
+</div>
+
+<div class="card"><h2><code>git commit --amend</code></h2>
+<pre>git commit --amend            # edit msg + fold staged changes
+git commit --amend --no-edit  # keep msg, just fold in staged</pre>
+<ul>
+<li><b class="warn">Replaces</b> the last commit with a brand-new one — <b class="ok">verified: new SHA</b>, old commit orphaned.</li>
+<li>Whatever is <b>staged</b> gets merged into it; forget to <code>add</code> and the fix isn't included.</li>
+<li class="warn">Only amend commits you <b>haven't pushed</b>. Amending pushed history forces everyone else to reconcile.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Interactive rebase</h2>
+<pre>git rebase -i HEAD~3    # edit last 3 commits
+git rebase -i --root    # include the very first commit</pre>
+<p>Per-line commands in the todo editor:</p>
+<ul>
+<li><code>pick</code> — keep as-is.</li>
+<li><code>reword</code> — keep changes, edit the message.</li>
+<li><code>squash</code> — merge into the commit above, <b>combine messages</b>.</li>
+<li><code>fixup</code> — like squash but <b>discard</b> this message.</li>
+<li><code>edit</code> — stop here to amend / split.</li>
+<li><code>drop</code> — delete the commit entirely.</li>
+</ul>
+<pre>… fix, then continue the replay:
+git rebase --continue      # after resolving/amending
+git rebase --abort         # bail out, restore original</pre>
+<p class="warn"><b>Reorder lines to reorder commits.</b> Rewrites every replayed commit — see Golden Rule.</p>
+</div>
+
+<div class="card"><h2>Squash &amp; split commits</h2>
+<pre># Squash last 3 into one (no editor):
+git reset --soft HEAD~3
+git commit -m "one clean commit"</pre>
+<pre># Split: in rebase -i mark the commit `edit`, then
+git reset HEAD~     # un-commit, keep files in workdir
+git add fileA && git commit -m "part 1"
+git add fileB && git commit -m "part 2"
+git rebase --continue</pre>
+<p><code>reset --soft</code> is a <b>"more powerful amend"</b>: it un-commits N commits but keeps everything <b>staged</b>, ready to re-commit as one.</p>
+</div>
+
+<div class="card"><h2><code>git reset</code> — the 3 modes <span class="warn">(verified)</span></h2>
+<pre>reset --soft  HEAD~1  # move HEAD only  → change STAGED
+reset --mixed HEAD~1  # move HEAD+index → change UNSTAGED (default)
+reset --hard  HEAD~1  # move HEAD+index+workdir → change GONE</pre>
+<table style="border-collapse:collapse;font-size:9px;margin:3px 0">
+<tr><td style="padding:1px 5px"><b>mode</b></td><td style="padding:1px 5px">HEAD</td><td style="padding:1px 5px">index</td><td style="padding:1px 5px">workdir</td><td style="padding:1px 5px">safe?</td></tr>
+<tr><td style="padding:1px 5px">--soft</td><td style="padding:1px 5px">move</td><td style="padding:1px 5px">—</td><td style="padding:1px 5px">—</td><td style="padding:1px 5px" class="ok">yes</td></tr>
+<tr><td style="padding:1px 5px">--mixed</td><td style="padding:1px 5px">move</td><td style="padding:1px 5px">reset</td><td style="padding:1px 5px">—</td><td style="padding:1px 5px" class="ok">yes</td></tr>
+<tr><td style="padding:1px 5px">--hard</td><td style="padding:1px 5px">move</td><td style="padding:1px 5px">reset</td><td style="padding:1px 5px">reset</td><td style="padding:1px 5px" class="warn">no</td></tr>
+</table>
+<p class="warn"><code>--hard</code> is the <b>only destructive form</b> — it overwrites uncommitted edits with no prompt. Everything else is recoverable.</p>
+</div>
+
+<div class="card"><h2><code>reset &lt;file&gt;</code> = inverse of <code>add</code></h2>
+<pre>git add file        # workdir → index  (stage)
+git reset file      # HEAD    → index  (UNstage)</pre>
+<ul>
+<li><b class="ok">Verified:</b> a path argument makes reset <b>skip moving HEAD</b> — it only rewinds that file in the index. This is the unstage that <code>git status</code> suggests.</li>
+<li>Your working-directory edits are untouched; only the staging is undone.</li>
+</ul>
+</div>
+
+<div class="card"><h2>reflog — the safety net</h2>
+<pre>git reflog                 # every place HEAD has been
+git reset --hard 700ffb2   # jump back to a "lost" commit
+git branch rescue 700ffb2  # or re-anchor it on a branch</pre>
+<ul>
+<li><b class="ok">Verified:</b> after <code>reset --hard HEAD~1</code>, the dropped commit vanished from <code>log</code> but <b>reflog still listed its SHA</b>, and resetting to it restored the file.</li>
+<li>Reflog is <b>local &amp; per-clone</b> — it doesn't help with someone else's lost work, and entries expire (~90d).</li>
+</ul>
+</div>
+
+<div class="card"><h2><code>revert</code> vs <code>reset</code></h2>
+<pre>git revert HEAD     # NEW commit that undoes the last one</pre>
+<ul>
+<li><b class="ok">Verified:</b> revert <b>keeps all history</b> and adds a forward "Revert…" commit that inverts the change — content undone, nothing erased.</li>
+<li><b>Shared branch?</b> Use <b>revert</b> (safe, no rewrite). <b>Local only?</b> <code>reset</code> is fine.</li>
+<li>Rule of thumb: <code>reset</code> rewrites the past; <code>revert</code> writes the future.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Remotes: the model</h2>
+<pre>git remote -v                 # list remotes + URLs
+git remote add upstream URL   # add a second remote
+git clone URL                 # sets 'origin' automatically</pre>
+<ul>
+<li><code>origin/main</code> is a <b>remote-tracking ref</b>: your <b>local cache</b> of where the remote's <code>main</code> was <b>last time you synced</b> — not live.</li>
+<li>Typical fork setup has two remotes: <code>origin</code> = your fork, <code>upstream</code> = the source repo.</li>
+</ul>
+</div>
+
+<div class="card"><h2><code>fetch</code> vs <code>pull</code> <span class="ok">(verified)</span></h2>
+<pre>git fetch origin      # download; update origin/main ONLY
+git merge origin/main # then fast-forward local main
+# the two lines above == :
+git pull origin main  # fetch + merge in one step</pre>
+<ul>
+<li><b class="ok">Verified:</b> after <code>fetch</code>, <code>origin/main</code> advanced to the new commit but <b>local <code>main</code> stayed put</b> until the merge.</li>
+<li><code>fetch</code> is always <b>safe</b> — it never touches your working files. <code>pull</code> can trigger a merge/conflict.</li>
+<li><code>git pull --rebase</code> replays your local commits on top instead of making a merge commit (keeps history linear).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Pushing &amp; upstream tracking</h2>
+<pre>git push -u origin feature   # push + set upstream link
+git push                     # thereafter, no args needed
+git push origin feature      # explicit remote + branch</pre>
+<ul>
+<li><code>-u</code> / <code>--set-upstream</code> wires local <code>feature</code> to <code>origin/feature</code> so bare <code>push</code>/<code>pull</code>/<code>status</code> know where to go.</li>
+<li>Push is rejected (non-fast-forward) if the remote has commits you lack — <b>fetch/merge first</b>, don't reach for <code>--force</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Force push <span class="warn">(handle with care)</span></h2>
+<pre>git push --force              # ⚠ blindly overwrites remote
+git push --force-with-lease   # ✓ refuses if remote moved</pre>
+<ul>
+<li><b class="ok">Verified:</b> when a teammate had pushed underneath us, <code>--force-with-lease</code> <b>rejected the push</b> ("stale info"), protecting their commit; <code>--force</code> would have erased it.</li>
+<li>Needed after any local history rewrite (rebase/amend) of an <b>already-pushed</b> branch — restrict to <b>your own</b> branches.</li>
+<li>Make it the habit: <b>always prefer <code>--force-with-lease</code></b> over <code>-f</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Rebase vs merge + the Golden Rule</h2>
+<pre>git checkout feature
+git rebase main     # replay feature's commits on top of main</pre>
+<ul>
+<li><b class="ok">Verified:</b> rebase gives the <b>same change a new SHA</b> — the old commits are abandoned copies.</li>
+<li><b>merge</b> = preserves true history (adds a merge commit, non-linear). <b>rebase</b> = clean linear story, but rewrites.</li>
+<li class="warn"><b>Golden Rule:</b> <i>never rebase commits that exist outside your repo</i>. Rebasing pushed commits gives collaborators <b>duplicate commits</b> &amp; divergent history.</li>
+<li>Best of both: rebase <b>local</b> work to tidy up, then push; never rebase what's already shared.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Real-world workflow (the fork triangle)</h2>
+<pre># one-time
+git remote add upstream git@github.com:ORG/repo.git
+
+# sync your local main with upstream
+git fetch upstream
+git checkout main
+git merge upstream/main
+
+# fold fresh main into your feature (resolve conflicts HERE)
+git checkout your_feature
+git merge main
+
+# publish for the PR
+git push origin your_feature</pre>
+<p>Merge senior branches <b>into</b> your dirty feature branch first — you own the conflicts on your side, keeping <code>main</code> clean for the PR.</p>
+</div>
+
+<div class="card"><h2>Merge conflicts</h2>
+<pre>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+your side
+=======
+their side
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; upstream/main</pre>
+<pre>… edit files, remove the markers, then:
+git add resolved_file
+git commit               # (merge)  — OR —
+git rebase --continue    # (rebase)
+git merge --abort / git rebase --abort   # escape hatch</pre>
+<ul>
+<li>During a <b>rebase</b>, "HEAD" is the branch you're replaying <b>onto</b> — sides can feel reversed vs a merge.</li>
+<li>Conflicts are resolved per commit in a rebase, so you may hit several in a row.</li>
+</ul>
+</div>
+
+<div class="card key"><h2>Gotchas (verified in git)</h2>
+<ul>
+<li><b>amend =</b> a <b class="warn">new SHA</b>, not an edit; the old commit is orphaned.</li>
+<li><b>rebase</b> gives identical changes <b>new SHAs</b> → duplicate commits for anyone who pulled the originals.</li>
+<li><b>reset --soft</b> keeps changes <b>staged</b>; <b>--mixed</b> unstages (workdir kept); <b>--hard</b> is the <b class="warn">only</b> one that deletes edits.</li>
+<li><b>reset &lt;file&gt;</b> does <b>not</b> move HEAD — it's pure unstage, the inverse of <code>add</code>.</li>
+<li><b>reset --hard</b> loss is <b class="ok">recoverable</b> via the reflog SHA if it was committed.</li>
+<li><b>fetch</b> advances <code>origin/main</code> but leaves <b>local main untouched</b>; <b>pull = fetch + merge</b>.</li>
+<li><b>--force-with-lease</b> refuses when the remote advanced ("stale info"); plain <b>--force</b> would clobber it.</li>
+<li><b>revert</b> keeps the bad commit in history and adds an inverse commit — safe on shared branches.</li>
+<li><b><code>~n</code></b> = n steps back (first parent); <b><code>^n</code></b> = the n-th parent of a merge.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References — 1-line takeaways</h2>
+<ul>
+<li><b>A Deeper Look at Git</b> — amend / rebase-i / reset are pointer moves that build new commits; never rewrite pushed history. <br>theodinproject.com/lessons/javascript-a-deeper-look-at-git</li>
+<li><b>Reset Demystified</b> (git-scm) — reset walks the three trees (HEAD&rarr;index&rarr;workdir), stopping per flag; a path skips HEAD and unstages. <br>git-scm.com/book/en/v2/Git-Tools-Reset-Demystified</li>
+<li><b>Rebasing</b> (git-scm) — replays commits as new SHAs; the Golden Rule: don't rebase what others may have based work on. <br>git-scm.com/book/en/v2/Git-Branching-Rebasing</li>
+<li><b>Working with Remotes</b> — <code>--force</code> is dangerous; prefer <code>--force-with-lease</code>, or <code>revert</code> on shared branches. <br>theodinproject.com/lessons/javascript-working-with-remotes</li>
+<li><b>Using Git in the Real World</b> — fork triangle: fetch upstream &rarr; merge into main &rarr; merge main into feature &rarr; push origin. <br>theodinproject.com/lessons/javascript-using-git-in-the-real-world</li>
+<li><b>Think Like (a) Git</b> — reachability &amp; the pointer graph mental model. think-like-a-git.net</li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>A Deeper Look at Git</b> — practice rewriting on a throwaway repo:</p>
+<pre>mkdir git-lab &amp;&amp; cd git-lab &amp;&amp; git init
+echo one &gt; test1.md &amp;&amp; git add . &amp;&amp; git commit -m "c1"
+echo two &gt; test2.md &amp;&amp; git add . &amp;&amp; git commit -m "c2"
+git commit --amend            # fold + reword
+git rebase -i HEAD~2          # squash / reword / drop
+git reset --soft HEAD~1       # inspect the trees
+git reflog                    # find anything you "lost"</pre>
+<p><b>Using Git in the Real World</b> (only with an assigned issue):</p>
+<pre># Fork on GitHub, then:
+git clone git@github.com:YOU/curriculum.git
+cd curriculum
+git remote add upstream git@github.com:TheOdinProject/curriculum.git
+git checkout -b your_feature_name
+# …work, commit… then sync + push per the fork triangle</pre>
+<p class="warn">Do <b>not</b> open a practice PR against TheOdinProject — unassigned PRs are closed as spam.</p>
+</div>
+
+</div>
+
+<hr style="border:none;border-top:1px solid #e4e4e7;margin:6px 0">
+<p style="color:#666;font-size:9px;text-align:center">Intermediate Git &middot; The Odin Project (JavaScript path) &middot; <a href="../index.html" style="color:var(--accent)">&larr; back to index</a></p>

@@ -1,0 +1,291 @@
+<meta charset="utf-8">
+<title>Testing JavaScript Cheat Sheet</title>
+<style>
+:root{--accent:#8250df}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>Testing JavaScript</h1>
+<div class="sub">JavaScript - grounded, verified &middot; Jest matchers, mocks, hooks &middot; every gotcha run in Node &amp; real Jest</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li><b>No test runner ships with the language.</b> Jest is a dev dependency; it injects <code>test</code>/<code>it</code>/<code>describe</code>/<code>expect</code> as <b>globals</b> — no import (ESLint aside).</li>
+<li><b>TDD = tests first.</b> Odin's focus is <b>why/what</b> to test, not how. Tests are design pressure toward <b>pure functions</b> and decoupled code, not just a safety net.</li>
+<li><b class="warn">Jest has no stable ESM support.</b> Your <code>import/export</code> must be transpiled to CommonJS by <b>Babel</b> at test time. Coming from native ES modules, this bites on line one.</li>
+<li><code>toBe</code> uses <b><code>Object.is</code></b>, not <code>===</code>. So floats, <code>NaN</code>, and <code>-0</code> behave in ways that surprise (see below).</li>
+<li><b>Don't test what you don't own</b> — the browser (<code>prompt</code>/<code>alert</code>), library code, or implementation details. Test <b>your</b> logic and observable behavior.</li>
+<li><b class="warn"><code>describe</code> bodies run at collection time</b>, before <i>any</i> test. Put setup in hooks, never bare in a <code>describe</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Setup &amp; running</h2>
+<pre>npm install --save-dev jest
+
+// package.json
+"scripts": { "test": "jest" }
+
+npm test          # run all *.test.js / __tests__
+npx jest          # same, direct
+npx jest sum      # only files matching "sum"
+npx jest --watch  # re-run on change (needs git)
+npm init jest@latest   # scaffold jest.config</pre>
+<ul>
+<li>Jest auto-finds <code>*.test.js</code>, <code>*.spec.js</code>, and files under <code>__tests__/</code>.</li>
+<li>Globals need no import. With ESLint, set <code>env: { jest: true }</code> or <code>import {test, expect} from '@jest/globals'</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>ESM + Babel (the setup gotcha)</h2>
+<pre>npm install --save-dev babel-jest @babel/core \
+  @babel/preset-env
+
+// babel.config.js
+module.exports = {
+  presets: [
+    ['@babel/preset-env',
+     { targets: { node: 'current' } }],
+  ],
+};</pre>
+<ul>
+<li>Without this, <code>import</code>/<code>export</code> in tests throw <b class="warn">"Cannot use import statement outside a module"</b>.</li>
+<li>Babel transpiles ESM &rarr; CommonJS <b>in memory</b>; your source files stay ESM.</li>
+<li>Odin note: pin <code>@babel/preset-env@^7</code> — <b>Babel v8 is incompatible</b> with current Jest.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Anatomy of a test</h2>
+<pre>describe('capitalize', () =&gt; {
+  test('uppercases first letter', () =&gt; {
+    expect(capitalize('abc')).toBe('Abc');
+  });
+  it('is an alias of test', () =&gt; {});
+});</pre>
+<ul>
+<li><code>describe</code> groups; <code>test</code>/<code>it</code> are identical.</li>
+<li><code>test.only</code> / <code>test.skip</code> — focus or skip. <code>test.todo('name')</code> — placeholder.</li>
+<li><code>test.each([[1,1,2],[2,3,5]])('%i+%i', (a,b,sum)=&gt;...)</code> — table-driven cases.</li>
+<li>Every assertion is <code>expect(actual).matcher(expected)</code>; prefix <code>.not</code> to invert.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Equality: toBe / toEqual / toStrictEqual <span class="warn">(verified)</span></h2>
+<pre>expect(2 + 2).toBe(4);            // Object.is (primitives/refs)
+expect({a:1}).toEqual({a:1});    // recursive deep equality
+expect({a:1}).not.toBe({a:1});   // different refs</pre>
+<ul>
+<li><b><code>toBe</code> = <code>Object.is</code></b>: <code>expect(NaN).toBe(NaN)</code> <b class="ok">passes</b>; <code>expect(-0).not.toBe(0)</code> <b class="ok">passes</b>.</li>
+<li><b><code>toEqual</code> ignores <code>undefined</code> keys</b>: <code>{x:1,y:undefined}</code> equals <code>{x:1}</code>. It also ignores array holes vs <code>undefined</code>.</li>
+<li><b class="warn">Surprise:</b> <code>toEqual</code> still distinguishes <code>-0</code> from <code>0</code> — <code>expect(-0).not.toEqual(0)</code> passes.</li>
+<li><b><code>toStrictEqual</code></b> also checks <code>undefined</code> keys, array sparseness, and that types match (e.g. class vs plain object). Use it when those matter.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Numbers &amp; floats <span class="warn">(verified)</span></h2>
+<pre>expect(0.1 + 0.2).toBe(0.3);       // FAILS
+// 0.1 + 0.2 === 0.30000000000000004
+expect(0.1 + 0.2).toBeCloseTo(0.3);// passes</pre>
+<ul>
+<li>Never <code>toBe</code> a float — IEEE-754 rounding. Use <b><code>toBeCloseTo(n, digits?)</code></b> (default 2 decimals).</li>
+<li><code>toBeGreaterThan</code>, <code>toBeGreaterThanOrEqual</code>, <code>toBeLessThan</code>, <code>toBeLessThanOrEqual</code>.</li>
+<li>For integers, <code>toBe</code> and <code>toEqual</code> are equivalent.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Truthiness &amp; presence</h2>
+<pre>expect(n).toBeNull();       // only null
+expect(n).toBeUndefined();  // only undefined
+expect(n).toBeDefined();    // not undefined
+expect(x).toBeTruthy();     // if(x) is true
+expect(x).toBeFalsy();      // if(x) is false</pre>
+<ul>
+<li>Match the <b>concept</b>, not the value: use <code>toBeTruthy</code>/<code>toBeFalsy</code> only when you truly mean "any truthy/falsy", else assert the exact value.</li>
+<li><code>0</code>, <code>''</code>, <code>NaN</code>, <code>null</code>, <code>undefined</code>, <code>false</code> are falsy — everything else truthy.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Strings, arrays, objects</h2>
+<pre>expect('Christoph').toMatch(/stop/);   // regex
+expect('team').not.toMatch(/I/);
+expect(list).toContain('milk');        // === membership
+expect(list).toContainEqual({id:1});   // deep membership
+expect(list).toHaveLength(3);
+expect(obj).toHaveProperty('a.b', 2);  // nested path</pre>
+<ul>
+<li><code>toContain</code> uses referential equality — for objects in an array use <b><code>toContainEqual</code></b>.</li>
+<li><code>toMatch</code> takes a substring or a <code>RegExp</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Exceptions — wrap the call <span class="warn">(verified)</span></h2>
+<pre>function boom(){ throw new Error('bang'); }
+
+expect(() =&gt; boom()).toThrow();      // pass
+expect(() =&gt; boom()).toThrow('bang');// substring
+expect(() =&gt; boom()).toThrow(/ban/); // regex
+expect(boom()).toThrow();            // WRONG</pre>
+<ul>
+<li><b class="warn">Must pass a function.</b> <code>expect(boom())</code> calls <code>boom</code> first — it throws before <code>expect</code> even runs, so the assertion never happens. Verified: the arg is evaluated eagerly.</li>
+<li>Message arg is a <b>substring</b> match (or exact via <code>/^...$/</code>).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Setup &amp; teardown</h2>
+<pre>beforeAll(() =&gt; {});   // once, before all in scope
+afterAll(() =&gt; {});    // once, after all
+beforeEach(() =&gt; {});  // before every test
+afterEach(() =&gt; {});   // after every test
+
+beforeEach(() =&gt; initDB());          // returns promise
+beforeEach(async () =&gt; { await x; });// Jest waits</pre>
+<ul>
+<li><b>Return a promise</b> (or <code>async</code>) and Jest waits for it before running tests.</li>
+<li><b>Isolation:</b> reset shared state in <code>beforeEach</code>. If a test passes alone but fails in the suite, another test leaked state — bisect with <code>test.only</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Hook order &amp; the describe trap <span class="warn">(verified)</span></h2>
+<pre>// Verified run order (outer + nested describe):
+outer-beforeAll
+inner-beforeAll
+outer-beforeEach   // outer before inner
+inner-beforeEach
+&lt;test&gt;
+inner-afterEach    // inner after before outer
+outer-afterEach</pre>
+<ul>
+<li>All <code>beforeAll</code> run first (outer &rarr; inner). <code>before*</code> is outer&rarr;inner; <code>after*</code> is <b>inner&rarr;outer</b> (reverse).</li>
+<li><b class="warn">Collection phase:</b> Jest runs <b>every</b> <code>describe</code> body before <b>any</b> test. Code placed directly in a <code>describe</code> (not a hook) runs too early — a classic "why did this log first?" bug.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Async tests</h2>
+<pre>test('a', async () =&gt; {
+  await expect(fetchUser()).resolves.toEqual({id:1});
+  await expect(fail()).rejects.toThrow('nope');
+});
+test('b', () =&gt; fetchUser().then(u =&gt; expect(u).toBeDefined()));</pre>
+<ul>
+<li><b>Return</b> the promise, or <code>await</code> it — a forgotten <code>return</code> means the test finishes <b>before</b> the assertion (false pass).</li>
+<li><code>.resolves</code> / <code>.rejects</code> unwrap promises; still <code>await</code> them.</li>
+<li>For callback APIs use the <code>done</code> arg, but call <code>done()</code> exactly once or the test hangs/times out.</li>
+<li><code>expect.assertions(n)</code> guards that an expected number of assertions actually ran.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Pure functions &amp; testability</h2>
+<pre>// impure: mixes logic + I/O, hard to test
+function guessingGame(){
+  const g = prompt('guess');       // side effect
+  if (+g === 5) alert('win');
+}
+// refactor: pure core, thin shell
+const evaluateGuess = (g, target) =&gt; g === target;</pre>
+<ul>
+<li><b>Pure = (1) same input &rarr; same output, (2) no side effects.</b> Verified: a function using <code>Date.now()</code> breaks (1); <code>(x,y)=&gt;x+y</code> holds.</li>
+<li><b>Tightly coupled code is hard to test.</b> First try to <b>decouple</b> logic from DOM/network; test the pure part directly, mock only what's left.</li>
+<li>Side effects (DOM writes, network, globals, logging) are where bugs hide — name them so you know what to isolate.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Mock functions <span class="warn">(verified)</span></h2>
+<pre>const cb = jest.fn(x =&gt; 42 + x);
+[0,1].forEach(cb);
+expect(cb).toHaveBeenCalledTimes(2);
+expect(cb).toHaveBeenCalledWith(0, 0, [0,1]); // (val, idx, arr)
+cb.mock.calls[0][0];   // first call, first arg
+cb.mock.results[0].value;
+cb.mock.lastCall;      // args of last call</pre>
+<pre>jest.fn()
+  .mockReturnValueOnce(10)
+  .mockReturnValue(true);
+jest.fn().mockResolvedValue({data}); // async
+
+const m = jest.fn(() =&gt; 'default')
+  .mockImplementationOnce(() =&gt; 'first')
+  .mockImplementationOnce(() =&gt; 'second');
+[m(), m(), m()]; // ['first','second','default']</pre>
+<ul>
+<li><b class="warn">Verified fallback:</b> once the <code>*Once</code> queue drains, calls revert to the default impl.</li>
+<li><code>jest.mock('axios')</code> auto-mocks a whole module; <code>jest.requireActual</code> + spread keeps some real exports (set <code>__esModule:true</code>).</li>
+<li>Reset between tests: <code>mockClear()</code> (calls), <code>mockReset()</code> (+impl), <code>mockRestore()</code> (spies).</li>
+</ul>
+</div>
+
+<div class="card"><h2>What to test (and what not)</h2>
+<ul>
+<li><b>Query messages</b> (returns a value): assert the <b>return value</b>. This is most unit tests.</li>
+<li><b>Command messages</b> (cause a side effect on a collaborator): assert it was <b>sent</b> — use a mock + <code>toHaveBeenCalledWith</code>.</li>
+<li><b class="warn">Don't test private methods</b> — they're implementation. Test them through the public API.</li>
+<li><b>Don't test outgoing messages with no side effect</b> (pure queries you call on others) — that just duplicates the collaborator's own tests.</li>
+<li><b>Don't test the framework/library/browser</b> — assume <code>prompt</code>, <code>alert</code>, <code>lodash</code> already work.</li>
+<li>Test <b>behavior, not implementation</b>: a refactor that keeps behavior shouldn't break tests.</li>
+</ul>
+</div>
+
+<div class="card key"><h2>Gotchas (verified in Node &amp; Jest)</h2>
+<ul>
+<li><code>0.1 + 0.2</code> = <code>0.30000000000000004</code>; <code>=== 0.3</code> is <b>false</b> &rarr; use <code>toBeCloseTo</code>.</li>
+<li><code>toBe</code> is <code>Object.is</code>: <code>NaN</code> matches <code>NaN</code>; <code>-0</code> does <b>not</b> match <code>0</code> (both differ from <code>===</code>).</li>
+<li><code>toEqual({x:1,y:undefined}, {x:1})</code> passes (ignores undefined keys) — but <b class="warn"><code>toEqual</code> still separates <code>-0</code> from <code>0</code></b>.</li>
+<li><code>toStrictEqual</code> distinguishes a sparse hole <code>[,1]</code> from <code>[undefined,1]</code>; <code>toEqual</code> does not.</li>
+<li><code>expect(boom())</code> throws before the matcher runs — <code>toThrow</code> needs <code>expect(()=&gt;boom())</code>.</li>
+<li><code>mockImplementationOnce</code> queue drains to the default impl: <code>['first','second','default','default']</code>.</li>
+<li>Hook order confirmed: outer&rarr;inner for <code>before*</code>, inner&rarr;outer for <code>after*</code>; all 8 real-Jest assertions green.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Project: Testing Practice</b> — write the tests <b>first</b>, then implement:</p>
+<ul>
+<li><code>capitalize(str)</code> — first char uppercase.</li>
+<li><code>reverseString(str)</code>.</li>
+<li><code>calculator</code> object — <code>add/subtract/multiply/divide</code>.</li>
+<li><code>caesarCipher(str, shift)</code> — wrap z&rarr;a, keep case, leave non-letters (<code>'Hello, World!'</code>,3 &rarr; <code>'Khoor, Zruog!'</code>).</li>
+<li><code>analyzeArray([...])</code> &rarr; <code>{average, min, max, length}</code>.</li>
+</ul>
+<pre>mkdir testing-practice &amp;&amp; cd testing-practice
+npm init -y
+npm install --save-dev jest
+npm install --save-dev babel-jest @babel/core \
+  @babel/preset-env
+# add babel.config.js (see ESM card)
+# set "test":"jest" in package.json
+# write src/*.js + src/*.test.js
+npm test</pre>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>Testing Basics</b> — TDD = tests first; frameworks differ little, why/what &gt; how. <br>theodinproject.com/lessons/node-path-javascript-testing-basics</li>
+<li><b>Testing Practice</b> — build+test 5 functions incl. Caesar cipher. <br>theodinproject.com/lessons/node-path-javascript-testing-practice</li>
+<li><b>More Testing</b> — pure functions, tight coupling, mocking. <br>theodinproject.com/lessons/node-path-javascript-more-testing</li>
+<li><b>Jest: Getting Started</b> — install + Babel/ESM config. <br>jestjs.io/docs/getting-started</li>
+<li><b>Jest: Using Matchers</b> — toBe/toEqual/toBeCloseTo/toThrow. <br>jestjs.io/docs/using-matchers</li>
+<li><b>Jest: Setup &amp; Teardown</b> — hooks, order, describe trap. <br>jestjs.io/docs/setup-teardown</li>
+<li><b>Jest: Mock Functions</b> — jest.fn / jest.mock / .mock. <br>jestjs.io/docs/mock-functions</li>
+<li><b>Pure Functions</b> (J. Jeffery) — the 2 requirements. <br>medium.com/@jamesjefferyuk/javascript-what-are-pure-functions-4d4d5392d49c</li>
+<li><b>Caesar cipher</b> — the shift/wrap algorithm. <br>crypto.interactive-maths.com/caesar-shift-cipher.html</li>
+</ul>
+</div>
+
+</div>
+
+<div class="sub" style="margin-top:6px">&larr; <a href="../index.html">Back to index</a> &middot; Odin Project &middot; JavaScript &middot; Testing JavaScript</div>

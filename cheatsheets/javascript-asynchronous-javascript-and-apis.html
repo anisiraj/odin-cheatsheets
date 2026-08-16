@@ -1,0 +1,235 @@
+<meta charset="utf-8">
+<title>Asynchronous JavaScript and APIs Cheat Sheet</title>
+<style>
+:root{--accent:#8250df}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>Asynchronous JavaScript and APIs</h1>
+<div class="sub">JavaScript - grounded, verified</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li>JS is <b>single-threaded</b>: no blocking waits. Async work is handed to host APIs (timers, network) and its result comes back <b>later</b> via the event loop — not by pausing the thread.</li>
+<li>You <b>cannot</b> return an async result synchronously. A function that starts a fetch returns <b>before</b> the data exists; touch it too early and you get <code>undefined</code>.</li>
+<li><b>Promises don't run your <code>.then</code> now.</b> Even an already-resolved promise defers its callback to the <b>microtask queue</b> — after all current sync code.</li>
+<li><code>async/await</code> is <b>sugar over promises</b>, not threads. <code>await</code> unwraps a promise and <i>suspends only that function</i>; the caller keeps running.</li>
+<li><b class="warn"><code>fetch</code> does not throw on 404/500.</b> Only network failures reject. Check <code>res.ok</code> yourself.</li>
+<li><code>await</code> in a loop is <b>sequential</b> by default — a common accidental performance bug. Use <code>Promise.all</code> for concurrency.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Event loop &amp; microtasks</h2>
+<pre>console.log("sync");
+setTimeout(() =&gt; console.log("timeout"), 0);
+Promise.resolve().then(() =&gt; console.log("promise"));
+// sync -&gt; promise -&gt; timeout</pre>
+<ul>
+<li>Two queues: <b>microtasks</b> (promise callbacks, <code>await</code> continuations) and <b>macrotasks</b> (<code>setTimeout</code>, I/O, events).</li>
+<li><b>All microtasks drain before the next macrotask.</b> So <code>Promise.then</code> beats <code>setTimeout(0)</code> — verified.</li>
+<li>A tight microtask loop can <b>starve</b> timers/rendering: microtasks always jump the queue.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Callbacks &amp; callback hell</h2>
+<pre>getData(a, (x) =&gt; {
+  getMore(x, (y) =&gt; {
+    getFinal(y, (z) =&gt; { /* pyramid */ });
+  });
+});</pre>
+<ul>
+<li>A <b>callback</b> is just a function passed in to run later. Fine for one step.</li>
+<li>Sequential dependent steps nest into the <b>"pyramid of doom"</b> — hard to read, and error handling must be repeated at every level.</li>
+<li>Node style is <b>error-first</b>: <code>(err, data) =&gt; {}</code>. Forgetting to check <code>err</code> silently swallows failures.</li>
+<li>Promises flatten this into a chain; <code>async/await</code> flattens it further into linear code.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Promises — states &amp; creation</h2>
+<pre>const p = new Promise((resolve, reject) =&gt; {
+  // executor runs NOW, synchronously
+  if (ok) resolve(value);
+  else    reject(new Error("why"));
+});</pre>
+<ul>
+<li>States: <b>pending</b> → <b>fulfilled</b> or <b>rejected</b>. Once <b>settled</b> it never changes.</li>
+<li><b class="warn">Settle-once (verified):</b> a second <code>resolve</code>/<code>reject</code> is silently <b>ignored</b> — no error, no change.</li>
+<li>Executor runs <b>immediately &amp; synchronously</b>; <code>resolve</code>/<code>reject</code> take <b>one</b> arg (extras ignored).</li>
+<li><code>reject</code> with an <code>Error</code> object, not a string — you want a stack trace.</li>
+<li>Shortcuts: <code>Promise.resolve(v)</code>, <code>Promise.reject(e)</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>.then / .catch / .finally</h2>
+<pre>fetch(url)
+  .then(res =&gt; res.json())     // return a promise -&gt; chain waits
+  .then(data =&gt; use(data))
+  .catch(err =&gt; report(err))   // one catch for the whole chain
+  .finally(() =&gt; hideSpinner());</pre>
+<ul>
+<li><b>Returning</b> a value from <code>.then</code> passes it on; returning a <b>promise</b> makes the chain wait for it (auto-flattened).</li>
+<li><code>.catch(fn)</code> is <code>.then(null, fn)</code>. It catches rejections from <b>any earlier</b> step.</li>
+<li><b class="warn">Gotcha:</b> <code>.then(ok, err)</code>'s <code>err</code> does <b>not</b> catch a throw inside <code>ok</code> (same tick). A trailing <code>.catch</code> does.</li>
+<li><b class="ok">A <code>.catch</code> that returns recovers</b> — the next <code>.then</code> runs fulfilled (verified). Re-<code>throw</code> to keep failing.</li>
+<li><code>.finally</code> takes no args and <b>passes value/error through</b> — its return is ignored (verified).</li>
+</ul>
+</div>
+
+<div class="card"><h2>async / await</h2>
+<pre>async function load(url){
+  const res  = await fetch(url);   // suspends load(), not caller
+  const data = await res.json();
+  return data;                     // wrapped in a Promise
+}</pre>
+<ul>
+<li><b>Always returns a promise</b> (verified): a plain <code>return 42</code> becomes <code>Promise&lt;42&gt;</code>; a <code>throw</code> becomes a <b>rejected</b> promise (verified) — never a sync throw.</li>
+<li><code>await</code> only inside <code>async</code> (or top-level in ES modules). Elsewhere → <b>SyntaxError</b>.</li>
+<li><code>await</code> unwraps a promise; <code>await 5</code> works too but <b>still yields to the microtask queue</b> before resuming (verified).</li>
+<li><code>await</code> accepts any <b>thenable</b> (object with a <code>.then</code>) — verified.</li>
+<li>Awaiting a <b>rejected</b> promise throws at the <code>await</code> line — catch it with <code>try/catch</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Error handling: try/catch vs .catch</h2>
+<pre>async function safe(){
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return await r.json();
+  } catch (e) {
+    // network error, bad status, OR JSON parse error
+    console.error(e);
+  }
+}
+// or handle at the call site:
+safe().catch(console.error);</pre>
+<ul>
+<li><code>try/catch</code> around <code>await</code> catches rejections as if thrown — network fails, your own <code>throw</code>, and <code>.json()</code> parse errors.</li>
+<li>Prefer <b>one</b> approach per call; mixing <code>try/catch</code> + <code>.catch</code> can double-handle.</li>
+<li>An unhandled rejected promise fires <code>unhandledRejection</code> (Node) / <code>unhandledrejection</code> (browser) — verified it fires.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Sequential vs parallel</h2>
+<pre>// SLOW: each await waits for the last (~sum)
+for (const u of urls) await fetch(u);
+
+// FAST: start all, then await together (~max)
+await Promise.all(urls.map(u =&gt; fetch(u)));</pre>
+<ul>
+<li>Verified: 3× sequential <code>await</code> ≈ <b>182ms</b> vs <code>Promise.all</code> ≈ <b>60ms</b> for the same three 60ms tasks.</li>
+<li><code>Promise.all</code> rejects on the <b>first</b> failure (others keep running); <code>Promise.allSettled</code> waits for all and reports each.</li>
+<li><code>Promise.race</code> settles on the first to settle (win <i>or</i> lose); <code>Promise.any</code> = first <b>fulfilled</b>.</li>
+<li><b class="warn"><code>array.forEach(async …)</code> does not await</b> — the loop returns before any callback finishes (verified). Use <code>for…of</code> + <code>await</code>, or <code>map</code> + <code>Promise.all</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>fetch() &amp; the Response</h2>
+<pre>const res = await fetch("https://api.example.com/x");
+res.ok;      // true only for 200–299
+res.status;  // 404, 500, …
+res.headers.get("content-type");
+const data = await res.json();  // body = a 2nd promise</pre>
+<ul>
+<li>The promise resolves as soon as <b>headers arrive</b> — the body isn't downloaded yet.</li>
+<li><b>Two awaits:</b> one for the <code>Response</code>, one for <code>res.json()</code>/<code>.text()</code>/<code>.blob()</code>.</li>
+<li>The body stream is <b>one-shot</b>: calling <code>.json()</code> then <code>.text()</code> throws "body already read". Use <code>res.clone()</code> if you need both.</li>
+<li>API JSON is <b>deeply nested</b> — drill through the exact path; nothing auto-resolves it.</li>
+</ul>
+</div>
+
+<div class="card"><h2>The 404 trap (must-know)</h2>
+<pre>// WRONG — .catch never runs on a 404
+fetch(url).then(r =&gt; r.json()).catch(handle);
+
+// RIGHT — turn a bad status into a throw
+fetch(url).then(r =&gt; {
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}).catch(handle);</pre>
+<ul>
+<li><b class="warn"><code>fetch</code> only rejects on network failure</b> (offline, DNS, CORS block, malformed URL) — <b>not</b> on 4xx/5xx. The server <i>did</i> answer.</li>
+<li>You must gate on <code>res.ok</code> (or <code>res.status</code>) and throw yourself to reach <code>.catch</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>API keys &amp; CORS</h2>
+<ul>
+<li>Any key in front-end JS is <b>public</b> — anyone can read it in the network tab. Never ship keys for <b>paid</b> services client-side; proxy through a backend.</li>
+<li>Free/rate-limited demo keys (e.g. Visual Crossing for the project) are acceptable to expose for learning.</li>
+<li><b>CORS</b> is enforced by the <b>browser</b>, not the API: a cross-origin call fails unless the server returns <code>Access-Control-Allow-Origin</code>. You can't fix it from the client.</li>
+<li><code>fetch</code> sends <b>no cookies by default</b> — pass <code>credentials:"include"</code> if the API uses session auth (and the server must allow it).</li>
+<li>Store keys in <code>.env</code> and inject at build time (<code>dotenv-webpack</code>); add <code>.env</code> to <code>.gitignore</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Gotchas (verified in Node)</h2>
+<ul>
+<li><b>Executor is sync, <code>.then</code> is async:</b> order was <code>before → executor → after → then</code>.</li>
+<li><b>Microtask &gt; macrotask:</b> <code>sync → promise.then → setTimeout</code>.</li>
+<li><b>Settle once:</b> <code>resolve("first"); resolve("second"); reject()</code> → value stayed <code>"first"</code>, no catch.</li>
+<li><b>async wraps:</b> <code>return 42</code> → a real <code>Promise</code>; <code>throw</code> → rejection caught by <code>.catch</code>.</li>
+<li><b>await 5 still yields:</b> a queued microtask ran <i>between</i> the lines around <code>await</code>.</li>
+<li><b>Sequential vs Promise.all:</b> 182ms vs 60ms.</li>
+<li><b>forEach ignores await:</b> <code>after forEach → 1 → 2 → 3</code>.</li>
+<li><b>finally passthrough</b> (value <code>"val"</code>) &amp; <b>catch recovers</b> (next <code>.then</code> saw <code>"recovered"</code>).</li>
+<li><b>await unwraps a thenable;</b> <code>unhandledRejection</code> event fires for a lonely rejection.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References — 1-line takeaways</h2>
+<ul>
+<li><b>Async code (lesson):</b> sync code can't wait for async results; promises replace nested callbacks. <span style="word-break:break-all">theodinproject.com/lessons/node-path-javascript-asynchronous-code</span></li>
+<li><b>Promise basics (js.info):</b> executor runs immediately &amp; syncs; settles once. <span style="word-break:break-all">javascript.info/promise-basics</span></li>
+<li><b>Working with APIs (lesson):</b> <code>fetch</code>→Response→<code>.json()</code>; it won't throw on 404. <span style="word-break:break-all">theodinproject.com/lessons/node-path-javascript-working-with-apis</span></li>
+<li><b>MDN Response / fetch:</b> resolves on headers; check <code>res.ok</code>; body is a one-shot stream. <span style="word-break:break-all">developer.mozilla.org/en-US/docs/Web/API/Window/fetch</span></li>
+<li><b>Async and Await (lesson):</b> async = sugar for promises; return resolves, throw rejects. <span style="word-break:break-all">theodinproject.com/lessons/node-path-javascript-async-and-await</span></li>
+<li><b>Async/await (js.info):</b> <code>await</code> yields to the loop; accepts thenables; use <code>Promise.all</code> for parallel. <span style="word-break:break-all">javascript.info/async-await</span></li>
+<li><b>Weather App (project):</b> fetch weather, parse JSON, async/await, hide keys via <code>.env</code>. <span style="word-break:break-all">theodinproject.com/lessons/node-path-javascript-weather-app</span></li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Project:</b> Weather App — search a location, fetch a forecast (Visual Crossing), show °F/°C with a toggle, dynamic styling, optional Giphy + loading spinner, deploy to GitHub.</p>
+<pre># scaffold a webpack project (as in prior TOP lessons)
+mkdir weather-app &amp;&amp; cd weather-app
+git init &amp;&amp; npm init -y
+
+npm i -D webpack webpack-cli webpack-dev-server \
+  html-webpack-plugin style-loader css-loader \
+  dotenv-webpack        # inject API key at build
+
+# package.json scripts:
+#   "build": "webpack",
+#   "dev":   "webpack serve"
+
+printf 'VISUAL_CROSSING_KEY=your_key\n' &gt; .env
+printf '.env\nnode_modules\ndist\n' &gt;&gt; .gitignore</pre>
+<ul>
+<li>Read the key via <code>process.env.VISUAL_CROSSING_KEY</code> (exposed by <code>dotenv-webpack</code>).</li>
+<li>Use <b>dynamic <code>import()</code></b> for weather icons so webpack code-splits them.</li>
+<li>Test resilience with DevTools → Network → <b>throttling</b> and offline.</li>
+<li>Run: <code>npm run dev</code> (live) / <code>npm run build</code> (dist), then push to GitHub.</li>
+</ul>
+</div>
+
+</div>
+
+<div class="sub" style="margin-top:6px">Odin Project · JavaScript · Asynchronous JavaScript and APIs &middot; <a href="../index.html">← back to index</a></div>

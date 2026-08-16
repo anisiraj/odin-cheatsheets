@@ -1,0 +1,196 @@
+<meta charset="utf-8">
+<title>HTML Foundations Cheat Sheet</title>
+<style>
+:root{--accent:#0a7c4a}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>HTML Foundations</h1>
+<div class="sub">Foundations - grounded, verified &middot; structure &amp; semantics, not styling &middot; parser gotchas confirmed in Node</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li>HTML &amp; CSS are <b>not programming languages</b> — markup + styling, no logic/control flow. JS is the actual programming language.</li>
+<li><b>Declarative, not executed.</b> You describe structure; the browser renders. It's <b class="warn">extremely forgiving</b> — malformed markup is silently auto-corrected, never a thrown error.</li>
+<li><b class="warn">The parser reshapes your tree.</b> A <code>&lt;ul&gt;</code> inside a <code>&lt;p&gt;</code> silently closes the <code>&lt;p&gt;</code> first (verified). What you type ≠ the DOM you get.</li>
+<li><b>Whitespace collapses.</b> Runs of spaces/newlines render as a single space. Source formatting is for humans, not output.</li>
+<li><b>Tag choice carries meaning</b> (a11y + SEO), not just looks: <code>strong</code>≠<code>b</code>, <code>em</code>≠<code>i</code>, heading levels form a hierarchy. Picking a tag for its default appearance is an anti-pattern — that's CSS's job.</li>
+<li><b>Void elements</b> (<code>&lt;br&gt;</code>, <code>&lt;img&gt;</code>) have no closing tag. The XML-style self-closing <code>/</code> is meaningless in HTML.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Elements &amp; tags</h2>
+<pre>&lt;p&gt;content&lt;/p&gt;   &lt;!-- open ... close --&gt;
+&lt;br&gt;             &lt;!-- void: no closing tag --&gt;
+&lt;img src="x.png" alt="..."&gt;   &lt;!-- void --&gt;</pre>
+<ul>
+<li>Closing tag = same name with a leading <code>/</code>. Missing it usually "works" but reparents unpredictably.</li>
+<li><b>Void elements</b> are empty by definition — <code>br, img, hr, input, meta, link</code>. Nothing goes inside them.</li>
+<li><b class="warn">Self-closing syntax</b> <code>&lt;br /&gt;</code> is legacy XHTML; the current HTML spec <b>discourages it as invalid</b>. Browsers tolerate it; on a normal element the <code>/</code> is simply ignored.</li>
+<li>Correct tags drive <b>search ranking</b> and <b>screen-reader accessibility</b> — that's the whole point of semantics.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Attributes</h2>
+<pre>&lt;a href="page.html" target="_blank"&gt;Link&lt;/a&gt;
+&lt;input type="text" disabled&gt;   &lt;!-- boolean attr --&gt;</pre>
+<ul>
+<li>Go in the <b>opening tag</b> as <code>name="value"</code> pairs; extra info the element needs.</li>
+<li>Some are <b>boolean/valueless</b> — presence alone is truthy (verified: <code>disabled</code> parses to an empty-string value, i.e. "present").</li>
+</ul>
+</div>
+
+<div class="card"><h2>HTML boilerplate</h2>
+<pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;My First Webpage&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;Hello World!&lt;/h1&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</pre>
+<ul>
+<li><code>&lt;!DOCTYPE html&gt;</code> = use HTML5 (standards mode). Without it, browsers fall into legacy "quirks mode".</li>
+<li><code>lang="en"</code> aids screen-reader pronunciation &amp; translation.</li>
+<li><code>&lt;head&gt;</code> = metadata only, <b>never visible content</b>; <code>&lt;body&gt;</code> = everything shown.</li>
+<li><code>meta charset="UTF-8"</code> makes special/non-English characters render correctly.</li>
+<li><code>&lt;title&gt;</code> names the browser tab; omit it and the filename shows instead.</li>
+<li>VS Code: type <code>!</code> then Enter (Emmet) to scaffold it — includes an extra <code>viewport</code> meta; leave it.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Working with text</h2>
+<pre>&lt;p&gt;A paragraph. Newlines here
+   collapse to one space.&lt;/p&gt;
+&lt;h1&gt;Page title&lt;/h1&gt; ... &lt;h6&gt;smallest&lt;/h6&gt;
+&lt;strong&gt;important&lt;/strong&gt;  &lt;em&gt;emphasis&lt;/em&gt;
+&lt;!-- comment: Ctrl+/ in VS Code --&gt;</pre>
+<ul>
+<li><b>Headings h1–h6</b> express a <b>hierarchy</b>, not sizes. One <code>h1</code> per page = the overall title; nest lower levels for subsections. Don't skip levels to get a look.</li>
+<li><b class="ok">Semantic</b> vs <b>presentational</b>: <code>strong</code> = importance, <code>em</code> = emphasis — screen readers may change tone. <code>b</code>/<code>i</code> are visual-only. Want bold without meaning? Use CSS.</li>
+<li>Paragraphs auto-space; multiple blank lines in source do <b>not</b> add gaps.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Lists</h2>
+<pre>&lt;ul&gt;                &lt;ol&gt;
+  &lt;li&gt;bullets&lt;/li&gt;    &lt;li&gt;step 1&lt;/li&gt;
+  &lt;li&gt;order N/A&lt;/li&gt;  &lt;li&gt;step 2&lt;/li&gt;
+&lt;/ul&gt;               &lt;/ol&gt;</pre>
+<ul>
+<li><code>ul</code> = order irrelevant (bullets); <code>ol</code> = sequence matters (numbers).</li>
+<li>Only valid child of <code>ul</code>/<code>ol</code> is <code>&lt;li&gt;</code>; every item is an <code>&lt;li&gt;</code>.</li>
+<li><b>Nest</b> a sublist <b>inside an <code>&lt;li&gt;</code></b>, not directly under <code>ul</code>/<code>ol</code>.</li>
+<li><code>&lt;/li&gt;</code> is optional — the parser closes it at the next <code>&lt;li&gt;</code> (verified) — but always write it.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Links</h2>
+<pre>&lt;a href="https://site.com/about"&gt;External&lt;/a&gt;
+&lt;a href="./pages/about.html"&gt;Internal&lt;/a&gt;
+&lt;a href="../images/dog.jpg"&gt;Up one dir&lt;/a&gt;
+&lt;a href="https://x.com" target="_blank"
+   rel="noopener noreferrer"&gt;New tab&lt;/a&gt;</pre>
+<ul>
+<li>An <code>&lt;a&gt;</code> without <code>href</code> is dead text. <code>href</code> is the destination.</li>
+<li><b>Absolute</b> = full <code>scheme://domain/path</code> (other sites). <b>Relative</b> = path within your own site.</li>
+<li><b class="warn">Prefix relative paths with <code>./</code></b> (current dir); <code>../</code> steps up one level, <code>../../</code> two.</li>
+<li><code>target="_blank"</code> opens a new tab — pair with <b><code>rel="noopener noreferrer"</code></b> to block tabnabbing &amp; referrer leakage. (Modern browsers imply <code>noopener</code>, but state it.)</li>
+</ul>
+</div>
+
+<div class="card"><h2>Images</h2>
+<pre>&lt;img src="./images/dog.jpg" alt="Brown dog"
+     width="640" height="480"&gt;
+&lt;!-- from /pages/x.html reaching /images: --&gt;
+&lt;img src="../images/dog.jpg" alt="Dog"&gt;</pre>
+<ul>
+<li><code>&lt;img&gt;</code> is a <b>void</b> element (verified: 0 children). <code>src</code> = path, absolute or relative.</li>
+<li><b class="warn">Always set <code>alt</code></b> — read by screen readers and shown if the image fails to load.</li>
+<li>Set <code>width</code>/<code>height</code> to the image's <b>real</b> pixels to reserve space and stop layout shift, even if CSS resizes it.</li>
+<li>Relative image paths resolve like links — <code>../</code> to reach a sibling folder.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Commit messages</h2>
+<pre>git add .
+git commit    # no -m -&gt; editor opens for subject + body
+
+Add alt text to company logo
+
+Screen readers can't describe images without
+alt text, leaving those users without context.</pre>
+<ul>
+<li><b>Subject</b> (≤ ~50, hard ≤72 chars) + blank line + <b>body</b> wrapped ~72. The blank line separates them.</li>
+<li><b>Imperative mood</b>, active voice: "Add…", "Fix…" — not "added"/"saved"/"updated".</li>
+<li>Body explains <b>what &amp; why</b>, not <b>how</b> (the diff shows how).</li>
+<li>Commit at meaningful milestones — working code, a fix, a typo. <b>Commit early &amp; often.</b></li>
+</ul>
+</div>
+
+<div class="card key"><h2>Gotchas (verified in Node)</h2>
+<p class="sub" style="margin:0 0 4px">Parsed with a real HTML parser (htmlparser2); output = the DOM the browser actually builds.</p>
+<ul>
+<li><b class="warn">Block breaks out of <code>&lt;p&gt;</code>:</b> <code>&lt;p&gt;text&lt;ul&gt;…&lt;/ul&gt;&lt;/p&gt;</code> → <code>&lt;p&gt;text&lt;/p&gt;&lt;ul&gt;…&lt;/ul&gt;&lt;p&gt;&lt;/p&gt;</code>. The <code>ul</code> is a <b>sibling</b>, not a child, and a stray empty <code>&lt;p&gt;</code> appears.</li>
+<li><b class="warn"><code>&lt;p&gt;</code> can't nest <code>&lt;p&gt;</code>:</b> <code>&lt;p&gt;one&lt;p&gt;two</code> → two siblings, first auto-closed.</li>
+<li><b>Void = no children:</b> <code>&lt;br&gt;hi&lt;/br&gt;</code> → <code>&lt;br&gt;hi&lt;br&gt;</code> (text is a sibling; the stray <code>&lt;/br&gt;</code> becomes another <code>&lt;br&gt;</code>). <code>&lt;img&gt;</code> parses with 0 children.</li>
+<li><b>Optional <code>&lt;/li&gt;</code>:</b> <code>&lt;ul&gt;&lt;li&gt;a&lt;li&gt;b&lt;/ul&gt;</code> → two clean <code>&lt;li&gt;</code> siblings.</li>
+<li><b class="warn">Self-close ignored on normal tags:</b> <code>&lt;div/&gt;inside&lt;/div&gt;</code> → <code>&lt;div&gt;inside&lt;/div&gt;</code> — the <code>/</code> does nothing; text ends up <b>inside</b>.</li>
+<li><b>Boolean attr:</b> <code>&lt;input disabled&gt;</code> → <code>disabled</code> present with an empty-string value.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References — 1-line takeaways</h2>
+<ul>
+<li><b>Intro HTML/CSS:</b> HTML = content/structure, CSS = presentation; neither is a programming language. <br><code>theodinproject.com/lessons/foundations-introduction-to-html-and-css</code></li>
+<li><b>Elements &amp; Tags:</b> open/close pairs, void elements, self-closing is discouraged; tags affect SEO &amp; a11y. <br><code>…/foundations-elements-and-tags</code></li>
+<li><b>Boilerplate:</b> DOCTYPE, <code>lang</code>, <code>meta charset</code>, head-vs-body, <code>title</code>; scaffold with <code>!</code>+Enter. <br><code>…/foundations-html-boilerplate</code></li>
+<li><b>Working with Text:</b> heading hierarchy; <code>strong</code>/<code>em</code> (semantic) vs <code>b</code>/<code>i</code> (visual). <br><code>…/foundations-working-with-text</code></li>
+<li><b>Lists:</b> <code>ul</code>/<code>ol</code> with <code>li</code> children; nest inside an <code>li</code>. <br><code>…/foundations-lists</code></li>
+<li><b>Links &amp; Images:</b> <code>href</code>/<code>src</code>, absolute vs relative (<code>./</code>, <code>../</code>), <code>alt</code>, <code>rel="noopener noreferrer"</code>. <br><code>…/foundations-links-and-images</code></li>
+<li><b>Commit Messages:</b> subject+body, imperative, what/why; <code>git commit</code> (no <code>-m</code>). <br><code>…/foundations-commit-messages</code></li>
+<li><b>Recipes:</b> the section project — an index linking recipe pages. <br><code>…/foundations-recipes</code></li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup — Recipes</h2>
+<p><b>Build:</b> <code>index.html</code> with <code>&lt;h1&gt;Odin Recipes&lt;/h1&gt;</code> + a <code>ul</code> of links to recipe pages under <code>/recipes</code>. Each recipe: boilerplate, <code>h1</code> name, image, Description (headings + <code>p</code>), Ingredients (<code>ul</code>), Steps (<code>ol</code>), link back to index. Build one recipe, then grow to three.</p>
+<pre># create repo "odin-recipes" on GitHub first, then:
+git clone git@github.com:USER/odin-recipes.git
+cd odin-recipes
+# add index.html, recipes/*.html, README.md
+git add .
+git commit          # editor opens: subject + body
+git push origin main
+
+# Publish (GitHub Pages):
+#   index.html in repo root -&gt; Settings -&gt; Pages
+#   Branch: none -&gt; main;  live at USER.github.io/odin-recipes</pre>
+<ul>
+<li>Work <b>locally</b>, not by creating files on GitHub. Commit early &amp; often.</li>
+<li>Don't peek at others' solutions before finishing.</li>
+</ul>
+</div>
+
+</div>
+
+<p class="sub" style="text-align:center;margin-top:6px">HTML Foundations &middot; The Odin Project — Foundations &middot; <a href="../index.html">&larr; back to index</a></p>

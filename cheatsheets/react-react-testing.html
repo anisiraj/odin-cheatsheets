@@ -1,0 +1,242 @@
+<meta charset="utf-8">
+<title>React Testing Cheat Sheet</title>
+<style>
+:root{--accent:#087ea4}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>React Testing</h1>
+<div class="sub">React &middot; grounded, verified &middot; every gotcha below confirmed in Vitest 4 + RTL 16 (Node 25)</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li><b>You test behavior, not internals.</b> No poking at state/props/instance methods — you query the <b>rendered DOM as a user would</b>. Coming from unit-testing internals, this is the mindset flip.</li>
+<li><b class="warn"><code>render()</code> paints nothing.</b> It mounts into <b>jsdom</b> — a DOM implemented in JS, in memory. No browser, no pixels, no layout/CSS.</li>
+<li><b>Vitest ≈ Jest.</b> Same <code>describe/it/expect</code>; the mock namespace is <code>vi</code> instead of <code>jest</code>. Know Jest → you know ~90%.</li>
+<li>Queries are ranked by <b>accessibility</b> (<code>getByRole</code> first), not CSS selectors/IDs like Selenium or jQuery.</li>
+<li><b class="warn">User events are async.</b> Every <code>click</code>/<code>type</code> returns a Promise you must <code>await</code> (user-event v14).</li>
+<li><b class="warn"><code>vi.mock()</code> is hoisted above your imports</b> — it runs before the file's <code>import</code> lines regardless of where you wrote it. Breaks top-to-bottom intuition.</li>
+<li>RTL <b>auto-unmounts</b> after every test — no manual cleanup, and no state leaks between tests.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Setup &amp; config</h2>
+<pre>npm i -D vitest jsdom \
+  @testing-library/react \
+  @testing-library/user-event \
+  @testing-library/jest-dom</pre>
+<pre>/// &lt;reference types="vitest/config" /&gt;
+import { defineConfig } from 'vitest/config'
+export default defineConfig({
+  test: { globals: true, environment: 'jsdom' },
+})</pre>
+<ul>
+<li><code>environment:'jsdom'</code> is required — default is Node (no <code>document</code>).</li>
+<li><code>globals:true</code> lets you skip importing <code>describe/it/expect</code>, but <b class="warn">ESLint won't know them</b> unless you add the vitest globals to <code>eslint.config.js</code>. Simpler: leave it off and <code>import</code> them.</li>
+<li>Test files: <code>Component.test.jsx</code>. Run <code>npm test</code> (add <code>"test":"vitest"</code>) or <code>npx vitest run</code> for one-shot CI mode.</li>
+<li>Load jest-dom matchers once: <code>import '@testing-library/jest-dom/vitest'</code> (in a setup file, or per test).</li>
+</ul>
+</div>
+
+<div class="card"><h2><code>render()</code> &amp; <code>screen</code></h2>
+<pre>import { render, screen } from '@testing-library/react'
+
+render(&lt;App /&gt;)                 // mounts into jsdom
+screen.getByRole('heading')     // query the whole document
+
+const { container } = render(&lt;App /&gt;)   // only if you need the raw node</pre>
+<ul>
+<li><b>Prefer <code>screen</code>.</b> It queries <code>document.body</code>, so you never re-destructure query fns per render.</li>
+<li>Destructure <code>render()</code> only for <code>container</code> (raw root) or the rare <code>rerender</code>/<code>unmount</code>.</li>
+<li><code>screen</code> has <b>no</b> <code>container</code>.</li>
+<li>Render once per test — cleanup wipes the DOM between tests (verified).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Queries: getBy / queryBy / findBy <span class="warn">(verified)</span></h2>
+<pre>matches   getBy    queryBy   findBy
+  0        throw    null      reject ~1s
+  1        node     node      Promise
+  2+       throw   throw!     reject</pre>
+<pre>matches   getAllBy  queryAllBy  findAllBy
+  0         throw     []         reject ~1s
+  1+        array     array      Promise&lt;array&gt;</pre>
+<ul>
+<li><b>getBy</b>: assert it exists now. <b>queryBy</b>: assert it's <i>absent</i> (<code>toBeNull()</code>). <b>findBy</b>: it appears <i>later</i> (async render) — <code>await</code> it.</li>
+<li><b class="warn">Trap:</b> <code>queryBy*</code> returns null on zero but still <b>throws on multiple</b> — it is not a "safe" get. Use <code>queryAllBy*</code> (returns <code>[]</code>) when the count is unknown.</li>
+<li><code>findBy*</code> = <code>getBy*</code> wrapped in <code>waitFor</code>; default timeout ~1000ms. Always <code>await</code> or you leak an unhandled rejection.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Query priority &amp; TextMatch</h2>
+<pre>getByRole('button', { name: /save/i })  // 1st choice
+getByLabelText('Email')                 // form fields
+getByPlaceholderText / getByText        // fallbacks
+getByDisplayValue / getByAltText
+getByTitle                              // weakest
+getByTestId('...')                      // last resort</pre>
+<ul>
+<li><b>Role first, testid last.</b> Roles test what assistive tech sees; testids test nothing a user cares about.</li>
+<li><b class="warn">A string TextMatch is a FULL match, not substring</b> (verified): <code>getByText('Hello')</code> won't match "Hello world". Use a <b>regex</b> <code>/hello/i</code> for partial.</li>
+<li>Text is normalized first (verified): <b>trims</b> ends + <b>collapses</b> inner whitespace, so <code>"  Hello   world  "</code> matches <code>'Hello world'</code>.</li>
+<li><code>getByRole</code> accessible name comes from label/aria/text content — not the tag's id.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Simulating users: <code>userEvent</code></h2>
+<pre>import userEvent from '@testing-library/user-event'
+
+it('clicks', async () =&gt; {
+  const user = userEvent.setup()   // BEFORE render
+  render(&lt;App /&gt;)
+  await user.click(screen.getByRole('button'))
+  await user.type(input, 'hello')
+})</pre>
+<ul>
+<li><b class="warn">Every interaction is a Promise — <code>await</code> it</b> (verified). A missed <code>await</code> asserts before the re-render lands → flaky pass/fail.</li>
+<li>Call <code>userEvent.setup()</code> <b>once per test, before render</b>; don't put it in <code>beforeEach</code> or module scope.</li>
+<li>Prefer over <code>fireEvent</code>: user-event fires the <i>full</i> event sequence (pointer/focus/keydown…) and skips disabled/hidden elements. <code>fireEvent</code> dispatches one raw event.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Assertions &amp; jest-dom matchers</h2>
+<pre>expect(el).toBeInTheDocument()
+expect(el).toBeVisible()
+expect(btn).toBeDisabled()
+expect(input).toHaveValue('hi')
+expect(el).toHaveTextContent(/done/)
+expect(el).toHaveClass('active')</pre>
+<ul>
+<li>Vitest gives core matchers (<code>toBe</code>, <code>toEqual</code>, <code>toMatch</code>); <b>jest-dom adds the DOM ones</b> above — import it or they're undefined.</li>
+<li><code>toBe</code> = <code>Object.is</code> (reference); <code>toEqual</code> = deep. Query results are DOM nodes → compare with jest-dom, not <code>toBe</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Snapshot testing</h2>
+<pre>expect(container).toMatchSnapshot()  // writes .snap on 1st run</pre>
+<ul>
+<li>First run records the serialized HTML; later runs diff against it.</li>
+<li><b class="warn">False negatives:</b> any trivial markup tweak (a class, whitespace, wrapper tag) fails the test → people rubber-stamp <code>-u</code> and stop reading diffs.</li>
+<li><b class="warn">False positives:</b> a snapshot happily records <i>broken</i> output; it proves "unchanged", not "correct".</li>
+<li>Use sparingly, for small stable output — not as a substitute for behavior assertions.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Mocking callbacks — <code>vi.fn()</code></h2>
+<pre>const onClick = vi.fn()
+render(&lt;CustomButton onClick={onClick} /&gt;)
+
+expect(onClick).not.toHaveBeenCalled()
+await user.click(screen.getByRole('button'))
+expect(onClick).toHaveBeenCalledOnce()
+expect(onClick).toHaveBeenCalledWith({ id: 1 }, 'x')</pre>
+<ul>
+<li><code>vi.fn()</code> is a spy: records every call in <code>onClick.mock.calls</code> (array of arg-arrays) and returns <code>undefined</code> by default.</li>
+<li><b class="warn"><code>toHaveBeenCalledWith</code> uses deep equality</b> (verified) — a fresh <code>{ id: 1 }</code> literal matches. It's <code>toEqual</code>, not <code>toBe</code>.</li>
+<li>Set behavior: <code>vi.fn().mockReturnValue(5)</code>, <code>.mockResolvedValue(x)</code> for async, <code>.mockImplementation(fn)</code>.</li>
+<li>You pass the spy as a prop — you never test the child's real handler, just that <i>your</i> component wired it.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Mocking components/modules — <code>vi.mock()</code></h2>
+<pre>vi.mock('./Submission', () =&gt; ({
+  default: ({ submission }) =&gt; (
+    &lt;div data-testid="submission"&gt;{submission.id}&lt;/div&gt;
+  ),
+}))</pre>
+<ul>
+<li><b>Why:</b> replace heavy child trees so a test renders the bare minimum and only exercises the component under test.</li>
+<li><b class="warn">Default export needs a <code>default</code> key</b> (verified) — <code>() =&gt; ({ default: Fake, named: vi.fn() })</code>. Miss it and the import is <code>undefined</code>.</li>
+<li><b class="warn">The factory is HOISTED above imports</b> (verified) — so it <b>can't close over outer variables</b>: doing so throws <i>"Cannot access X before initialization"</i>. Put shared mocks in <code>vi.hoisted(() =&gt; …)</code> and reference that.</li>
+<li>Watch the attribute: RTL uses <code>data-testid</code> (no dashes in "testid"), even though some articles write <code>data-test-id</code>.</li>
+<li>Need runtime values / no hoist? Use <code>vi.doMock()</code> + <code>await import()</code> instead.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Test the behavior, not implementation</h2>
+<ul>
+<li>Implementation details = things users never see: state variable names, internal methods, component structure.</li>
+<li>Testing them yields <b class="warn">false negatives</b> (refactor breaks green tests) and <b class="warn">false positives</b> (state changed but the button was never wired, ships broken).</li>
+<li>RTL makes this hard on purpose: query the DOM + drive events like a user, and tests survive hooks↔class rewrites.</li>
+<li><b>North star:</b> "The more your tests resemble the way your software is used, the more confidence they can give you." — Kent C. Dodds.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Arrange–Act–Assert</h2>
+<pre>it('fires onClick', async () =&gt; {
+  // Arrange
+  const onClick = vi.fn()
+  const user = userEvent.setup()
+  render(&lt;CustomButton onClick={onClick} /&gt;)
+  // Act
+  await user.click(screen.getByRole('button'))
+  // Assert
+  expect(onClick).toHaveBeenCalledOnce()
+})</pre>
+<p>Keep <code>render</code>, <code>setup</code>, and mocks <b>inside each test</b> for readability; only lift to <code>beforeEach</code> when arrange spans dozens of lines.</p>
+</div>
+
+<div class="card key"><h2>Gotchas (verified in Node)</h2>
+<ul>
+<li><b>getBy throws on 0 <i>and</i> 2+ matches</b>; <code>getAllBy</code> for many.</li>
+<li><b>queryBy → null on 0 but throws on 2+</b> — not a safe getter; use <code>queryAllBy</code> (→ <code>[]</code>).</li>
+<li><b>findBy returns a real Promise</b> and resolves after async render.</li>
+<li><b>userEvent <code>.click()</code> returns a Promise</b> — unawaited = races the re-render.</li>
+<li><b>toHaveBeenCalledWith is deep-equal</b> — new object literals match.</li>
+<li><b>vi.mock hoists above imports</b>: mock wins even though the <code>import</code> line sits above it; closing over an outer <code>const</code> throws <i>"Cannot access … before initialization"</i>.</li>
+<li><b>Default export mock needs a <code>default</code> key.</b></li>
+<li><b>String TextMatch is full-match</b> (regex for partial); whitespace is trimmed + collapsed first.</li>
+<li><b>RTL auto-unmounts between tests</b> — no leak across <code>it</code> blocks.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References — 1-line takeaways</h2>
+<ul>
+<li><b>Intro to React Testing</b> — Vitest+RTL+jsdom stack; query by role, drive with awaited user-event. <a href="https://www.theodinproject.com/lessons/node-path-react-new-introduction-to-react-testing">odin</a></li>
+<li><b>Mocking Callbacks &amp; Components</b> — spy props with <code>vi.fn()</code>, stub heavy children with <code>vi.mock()</code>. <a href="https://www.theodinproject.com/lessons/node-path-react-new-mocking-callbacks-and-components">odin</a></li>
+<li><b>Query priority / cheatsheet</b> — getByRole → … → getByTestId last. <a href="https://testing-library.com/docs/queries/about/">testing-library</a></li>
+<li><b>user-event intro</b> — v14 is async + <code>setup()</code>; realer than <code>fireEvent</code>. <a href="https://testing-library.com/docs/user-event/intro">testing-library</a></li>
+<li><b>vi API (mock/hoist/hoisted)</b> — hoisting + default-key rules. <a href="https://vitest.dev/api/vi.html">vitest.dev</a></li>
+<li><b>Testing Implementation Details</b> — test usage, not internals. <a href="https://kentcdodds.com/blog/testing-implementation-details">kentcdodds</a></li>
+<li><b>Robin Wieruch setup</b> — Vitest+RTL config walkthrough. <a href="https://www.robinwieruch.de/vitest-react-testing-library/">robinwieruch</a></li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p>The two lessons are <b>reading + practice</b> (no graded project of their own); practice against a fresh Vite React app, then study TOP's real test file.</p>
+<pre># scaffold a React app to test
+npm create vite@latest my-app -- --template react
+cd my-app &amp;&amp; npm install
+
+# add the testing stack
+npm i -D vitest jsdom \
+  @testing-library/react \
+  @testing-library/user-event \
+  @testing-library/jest-dom
+
+# wire "test":"vitest" in package.json, add jsdom
+# env in vite.config.js, then:
+npm test</pre>
+<p>Real-world example to read: <code>submissions-list.jsx</code> + <code>submissions-list.test.jsx</code> in <a href="https://github.com/TheOdinProject/theodinproject">TheOdinProject repo</a> — mocks <code>react-flip-move</code> and child components.</p>
+</div>
+
+</div>
+
+<div class="sub" style="margin-top:4px">&larr; <a href="../index.html">Back to index</a> &middot; Odin Project &middot; React &middot; React Testing</div>

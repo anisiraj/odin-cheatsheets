@@ -1,0 +1,230 @@
+<meta charset="utf-8">
+<title>The React Ecosystem Cheat Sheet</title>
+<style>
+:root{--accent:#087ea4}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>The React Ecosystem</h1>
+<div class="sub">React - grounded, verified</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li>An SPA has <b>one</b> HTML file. <b>Routing is client-side</b>: React Router intercepts navigation via the History API and swaps components — <b>no round trip</b>, no page reload.</li>
+<li><b class="warn">Deep links break on refresh unless the host is configured.</b> The server has no <code>/shop</code> file; you must rewrite all paths to <code>index.html</code> (Netlify <code>_redirects</code>, <code>vercel.json</code>).</li>
+<li>Fetching is a <b>side effect</b> → it goes in <code>useEffect</code>, never in render. Render must stay pure; a bare <code>fetch</code> in the body fires every render.</li>
+<li><b class="warn">The effect callback can't be <code>async</code>.</b> An async fn returns a <b>Promise</b>, but React expects the return to be a <b>cleanup function</b>. Define the async fn <i>inside</i>.</li>
+<li>Async + fast prop changes = <b>race conditions</b>. The stale response can land last and clobber fresh data. The fix is an <code>ignore</code> flag in cleanup.</li>
+<li><b>Effects run twice in dev</b> (Strict Mode) on purpose — to surface missing cleanup. Not a bug.</li>
+<li>Deps are compared with <code>Object.is</code>: a fresh <code>[]</code>/<code>{}</code> literal is <b>never</b> equal → silent infinite loops.</li>
+<li>In JSX it's <code>className</code>, not <code>class</code> (reserved word).</li>
+</ul>
+</div>
+
+<div class="card"><h2>React Router — setup (v7)</h2>
+<pre>npm install react-router   # v7: one package</pre>
+<pre>import { createBrowserRouter, RouterProvider }
+  from "react-router";
+
+const router = createBrowserRouter([
+  { path: "/", element: &lt;App /&gt;,
+    errorElement: &lt;ErrorPage /&gt;,
+    children: [
+      { index: true,      element: &lt;Home /&gt; },
+      { path: "shop",     element: &lt;Shop /&gt; },
+      { path: "cart/:id", element: &lt;Cart /&gt; },
+    ] },
+]);
+
+createRoot(el).render(&lt;RouterProvider router={router} /&gt;);</pre>
+<ul>
+<li><b class="warn">v7 imports from <code>react-router</code></b>, not <code>react-router-dom</code> — most tutorials online still show the old v6 package.</li>
+<li>A route is a plain object: <code>path</code>, <code>element</code>, <code>children</code>, <code>errorElement</code>, <code>index</code>, optional <code>loader</code>.</li>
+<li><code>errorElement</code> catches <b>thrown</b> render/loader errors <b>and</b> unmatched URLs (404s) at that level.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Router — nesting &amp; <code>&lt;Outlet /&gt;</code></h2>
+<pre>function App() {
+  return (&lt;&gt;
+    &lt;Nav /&gt;
+    &lt;Outlet /&gt;   {/* child route renders HERE */}
+  &lt;/&gt;);
+}</pre>
+<ul>
+<li>Children render <b>inside</b> the parent's <code>&lt;Outlet /&gt;</code> — shared chrome (nav, layout) stays mounted across child routes.</li>
+<li><b><code>index: true</code></b> = the default child shown at the parent's exact path (no <code>path</code> of its own).</li>
+<li>Pass data down with <code>&lt;Outlet context={x} /&gt;</code>, read it via <code>useOutletContext()</code>.</li>
+<li>A child's dynamic segment (<code>:id</code>) applies to the <b>child</b>, not the parent path.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Router — navigation &amp; params</h2>
+<pre>import { Link, NavLink, useNavigate, useParams }
+  from "react-router";
+
+&lt;Link to="/shop"&gt;Shop&lt;/Link&gt;         // client nav
+&lt;NavLink to="/shop"                   // adds .active
+  className={({isActive}) =&gt; isActive ? "on" : ""}&gt;
+
+const { id } = useParams();           // from "cart/:id"
+const navigate = useNavigate();
+navigate("/cart");   navigate(-1);    // programmatic</pre>
+<ul>
+<li><b class="warn">Never use <code>&lt;a href&gt;</code> for internal links</b> — it triggers a full page reload and drops SPA state. Use <code>&lt;Link&gt;</code>.</li>
+<li>A <code>to</code> <b>without</b> a leading <code>/</code> is <b>relative</b> to the current route; with <code>/</code> it's absolute.</li>
+<li>Router hooks (<code>useNavigate</code>, <code>useParams</code>…) only work <b>inside</b> the <code>RouterProvider</code> tree — rendering such a component standalone (e.g. in a test) throws. Wrap tests in <code>createMemoryRouter</code>/<code>MemoryRouter</code>.</li>
+<li>SPAs don't announce route changes to screen readers — do it manually.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Fetching — the effect pattern</h2>
+<pre>const [data, setData]       = useState(null);
+const [error, setError]     = useState(null);
+const [loading, setLoading] = useState(true);
+
+useEffect(() =&gt; {
+  fetch(url)
+    .then(res =&gt; {
+      if (!res.ok) throw new Error(res.status);
+      return res.json();
+    })
+    .then(setData)
+    .catch(setError)
+    .finally(() =&gt; setLoading(false));
+}, []);              // [] = run once on mount</pre>
+<ul>
+<li><b>Three states</b>: <code>loading</code> / <code>error</code> / <code>data</code>. Render a spinner, an error, or the data — never leave the user staring at a blank finished page.</li>
+<li><b class="warn"><code>fetch</code> does NOT reject on 404/500</b> — only on network failure. Gate on <code>res.ok</code> and throw yourself, or <code>.catch</code> never fires.</li>
+<li><code>[]</code> = mount only. Put every value the effect reads into the deps array (the lint rule enforces it) or you capture stale values.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Fetching — race conditions &amp; cleanup <span class="warn">(the trap)</span></h2>
+<pre>useEffect(() =&gt; {
+  let ignore = false;              // per-render flag
+  setLoading(true);
+
+  async function load() {          // async INSIDE, not on useEffect
+    try {
+      const res = await fetch(`/api/${id}`);
+      if (!res.ok) throw new Error(res.status);
+      const json = await res.json();
+      if (!ignore) setData(json);  // drop stale results
+    } catch (e) { if (!ignore) setError(e); }
+    finally     { if (!ignore) setLoading(false); }
+  }
+  load();
+
+  return () =&gt; { ignore = true; }; // cleanup on id change/unmount
+}, [id]);</pre>
+<ul>
+<li><b class="warn">Without the flag:</b> switch <code>id</code> A→B fast, A resolves last → A's data overwrites B's. Verified: the slow request wins.</li>
+<li>Cleanup runs <b>before the next effect</b> and on <b>unmount</b>; it sets the <i>previous</i> render's <code>ignore = true</code>, so only the newest effect commits state.</li>
+<li>This also silences "set state on an unmounted component".</li>
+<li>Harder cancel: pass <code>{ signal: controller.signal }</code> to <code>fetch</code> and call <code>controller.abort()</code> in cleanup → the fetch rejects with an <code>AbortError</code> (name check it, don't treat as a real error).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Fetching — hooks, waterfalls, libraries</h2>
+<pre>function useImageURL() {
+  const [url, setUrl]       = useState(null);
+  const [error, setError]   = useState(null);
+  const [loading, setLoad]  = useState(true);
+  useEffect(() =&gt; { /* fetch + ignore flag */ }, []);
+  return { url, error, loading };
+}</pre>
+<ul>
+<li>Extract fetch logic into a <code>use…</code> <b>custom hook</b> to reuse and keep components clean.</li>
+<li><b class="warn">Waterfalls:</b> a child that fetches with data from a parent that fetches serializes the requests. <b>Lift the fetch up</b> and pass results as props so they fire in parallel.</li>
+<li>Effect-fetching has real downsides (no caching, no dedupe, waterfalls, races). Production apps reach for <b>React Query / RTK Query</b>; TOP wants you to do it by hand first.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Styling — the options</h2>
+<pre>import "./styles.css";               // 1. global stylesheet
+import styles from "./x.module.css"; // 2. CSS Modules
+  &lt;div className={styles.title}&gt;
+
+&lt;div style={{ marginTop: 8,          // 3. inline object
+  backgroundColor: "red" }}&gt;</pre>
+<ul>
+<li><b>Plain <code>.css</code> import</b>: familiar, but <b>global scope</b> — class names collide as the app grows.</li>
+<li><b>CSS Modules</b> (<code>*.module.css</code>): declarations are <b>locally scoped</b>; the class becomes a hashed unique name. <b class="ok">TOP's recommended approach.</b></li>
+<li><b>CSS-in-JS</b> (styled-components): style with JS, react to props/state.</li>
+<li><b>Utility/component libs</b>: Tailwind (utility classes), MUI / Radix / Chakra, lucide-react icons.</li>
+<li><b class="warn">While learning, TOP says skip frameworks &amp; component libraries</b> — write CSS Modules from scratch.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Styling — JSX gotchas</h2>
+<ul>
+<li><b class="warn"><code>className</code>, not <code>class</code></b>; <code>htmlFor</code>, not <code>for</code> — the JSX attrs are reserved JS words.</li>
+<li>Inline <code>style</code> is an <b>object</b>, hence the <b>double braces</b> <code>{{ }}</code> (outer = JSX expression, inner = object literal).</li>
+<li>Style keys are <b>camelCase</b>: <code>backgroundColor</code>, <code>fontSize</code> — not <code>background-color</code>.</li>
+<li>A <b>number</b> value gets <code>px</code> auto-appended (<code>marginTop: 8</code> → <code>8px</code>) — <i>except</i> unitless props (<code>lineHeight</code>, <code>zIndex</code>, <code>fontWeight</code>, <code>opacity</code>). Use a string for other units: <code>width: "50%"</code>.</li>
+<li>Inline styles can't do <code>:hover</code>, media queries, or pseudo-elements — reach for a class instead.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Gotchas (verified in Node)</h2>
+<ul>
+<li><b>Deps use <code>Object.is</code>:</b> <code>Object.is([],[])</code> and <code>Object.is({},{})</code> are <b>false</b> — a fresh literal dep re-runs the effect every render. <code>Object.is(NaN,NaN)</code> is <b>true</b>, <code>Object.is(0,-0)</code> is <b>false</b> (opposite of <code>===</code>).</li>
+<li><b>async effect callback:</b> <code>(async()=&gt;{})()</code> is a <code>Promise</code> (<code>instanceof Promise</code> true), not a function — so React can't use it as cleanup. A sync callback returning <code>()=&gt;{}</code> gives a real cleanup fn.</li>
+<li><b>Race condition:</b> simulated A(60ms)/B(20ms) — naive code committed the <b>stale A</b>; the <code>ignore</code>-flag version committed <b>B</b>. Confirmed the fix.</li>
+<li><b><code>fetch</code> + 404:</b> real request to a 404 endpoint <b>resolved</b> (no throw); <code>res.ok</code> was <code>false</code>, <code>res.status</code> <code>404</code>.</li>
+<li><b>AbortController:</b> <code>abort()</code> during an in-flight fetch rejected with <code>error.name === "AbortError"</code>.</li>
+<li><b>Response body is one-shot:</b> a 2nd read after <code>.json()</code> threw <code>TypeError: Body is unusable</code>. Use <code>res.clone()</code> for two reads.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References — 1-line takeaways</h2>
+<ul>
+<li><b>React Router (lesson):</b> client-side routing via <code>createBrowserRouter</code> + <code>RouterProvider</code>; <code>&lt;Link&gt;</code> not <code>&lt;a&gt;</code>; nest with <code>&lt;Outlet /&gt;</code>. <span style="word-break:break-all">theodinproject.com/lessons/node-path-react-new-react-router</span></li>
+<li><b>Fetching Data (lesson):</b> fetch in <code>useEffect</code>; track loading/error/data; lift fetches to avoid waterfalls. <span style="word-break:break-all">theodinproject.com/lessons/node-path-react-new-fetching-data-in-react</span></li>
+<li><b>React docs — Synchronizing with Effects:</b> no async callback; <code>ignore</code>-flag for races; deps via <code>Object.is</code>; dev double-run. <span style="word-break:break-all">react.dev/learn/synchronizing-with-effects</span></li>
+<li><b>MDN — AbortController:</b> pass <code>signal</code> to fetch; <code>abort()</code> → <code>AbortError</code> rejection. <span style="word-break:break-all">developer.mozilla.org/en-US/docs/Web/API/AbortController</span></li>
+<li><b>Styling (lesson):</b> global CSS collides at scale; use locally-scoped CSS Modules; skip frameworks while learning. <span style="word-break:break-all">theodinproject.com/lessons/node-path-react-new-styling-react-applications</span></li>
+<li><b>Shopping Cart (project):</b> Home/Shop/Cart routes, FakeStore API, cart count in navbar, RTL tests, SPA redirects. <span style="word-break:break-all">theodinproject.com/lessons/node-path-react-new-shopping-cart</span></li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Project: Shopping Cart</b> — 3 routed pages (Home, Shop, Cart). Shop shows product cards from an API with a quantity input + / - and "Add To Cart". Navbar shows a live cart count. Cart page edits quantities and removes items. No checkout.</p>
+<pre># scaffold with Vite (TOP's React toolchain)
+npm create vite@latest shopping-cart -- --template react
+cd shopping-cart &amp;&amp; npm install
+
+npm install react-router          # v7 routing
+npm install -D vitest jsdom \
+  @testing-library/react @testing-library/jest-dom
+
+npm run dev                        # local dev server
+npm run build                      # production bundle -&gt; dist/</pre>
+<ul>
+<li>Fetch products from the <b>FakeStore API</b> (<code>fakestoreapi.com/products</code>) or similar.</li>
+<li>Test with <b>React Testing Library</b>; don't test react-router itself — wrap components in a memory router.</li>
+<li><b class="warn">Deploy SPA redirects</b> or refresh on <code>/shop</code> 404s: Netlify <code>_redirects</code> → <code>/* /index.html 200</code>; Vercel <code>vercel.json</code> rewrites; Cloudflare Pages needs none.</li>
+</ul>
+</div>
+
+</div>
+
+<div class="sub" style="margin-top:6px">Odin Project · React · The React Ecosystem &middot; <a href="../index.html">← back to index</a></div>

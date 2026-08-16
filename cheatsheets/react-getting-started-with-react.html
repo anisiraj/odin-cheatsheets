@@ -1,0 +1,236 @@
+<meta charset="utf-8">
+<title>Getting Started With React Cheat Sheet</title>
+<style>
+:root{--accent:#087ea4}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>Getting Started With React</h1>
+<div class="sub">React &middot; grounded, verified &middot; JSX is JavaScript, not HTML &mdash; the differences are the whole game</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation &mdash; what's different</h2>
+<ul>
+<li>A <b>component is just a function</b> that returns markup. No templates, no classes needed. It runs top-to-bottom on every render.</li>
+<li><b class="warn">Capitalization is load-bearing.</b> <code>&lt;Greeting/&gt;</code> renders your component; <code>&lt;greeting/&gt;</code> emits a literal HTML tag. The compiler decides by the first letter.</li>
+<li><b>JSX is not HTML</b> &mdash; it's sugar for <code>React.createElement(...)</code>, which returns a <b>plain object</b>. Hence the quirks: <code>className</code>, camelCase, self-closing tags, one root.</li>
+<li><b class="warn">Data flows one way</b> (parent &rarr; child via props). Props are <b>read-only</b>; a child never mutates them. Coming from two-way binding, this feels strict on purpose.</li>
+<li><b>Logic goes around JSX, not inside it.</b> No <code>if</code>/<code>for</code> statements inside <code>{}</code> &mdash; only <b>expressions</b> (ternary, <code>&amp;&amp;</code>, <code>.map()</code>).</li>
+<li><b class="warn">Two number traps:</b> <code>0 &amp;&amp; ...</code> renders <code>0</code> on screen, and array-index keys corrupt list state on reorder. Both verified below.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Components</h2>
+<pre>// Greeting.jsx  &mdash; one component per file
+function Greeting({ name }) {
+  return &lt;h1&gt;Hello, {name}&lt;/h1&gt;;
+}
+export default Greeting;          // default export
+
+// main.jsx  &mdash; mount into the DOM once
+import { createRoot } from "react-dom/client";
+createRoot(document.getElementById("root"))
+  .render(&lt;Greeting name="Ada" /&gt;);</pre>
+<ul>
+<li><b>Must start uppercase</b> &mdash; lowercase is parsed as a built-in HTML element, silently rendering nothing useful.</li>
+<li>Return <b>one root</b> element; multi-line JSX goes in <code>( ... )</code> so ASI doesn't insert a <code>;</code> after <code>return</code>.</li>
+<li>Since React 17 the JSX transform is automatic &mdash; <b>no <code>import React</code></b> needed just to use JSX.</li>
+<li><code>export default</code> &rarr; import under any name; <b>named</b> export &rarr; import with <code>{ }</code> and the exact name.</li>
+</ul>
+</div>
+
+<div class="card"><h2>What is JSX?</h2>
+<pre>const el = &lt;h1 className="x"&gt;Hi&lt;/h1&gt;;
+// compiles to  ≈
+const el = React.createElement(
+  "h1", { className: "x" }, "Hi"
+);   // &rarr; a plain JS object (a "React element")</pre>
+<ul>
+<li>JSX is a <b>syntax extension</b>, not part of JS &mdash; a build tool (Vite/Babel) transpiles it.</li>
+<li>Because each element is an <b>object</b>, a function can't return two of them loose &mdash; that's <i>why</i> a single root (or Fragment) is required.</li>
+<li>Keeps markup + rendering logic <b>in one place</b> (the component), and gives better compile-time errors than string templates.</li>
+</ul>
+</div>
+
+<div class="card"><h2>JSX vs HTML (3 rules)</h2>
+<pre>&lt;div className="card"&gt;      // NOT class
+&lt;label htmlFor="id"&gt;        // NOT for
+&lt;img src={u} strokeWidth="2" /&gt;  // camelCase + self-close
+&lt;input /&gt;  &lt;br /&gt;           // every tag closes
+&lt;button aria-label="x" data-id="9"&gt;  // dashes KEPT</pre>
+<ul>
+<li><b>1. One root element</b> &mdash; wrap siblings in a <code>&lt;div&gt;</code> or a Fragment <code>&lt;&gt;...&lt;/&gt;</code> (no extra DOM node).</li>
+<li><b>2. Close every tag</b>, including <code>&lt;img/&gt;</code>, <code>&lt;br/&gt;</code>, <code>&lt;input/&gt;</code>.</li>
+<li><b>3. camelCase most attributes</b> &mdash; they become JS object keys. <code>class</code>&rarr;<code>className</code> (reserved word), <code>stroke-width</code>&rarr;<code>strokeWidth</code>.</li>
+<li><b>Exceptions:</b> <code>aria-*</code> and <code>data-*</code> keep their dashes.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Curly braces <code>{}</code> in JSX</h2>
+<pre>&lt;h1&gt;{user.name}'s list&lt;/h1&gt;   // 1) as text
+&lt;img src={avatar} /&gt;          // 2) after = (attr)
+&lt;li style={{color:"red", fontSize:14}}&gt;  // object!
+// src="{avatar}"  &rarr; literal string "{avatar}"  ✗
+// &lt;{tag}&gt;         &rarr; can't brace a tag name       ✗</pre>
+<ul>
+<li>Braces work in exactly <b>two spots</b>: as text between tags, or as an attribute value right after <code>=</code>.</li>
+<li><b>Double curlies</b> <code>{{ }}</code> are not special &mdash; it's a JS <b>object literal</b> inside the braces. <code>style</code> takes an object with camelCase CSS keys.</li>
+<li>Static string &rarr; quotes; dynamic value &rarr; braces. Mixing quotes+braces (<code>"{x}"</code>) passes the literal text.</li>
+<li><b class="warn">Rendering a raw object</b> (<code>{person}</code>) throws <i>"Objects are not valid as a React child"</i> &mdash; render a string field instead.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Props &mdash; one-way data flow</h2>
+<pre>function Button({ text, color }) {   // destructure
+  return &lt;button style={{color}}&gt;{text}&lt;/button&gt;;
+}
+&lt;Button text="Save" color="blue" /&gt;   // parent passes</pre>
+<ul>
+<li>Props are the function's argument &mdash; a single <code>props</code> object; destructuring in the params is the idiom.</li>
+<li><b class="warn">Read-only.</b> A child must never assign to a prop; data only travels parent &rarr; child (<b>unidirectional</b>).</li>
+<li>To change parent data, pass a <b>callback</b> down and call it from the child (data up via events, not by mutating props).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Props: defaults, callbacks, children</h2>
+<pre>function Btn({ text = "Click Me!", onClick }) {
+  return &lt;button onClick={onClick}&gt;{text}&lt;/button&gt;;
+}
+&lt;Btn onClick={handleClick} /&gt;              // pass the REF
+&lt;Btn onClick={() =&gt; handleClick("/url")} /&gt; // wrap if args
+// children:
+function Card({ children }) { return &lt;div&gt;{children}&lt;/div&gt;; }
+&lt;Card&gt;&lt;p&gt;nested&lt;/p&gt;&lt;/Card&gt;   // &lt;p&gt; arrives as children</pre>
+<ul>
+<li><b class="warn">Pass the function, don't call it:</b> <code>onClick={handleClick()}</code> runs it <i>during render</i> and passes the return value.</li>
+<li>Need arguments &rarr; wrap in an arrow so it defers to click time.</li>
+<li><b class="warn">Default only fills <code>undefined</code></b> (verified) &mdash; passing <code>null</code> keeps <code>null</code>, and <code>""</code> stays <code>""</code>. Default-prop syntax is not a null-coalesce.</li>
+<li>Whatever you nest between tags shows up as the <code>children</code> prop.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Rendering lists with <code>.map()</code></h2>
+<pre>const items = ["a", "b", "c"];
+return (
+  &lt;ul&gt;
+    {items.map((x, i) =&gt; (
+      &lt;li key={x}&gt;{x}&lt;/li&gt;      // key required
+    ))}
+  &lt;/ul&gt;
+);</pre>
+<ul>
+<li>JSX renders an <b>array</b> of elements directly &mdash; <code>.map()</code> transforms data &rarr; elements (verified: <code>map</code> returns an array of objects).</li>
+<li>Use <code>.map()</code>, not <code>.forEach()</code> &mdash; you need the returned array.</li>
+<li>Each item needs a <b><code>key</code></b> (see keys card) &mdash; React warns without one.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Conditional rendering</h2>
+<pre>{isLoggedIn ? &lt;Dash /&gt; : &lt;Login /&gt;}   // ternary
+{hasError &amp;&amp; &lt;p&gt;Oops&lt;/p&gt;}            // && short-circuit
+if (!user) return null;               // early-return nothing
+// if/else &amp; switch: OUTSIDE jsx, then use the result</pre>
+<ul>
+<li>Inside <code>{}</code> you may only put <b>expressions</b> &mdash; no <code>if</code>/<code>for</code> statements. Move those above the <code>return</code>.</li>
+<li><b>Ternary</b> for either/or; <code>&amp;&amp;</code> for show-or-nothing; <b>early <code>return null</code></b> to render nothing.</li>
+<li>React treats <code>false</code>, <code>null</code>, <code>undefined</code> as <b>holes</b> (nothing rendered) &mdash; but <b class="warn"><code>0</code> and <code>NaN</code> render as text</b>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>The <code>&amp;&amp;</code> / <code>0</code> pitfall <span class="warn">(verified)</span></h2>
+<pre>{count &amp;&amp; &lt;Badge /&gt;}        // count=0 &rarr; renders "0" !
+{count &gt; 0 &amp;&amp; &lt;Badge /&gt;}    // fix: force a boolean
+{list.length &amp;&amp; &lt;List /&gt;}   // empty &rarr; renders "0" !</pre>
+<ul>
+<li><code>&amp;&amp;</code> returns an <b>operand</b>, not a boolean: <code>0 &amp;&amp; x</code> &rarr; <b><code>0</code></b>, <code>"" &amp;&amp; x</code> &rarr; <code>""</code>, <code>"hi" &amp;&amp; x</code> &rarr; <code>x</code>.</li>
+<li>Since <code>0</code> is a valid React child, it shows on screen. <b>Fix:</b> put a real boolean on the left (<code>count &gt; 0</code>, <code>Boolean(count)</code>, <code>!!count</code>).</li>
+<li>Most common with <code>.length</code> checks on arrays.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Keys in React</h2>
+<pre>{todos.map(t =&gt; &lt;Todo key={t.id} data={t} /&gt;)}
+// need the id inside too? pass it AGAIN:
+&lt;Profile key={u.id} userId={u.id} /&gt;
+// Fragment with a key must be the long form:
+&lt;Fragment key={t.id}&gt;...&lt;/Fragment&gt;</pre>
+<ul>
+<li>Keys let React's diff <b>match items across renders</b> and keep their state/DOM in place.</li>
+<li><b>Unique among siblings</b>, <b>stable</b>, derived from the data (a DB id). Same key may repeat in a <i>different</i> list.</li>
+<li><b class="warn">Key is not a prop</b> &mdash; your component can't read it. Need the value? pass a separate prop.</li>
+<li>The <code>&lt;&gt;...&lt;/&gt;</code> shorthand can't take a key &mdash; use <code>&lt;Fragment key=...&gt;</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Key anti-patterns <span class="warn">(verified)</span></h2>
+<pre>key={i}              // index &rarr; shifts on insert/delete
+key={Math.random()}  // new every render &rarr; remounts all</pre>
+<ul>
+<li><b class="warn">Index as key:</b> indices are positional. <code>unshift("cherry")</code> turns <code>[0:apple,1:banana]</code> into <code>[0:cherry,1:apple,2:banana]</code> (verified) &mdash; React reuses the wrong instances, so input/state lands on the wrong row.</li>
+<li><b class="warn"><code>Math.random()</code>/<code>randomUUID()</code> at render:</b> keys never match between renders &rarr; every item remounts, state and focus are lost, and it's slow.</li>
+<li>Index is only safe for a <b>static, never-reordered</b> list with no per-item state.</li>
+</ul>
+</div>
+
+<div class="card key"><h2>Gotchas (verified in Node)</h2>
+<ul>
+<li><code>0 &amp;&amp; "X"</code> &rarr; <b class="warn">0</b>; <code>"" &amp;&amp; "X"</code> &rarr; <code>""</code>; <code>NaN &amp;&amp; "X"</code> &rarr; <code>NaN</code>. Only <code>false/null/undefined</code> are hidden by React; <code>0</code> and <code>NaN</code> render. Fix: <code>count &gt; 0 &amp;&amp; ...</code> &rarr; <code>false</code>.</li>
+<li>Destructuring default fills <b>only <code>undefined</code></b>: <code>Btn({text:null})</code> keeps <code>null</code>, <code>Btn({text:""})</code> keeps <code>""</code>; only <code>Btn()</code>/<code>{}</code>/<code>undefined</code> get the default.</li>
+<li><code>onClick={handleClick()}</code> <b>runs the function during render</b> (side effect fired) and passes its return; <code>onClick={handleClick}</code> passes the function itself.</li>
+<li><code>[10,20,30].map(...)</code> returns an <b>array of objects</b> &mdash; JSX renders arrays, which is why <code>.map()</code> works and why each needs a <code>key</code>.</li>
+<li>Index key: after <code>unshift</code>, indices <b>reassign</b> to different data &mdash; positional, not identity.</li>
+<li><code>let class = 1</code> &rarr; <b>SyntaxError</b> (reserved word) &mdash; the reason JSX uses <code>className</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References</h2>
+<ul>
+<li><b>React Components</b> &mdash; components are capitalized functions returning JSX; one per <code>.jsx</code> file; mount with <code>createRoot().render()</code>. <br><code>theodinproject.com/lessons/node-path-react-new-react-components</code></li>
+<li><b>What Is JSX?</b> / React <i>Writing Markup with JSX</i> &mdash; JSX is sugar for <code>createElement</code>; the 3 rules (one root, close tags, camelCase). <br><code>react.dev/learn/writing-markup-with-jsx</code></li>
+<li><b>JS in JSX with Curly Braces</b> &mdash; braces in 2 places; <code>{{ }}</code> is just an object; objects aren't valid children. <br><code>react.dev/learn/javascript-in-jsx-with-curly-braces</code></li>
+<li><b>Passing Data Between Components</b> / React <i>Passing Props</i> &mdash; props are read-only, one-way; destructure them (MDN Destructuring); wrap arg'd handlers (js.info Currying). <br><code>react.dev/learn/passing-props-to-a-component</code></li>
+<li><b>Rendering Techniques</b> / React <i>Conditional Rendering</i> &amp; <i>Rendering Lists</i> &mdash; <code>.map()</code> for lists; ternary/<code>&amp;&amp;</code>/<code>null</code>; don't put a number left of <code>&amp;&amp;</code>. <br><code>react.dev/learn/conditional-rendering</code></li>
+<li><b>Keys In React</b> &mdash; stable, unique-per-sibling keys from data; never index/<code>Math.random()</code>; key isn't a prop. <br><code>react.dev/learn/rendering-lists#keeping-list-items-in-order-with-key</code></li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Tooling:</b> Odin scaffolds React apps with <b>Vite</b> (fast dev server, JSX transpile out of the box).</p>
+<pre># create a React app (Vite)
+npm create vite@latest my-first-react-app -- --template react
+cd my-first-react-app
+npm install
+npm run dev            # http://localhost:5173</pre>
+<pre># structure
+src/main.jsx     &rarr; createRoot(...).render(&lt;App /&gt;)
+src/App.jsx      &rarr; root component
+src/Greeting.jsx &rarr; one component per file</pre>
+<ul>
+<li><b>Components:</b> build a few components with custom content; try a <b>named export</b> instead of default.</li>
+<li><b>Props:</b> make one reusable component render differently by passing varied props + a default value.</li>
+<li><b>Rendering/keys:</b> render a list with <code>.map()</code> and stable <code>key</code>s; add conditional rendering with a ternary and <code>&amp;&amp;</code>.</li>
+</ul>
+</div>
+
+</div>
+
+<div class="sub" style="margin-top:6px;border-top:1px solid #e4e4e7;padding-top:5px">
+&larr; <a href="../index.html" style="color:var(--accent);text-decoration:none">Back to index</a>
+&middot; Odin Project &middot; React &middot; Getting Started With React
+</div>

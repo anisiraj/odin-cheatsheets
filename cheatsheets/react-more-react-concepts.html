@@ -1,0 +1,220 @@
+<meta charset="utf-8">
+<title>More React Concepts Cheat Sheet</title>
+<style>
+:root{--accent:#087ea4}
+*{box-sizing:border-box}
+body{font:10.5px/1.45 system-ui,-apple-system,sans-serif;color:#1a1a1a;margin:0;padding:12px 14px}
+h1{font-size:19px;margin:0}
+.sub{color:#666;font-size:9.5px;margin:1px 0 9px}
+.cols{column-count:2;column-gap:12px}
+.card{break-inside:avoid;border:1px solid #e4e4e7;border-radius:6px;padding:7px 9px;margin:0 0 9px}
+.card.key{border-color:var(--accent);background:#faf8ff}
+.card h2{font-size:11px;margin:0 0 5px;padding-bottom:3px;border-bottom:2px solid var(--accent);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+pre{background:#f6f8fa;border-radius:4px;padding:5px 7px;margin:3px 0;white-space:pre-wrap;font-size:9.3px;line-height:1.4;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{background:#eef0f2;padding:0 3px;border-radius:3px;font-size:9.3px;font-family:ui-monospace,Menlo,Consolas,monospace}
+pre code{background:none;padding:0}
+p{margin:2px 0}ul{margin:2px 0;padding-left:15px}li{margin:1px 0}
+b{color:#111}
+.warn{color:#b42318}
+.ok{color:#087443}
+@page{size:A4;margin:9mm}
+</style>
+
+<h1>More React Concepts</h1>
+<div class="sub">React &middot; grounded, verified &middot; Context API, useReducer, refs &amp; memoization &mdash; every JS-level claim run through Node</div>
+
+<div class="cols">
+
+<div class="card key"><h2>Orientation — what's different</h2>
+<ul>
+<li>These are the <b>escape hatches</b> for the pure props-down / events-up model: Context skips the prop chain, reducers centralize transitions, refs step <b>outside</b> render, memo caches across renders.</li>
+<li><b>Re-render is decided by identity, not value.</b> React bails out only when <code>Object.is(prev, next)</code> is true. Same object mutated in place &rarr; <b class="warn">no re-render</b>; a fresh object with equal contents &rarr; <b>re-render</b>. This one rule explains reducers, Context, and memo alike.</li>
+<li><b>Every render re-creates your inline functions and object literals</b> — <code>() =&gt; {}</code> and <code>{}</code> are new references each time (verified). That silently breaks <code>memo()</code> and re-fires <code>useEffect</code> deps unless you stabilize them.</li>
+<li><b>State updates are queued, not immediate.</b> After <code>dispatch(...)</code> / <code>setX(...)</code> the local variable is still the <b>old</b> value until the next render.</li>
+<li>Refs are a <b>mutable box that doesn't participate in rendering</b> — the opposite of state. Coming from Vue's reactive refs, note: React refs never trigger updates.</li>
+<li>Memoization is a <b>performance-only</b> tool: code must be correct without it. "Premature optimization is the root of all evil" — reach for it after you measure, or let the <b>React Compiler</b> do it.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Context — the 3 pieces</h2>
+<pre>// 1. create (arg = default value)
+const ShopContext = createContext({
+  products: [], cartItems: [], addToCart: () =&gt; {},
+});
+
+// 2. provide (React 19: render the context itself)
+&lt;ShopContext value={{ cartItems, products, addToCart }}&gt;
+  &lt;Header /&gt;&lt;ProductDetail /&gt;
+&lt;/ShopContext&gt;
+
+// 3. consume — reads NEAREST provider above
+const { cartItems } = useContext(ShopContext);</pre>
+<ul>
+<li>Value <b>teleports</b> through every intermediate component — they don't receive or forward it.</li>
+<li><b>React 19</b> lets you render <code>&lt;Context value&gt;</code> directly; older code uses <code>&lt;Context.Provider value&gt;</code>. Both work.</li>
+<li>Nesting a second provider <b>overrides</b> the outer value for that subtree (CSS-inheritance style).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Context — the gotchas</h2>
+<ul>
+<li><b>Default value is used only when there is NO provider above</b> — not as a fallback for a missing key. Set a real default anyway: it powers IDE autocomplete and stops crashes when a component renders outside its provider.</li>
+<li><b class="warn">Changing the value re-renders every consumer</b> of that context, even ones using a slice that didn't change.</li>
+<li><b class="warn">A fresh object literal as <code>value</code> re-renders all consumers on every parent render</b> — because <code>{...} !== {...}</code> (verified). Stabilize it: <code>useMemo</code> the value, or split into smaller contexts.</li>
+<li>Separate contexts are fully independent — one component may consume many.</li>
+<li><b>Before reaching for context:</b> pass props, or extract components and pass JSX as <code>children</code>. Drilling through 2–3 layers is often just a missing composition.</li>
+</ul>
+</div>
+
+<div class="card"><h2>useReducer — reducer + dispatch</h2>
+<pre>function reducer(state, action) {
+  switch (action.type) {
+    case "incremented_count":
+      return { ...state, count: state.count + 1 };
+    case "set_count":
+      return { ...state, count: action.value };
+    default:
+      throw new Error("unknown action: " + action.type);
+  }
+}
+
+const [state, dispatch] = useReducer(reducer, { count: 0 });
+dispatch({ type: "set_count", value: 10 });</pre>
+<ul>
+<li><b>Action</b> = a plain object describing <b>what happened</b> (a <code>type</code> + minimal payload), never <b>how</b> to change state.</li>
+<li><code>dispatch(action)</code> &rarr; React calls <code>reducer(currentState, action)</code> &rarr; the return value becomes next state.</li>
+<li>A <code>default: throw</code> arm surfaces typos in <code>type</code> immediately (verified it throws).</li>
+</ul>
+</div>
+
+<div class="card"><h2>Reducer purity &amp; immutability</h2>
+<ul>
+<li><b>Reducers must be pure:</b> compute from <code>(state, action)</code> only, no fetches / no mutation / no side effects. Same inputs &rarr; same output.</li>
+<li><b class="warn">Return a NEW object; don't mutate.</b> <code>state.count++; return state;</code> returns the same reference &rarr; <code>Object.is</code> true &rarr; <b>React skips the render</b> (verified).</li>
+<li><b>Spread every field</b> you're not changing: <code>return { age: state.age+1 }</code> silently <b>drops</b> the other keys (verified <code>{age}</code> has no other props).</li>
+<li><b>Strict Mode calls your reducer twice</b> in dev to catch impurity — pure reducers give the same result, so it's harmless.</li>
+</ul>
+</div>
+
+<div class="card"><h2>useReducer vs useState &amp; lazy init</h2>
+<ul>
+<li><code>useState</code> for simple / independent values; <code>useReducer</code> when transitions get complex, several fields move together, or bugs are hard to trace. They can coexist.</li>
+<li>Payoff: all transition logic lives in one <b>testable, pure</b> function; bugs trace to a single dispatched action.</li>
+<li><b>Lazy initial state</b> — pass an <code>init</code> fn as the 3rd arg so it runs <b>once</b>, not every render:</li>
+</ul>
+<pre>// ❌ createInit(user) is CALLED every render
+useReducer(reducer, createInit(user));
+// ✅ pass the function; React calls init(user) once
+useReducer(reducer, user, createInit);</pre>
+<p><code>dispatch</code> has a <b>stable identity</b> — safe to omit from effect deps.</p>
+</div>
+
+<div class="card"><h2>useRef — the mutable box</h2>
+<pre>const ref = useRef(0);          // { current: 0 }
+ref.current += 1;              // mutate freely, NO re-render
+</pre>
+<ul>
+<li>Same object across every render; the initial value is used <b>only</b> on the first render.</li>
+<li><b class="warn">Mutating <code>ref.current</code> does not re-render</b> — the screen won't reflect it. Need it on screen? Use state (verified <code>() =&gt; {}</code> vs state semantics).</li>
+<li><b class="warn">Don't read or write <code>.current</code> during render</b> (breaks purity) — do it in effects / event handlers. Sole exception: lazy init <code>if (ref.current === null) ref.current = ...</code>.</li>
+<li>Use for values that outlive a render but aren't rendered: interval IDs, previous values, DOM nodes.</li>
+</ul>
+</div>
+
+<div class="card"><h2>Refs to the DOM</h2>
+<pre>const inputRef = useRef(null);
+useEffect(() =&gt; {
+  inputRef.current.focus();   // node exists AFTER commit
+}, []);
+return &lt;input ref={inputRef} /&gt;;</pre>
+<ul>
+<li><b>Prefer a ref over <code>document.querySelector</code></b> — let React own the DOM; reaching in manually fights its commit/cleanup.</li>
+<li>During render <code>inputRef.current</code> is still <code>null</code>; it's populated <b>after commit</b>, so read it in effects/handlers.</li>
+<li>Good for imperative bits React has no declarative API for: focus, scroll, measure, media play/pause.</li>
+<li><b>React 19:</b> <code>ref</code> is a normal prop — <code>function MyInput({ ref }) {...}</code>. Pre-19 needed <code>forwardRef</code>.</li>
+</ul>
+</div>
+
+<div class="card"><h2>useMemo — cache a value</h2>
+<pre>const total = useMemo(() =&gt; {
+  return products.reduce(
+    (t, p) =&gt; t + p.price * p.quantity, 0);
+}, [products]);   // recompute only when products changes</pre>
+<ul>
+<li>Runs the fn <b>during render</b> &rarr; must be <b>pure</b>. Deps compared with <code>Object.is</code>.</li>
+<li><b class="warn">Optimization only</b> — the app must be correct if you delete it; React may drop the cache. Never rely on it for behavior.</li>
+<li><b>List every reactive value</b> the fn reads. Missing deps &rarr; stale value; no dep array &rarr; recomputes every render.</li>
+<li>Worth it for: a genuinely slow calc, a value passed to a <code>memo</code> child, or a value used in another hook's deps / a context value.</li>
+</ul>
+</div>
+
+<div class="card"><h2>useCallback — cache a function</h2>
+<pre>const handleClick = useCallback(
+  () =&gt; setCount(c =&gt; c + 1), []);   // stable identity</pre>
+<ul>
+<li><code>useCallback(fn, deps)</code> is exactly <code>useMemo(() =&gt; fn, deps)</code> — it memoizes the <b>function itself</b>, not its result.</li>
+<li>Point: hand a <b>stable reference</b> to <code>memo</code>-wrapped children or to effect deps, so a new closure each render doesn't defeat them.</li>
+<li>Same rules: complete deps, and it's a perf tool only.</li>
+</ul>
+</div>
+
+<div class="card"><h2>memo &amp; referential equality</h2>
+<pre>const Button = memo(({ children, onClick }) =&gt; { /* ... */ });</pre>
+<ul>
+<li><code>memo</code> shallow-compares props and skips re-render when they're unchanged (by <code>Object.is</code>).</li>
+<li><b class="warn">The trap:</b> pass <code>onClick={() =&gt; ...}</code> or <code>style={{...}}</code> inline and it's a <b>new reference every render</b> (verified <code>() =&gt; {} !== () =&gt; {}</code>, <code>{} !== {}</code>) &rarr; <code>memo</code> never skips. Stabilize with <code>useCallback</code> / <code>useMemo</code>.</li>
+<li><code>memo</code> is only useful when the same props usually stay identical — otherwise it's pure overhead.</li>
+</ul>
+</div>
+
+<div class="card"><h2>When to memoize (and not)</h2>
+<ul>
+<li><b>Default to not.</b> Most components are fast; memoization adds code, deps to keep in sync, and its own compare cost.</li>
+<li>Reach for it after a <b>measured</b> slowdown, or when a stable reference is structurally required (memo child, context value, effect dep).</li>
+<li><b>React Compiler</b> auto-memoizes at build time and can make most manual <code>useMemo</code>/<code>useCallback</code>/<code>memo</code> unnecessary — write clean code first.</li>
+</ul>
+</div>
+
+<div class="card key"><h2>Gotchas (verified in Node)</h2>
+<ul>
+<li><b>Object.is, not <code>===</code>, gates re-render:</b> <code>Object.is(NaN,NaN)</code> = <b class="ok">true</b> (=== false); <code>Object.is(0,-0)</code> = <b class="warn">false</b> (=== true).</li>
+<li><b>Mutate + return same ref &rarr; <code>Object.is</code> true &rarr; React bails out</b> (no re-render). Confirmed on a mutated reducer state.</li>
+<li><b>Spread makes a new reference</b> &rarr; <code>Object.is</code> false &rarr; re-render fires. And a partial return (<code>{age}</code>) really does drop the other keys.</li>
+<li><b>Fresh literals are never equal:</b> <code>(()=&gt;{})===(()=&gt;{})</code>, <code>({})===({})</code>, <code>[1,2]===[1,2]</code> all <b class="warn">false</b>; only the same reference is <b class="ok">true</b>. This is why memo/deps break and why <code>useCallback</code>/<code>useMemo</code> exist.</li>
+<li><b>Eager vs lazy init:</b> passing <code>f(x)</code> <b>calls it now</b> (every render); passing the bare <code>f</code> does not — the <code>useReducer</code>/<code>useState</code> lazy-init pattern. Confirmed call count.</li>
+<li><b>Unknown action <code>type</code></b> hits the <code>default</code> arm and <b>throws</b>; a known action returns a fresh object.</li>
+</ul>
+</div>
+
+<div class="card"><h2>References — 1-line takeaways</h2>
+<ul>
+<li><b>Passing Data Deeply with Context</b> — <code>useContext</code> reads the nearest provider above; default only when none; try props/composition first. <br>react.dev/learn/passing-data-deeply-with-context</li>
+<li><b>Prop Drilling</b> (Kent C. Dodds) — drilling isn't automatically bad; composition often beats reaching for context. <br>kentcdodds.com/blog/prop-drilling</li>
+<li><b>React Component Composition</b> (Robin Wieruch) — pass <code>children</code>/slots to skip intermediate props without context. <br>robinwieruch.de/react-component-composition</li>
+<li><b>Extracting State Logic into a Reducer</b> — move transitions into one pure reducer; actions describe what happened. <br>react.dev/learn/extracting-state-logic-into-a-reducer</li>
+<li><b>useReducer</b> (reference) — dispatch schedules the next render; reducer must be pure; 3rd-arg lazy init. <br>react.dev/reference/react/useReducer</li>
+<li><b>useRef</b> (reference) — mutable box, no re-render; don't touch <code>.current</code> during render. <br>react.dev/reference/react/useRef</li>
+<li><b>Manipulating the DOM with Refs</b> — let React own the DOM; use the ref in effects/handlers, not render. <br>react.dev/learn/manipulating-the-dom-with-refs</li>
+<li><b>When to useMemo and useCallback</b> (Kent C. Dodds) — memoization has real cost; measure before adding it. <br>kentcdodds.com/blog/usememo-and-usecallback</li>
+<li><b>useMemo</b> (reference) — optimization only, must work without it; keep the dep array complete. <br>react.dev/reference/react/useMemo</li>
+<li><b>React Compiler</b> — build-time automatic memoization; often removes the need to hand-optimize. <br>react.dev/learn/react-compiler</li>
+</ul>
+</div>
+
+<div class="card"><h2>Exercises &amp; setup</h2>
+<p><b>Refs &amp; Memoization</b> — the section's hands-on repo. Fork, then:</p>
+<pre>git clone https://github.com/TheOdinProject/react-examples.git
+cd react-examples/memoization
+npm install
+npm run dev            # open the printed localhost URL</pre>
+<p>Toggle <code>memo()</code> / <code>useCallback</code> on/off and watch re-renders in <b>React DevTools</b> (enable "Highlight updates").</p>
+<p><b>Context &amp; useReducer</b> are concept lessons (no standalone project). Spin up a scratch app to try them:</p>
+<pre>npm create vite@latest my-app -- --template react
+cd my-app &amp;&amp; npm install &amp;&amp; npm run dev</pre>
+<p class="warn">Node 18+ for Vite. These concepts feed the later <b>Shopping Cart</b> project.</p>
+</div>
+
+</div>
+
+<hr style="border:none;border-top:1px solid #e4e4e7;margin:6px 0">
+<p style="color:#666;font-size:9px;text-align:center">More React Concepts &middot; The Odin Project (React course) &middot; <a href="../index.html" style="color:var(--accent)">&larr; back to index</a></p>
